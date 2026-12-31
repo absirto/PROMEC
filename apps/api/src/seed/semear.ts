@@ -8,8 +8,8 @@ import { formatarNumero } from '../orcamentos/numeracao';
 import { json, montarEntrada, resultadoDe } from '../tabelas-custos/entrada';
 import { semearAgenda } from './agenda';
 import { semearCrm } from './crm';
+import { criarEmpresaVazia } from './empresa';
 import { semearManutencao } from './manutencao';
-import { garantirPerfis } from '../acesso/permissoes';
 import { mesclarObjeto } from '../ordens/custo';
 import { semearFinanceiro } from './financeiro';
 import { semearSuprimentos } from './suprimentos';
@@ -55,19 +55,21 @@ export async function semearEmpresa(db: PrismaClient, o: OpcoesSemente) {
   const id = (s: string) => `${o.prefixo}-${s}`;
   const tenantId = id('empresa');
 
-  await db.empresa.upsert({ where: { id: tenantId }, create: { id: tenantId, nome: o.nome, telefone: '4734320000' }, update: { nome: o.nome, telefone: '4734320000' } });
-  const perfis = await garantirPerfis(db, tenantId, true);
+  const { perfis } = await criarEmpresaVazia(db, {
+    id: tenantId,
+    nome: o.nome,
+    telefone: '4734320000',
+    parametros: {
+      criterioRateio: 'horas',
+      metodoPreco: 'divisor',
+      impostosPadrao: pd('0.14'),
+      comissaoPadrao: pd('0'),
+      margemAlvo: pd('0.20'),
+      margemMinima: pd('0.15'),
+      validadeOrcamentoDias: 15
+    }
+  });
   const perfil = (nome: string) => perfis.find((p) => p.nome === nome)!.id;
-  const parametros = {
-    criterioRateio: 'horas',
-    metodoPreco: 'divisor',
-    impostosPadrao: pd('0.14'),
-    comissaoPadrao: pd('0'),
-    margemAlvo: pd('0.20'),
-    margemMinima: pd('0.15'),
-    validadeOrcamentoDias: 15
-  };
-  await db.parametros.upsert({ where: { tenantId }, create: { tenantId, ...parametros }, update: parametros });
 
   const senhaHash = await bcrypt.hash(o.senha, 10);
   const usuarios: Record<string, { nome: string; papel: Papel; perfilId: string; telefone: string; trocarSenha: boolean }> = {

@@ -13,6 +13,7 @@
     "prisma:deploy": "prisma migrate deploy",
     "seed": "ts-node prisma/seed.ts",
     "seed:tela": "ts-node prisma/seed-tela.ts",
+    "empresa:criar": "ts-node prisma/criar-empresa.ts",
     "db:reset": "prisma migrate reset --force"
   },
   "prisma": {
