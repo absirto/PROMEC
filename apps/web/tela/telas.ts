@@ -5,6 +5,8 @@ import { resolve } from 'node:path';
 export const PASTA_SESSAO = resolve(import.meta.dirname, '.sessao');
 export const ARQ_SESSAO = resolve(PASTA_SESSAO, 'sessao.json');
 export const ARQ_DADOS = resolve(PASTA_SESSAO, 'dados.json');
+/** Sessão do administrador da empresa recém-cadastrada e vazia, gravada depois do primeiro acesso (vazia.setup.ts). */
+export const ARQ_SESSAO_VAZIA = resolve(PASTA_SESSAO, 'vazia.json');
 
 export interface Dados {
   email: string;

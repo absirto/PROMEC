@@ -1,9 +1,11 @@
 import { defineConfig } from '@playwright/test';
-import { ARQ_SESSAO } from './tela/telas';
+import { ARQ_SESSAO, ARQ_SESSAO_VAZIA, SEM_SESSAO } from './tela/telas';
 
 /**
  * Testes de tela. Usam o Chrome já instalado na máquina (não baixam navegador), a API e o front
  * do próprio projeto, e uma empresa de teste refeita a cada execução (apps/api/prisma/seed-tela.ts).
+ * As telas de uma empresa recém-cadastrada e vazia têm projetos próprios (vazia-*): a empresa nasce no preparo,
+ * que faz o primeiro acesso, e é apagada no fim. Por isso esses projetos não rodam com `--no-deps`.
  * Antes de rodar: `npm run db:up` e `npm run prisma:deploy -w @promec/api`.
  */
 const TAMANHOS = {
@@ -33,7 +35,10 @@ export default defineConfig({
   },
   projects: [
     { name: 'preparar', testMatch: /preparar\.setup\.ts/ },
-    ...Object.entries(TAMANHOS).map(([name, use]) => ({ name, dependencies: ['preparar'], testIgnore: /(preparar\.setup|pwa\.spec)\.ts/, use: { ...use, storageState: ARQ_SESSAO } }))
+    ...Object.entries(TAMANHOS).map(([name, use]) => ({ name, dependencies: ['preparar'], testIgnore: /(preparar\.setup|pwa\.spec|vazia\.spec)\.ts/, use: { ...use, storageState: ARQ_SESSAO } })),
+    { name: 'preparar-vazia', testMatch: /vazia\.setup\.ts/, teardown: 'apagar-vazia', use: { ...TAMANHOS.desktop, storageState: SEM_SESSAO } },
+    { name: 'apagar-vazia', testMatch: /vazia\.teardown\.ts/ },
+    ...(['celular', 'desktop'] as const).map((t) => ({ name: `vazia-${t}`, dependencies: ['preparar-vazia'], testMatch: /vazia\.spec\.ts/, use: { ...TAMANHOS[t], storageState: ARQ_SESSAO_VAZIA } }))
   ],
   webServer: [
     {

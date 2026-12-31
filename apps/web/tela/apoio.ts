@@ -3,20 +3,33 @@ import { expect, type Page } from '@playwright/test';
 export interface Abertura {
   /** Erros do console e exceções da página. */
   erros: string[];
+  /** Respostas de erro da API (4xx e 5xx), como `404 GET /api/v1/tabelas-custos/vigente`. */
+  recusas: string[];
 }
 
-/** Abre a rota e espera a tela assentar: título visível, nada carregando e fontes prontas. */
-export async function abrir(page: Page, rota: string): Promise<Abertura> {
+/** Passa a anotar os erros do console, as exceções da página e as respostas de erro da API. */
+export function vigiar(page: Page): Abertura {
   const erros: string[] = [];
+  const recusas: string[] = [];
   page.on('console', (m) => {
     if (m.type() === 'error') erros.push(m.text());
   });
   page.on('pageerror', (e) => erros.push(String(e)));
+  page.on('response', (r) => {
+    const { pathname } = new URL(r.url());
+    if (r.status() >= 400 && pathname.startsWith('/api/')) recusas.push(`${r.status()} ${r.request().method()} ${pathname}`);
+  });
+  return { erros, recusas };
+}
+
+/** Abre a rota e espera a tela assentar: título visível, nada carregando e fontes prontas. */
+export async function abrir(page: Page, rota: string): Promise<Abertura> {
+  const vigia = vigiar(page);
   await page.goto(rota);
   await expect(page.locator('h1').first(), 'a tela precisa de um título (h1) visível').toBeVisible();
   await expect(page.locator('.skeleton'), 'a tela não saiu do carregando').toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);
-  return { erros };
+  return vigia;
 }
 
 export interface Medidas {

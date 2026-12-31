@@ -56,10 +56,12 @@ npm run test:tudo                               # os três acima, em sequência
 | `fumaca.spec.ts` | As 47 telas abrem sem erro, têm título, não rolam para o lado e não cortam texto, em 375, 768, 1024 e 1440 px |
 | `acessibilidade.spec.ts` | Verificação automática (axe, WCAG 2.2 A e AA) de todas as telas nos temas claro, escuro e alto contraste |
 | `fluxos.spec.ts` | Os caminhos principais de ponta a ponta: entrar, orçar e gerar OS, apontar no Modo Operador, baixar um título |
+| `vazia.setup.ts` e `vazia.spec.ts` | Empresa recém-cadastrada e vazia: o primeiro acesso pede uma senha nova e leva ao painel; depois cada item do menu, cada aba e os cadastros novos abrem sem erro e mostram o estado vazio, em 375 e 1440 px. A empresa é criada na hora (`apps/api/prisma/seed-tela-vazia.ts`) e apagada no fim |
 | `pwa.spec.ts` | Manifesto, service worker, abertura sem conexão e fontes locais, contra a versão de produção |
 
 ```bash
 cd apps/web && npx playwright test fumaca --project=celular    # só a fumaça, só no celular
+cd apps/web && npx playwright test --project=vazia-desktop     # só as telas da empresa vazia, no computador
 node apps/web/tela/resumo.mjs --alvos                          # resumo do que a fumaça mediu (cortes e alvos de toque)
 npm run manual:telas                                           # regrava as imagens de docs/manual/img
 ```
