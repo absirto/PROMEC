@@ -54,8 +54,10 @@ function Grafico({ pontos, ag, resumo }: { pontos: PontoCaixaApi[]; ag: Agrupame
   const esc = escalaFluxo(v.flatMap((x) => [x.e, -x.s, x.saldo]), PH);
   const y = (val: number) => T + esc.y(val);
   const st = passo((esc.max - esc.min) / 4);
-  const ticks: number[] = [];
-  for (let t = Math.ceil(esc.min / st) * st; t <= esc.max; t += st) ticks.push(t);
+  // Sem nenhum valor no período o eixo fica só com a linha do zero: a escala cairia em frações de real.
+  const semValores = v.every((x) => x.e === 0 && x.s === 0 && x.saldo === 0);
+  const ticks: number[] = semValores ? [0] : [];
+  for (let t = Math.ceil(esc.min / st) * st; !semValores && t <= esc.max; t += st) ticks.push(t);
   const cx = (i: number) => L + sw * (i + 0.5);
   const salto = Math.ceil(n / Math.max(2, Math.floor((W - L - R) / 64)));
 

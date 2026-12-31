@@ -142,59 +142,70 @@ export default function Planejamento() {
 
       <Card className="p-5 flex flex-col gap-4" aria-labelledby="h-carga">
         <CardHeader id="h-carga" titulo="Carga × capacidade" sub="Horas comprometidas sobre as horas reais de cada centro, semana a semana. Toque numa semana para ver os dias." />
-        <div className="overflow-x-auto -mx-5 px-5" tabIndex={0} role="region" aria-label="Carga por centro e semana">
-          <table className="w-full border-separate border-spacing-1 min-w-[760px]">
-            <thead>
-              <tr>
-                <th scope="col" className="text-left text-[13px] font-semibold text-ink-2 pr-2">Centro</th>
-                {semanas.map((s) => (
-                  <th key={s} scope="col" className="text-caption font-semibold text-ink-2 tnum whitespace-nowrap">{rotuloSemana(s)}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {centrosVista.map((c) => (
-                <tr key={c.id}>
-                  <th scope="row" className="text-left text-[14px] font-medium pr-2 whitespace-nowrap">
-                    <span className="inline-flex items-center gap-2"><span className="size-2.5 rounded-full" style={{ background: corCentro.get(c.id) }} aria-hidden />{c.nome}</span>
-                  </th>
-                  {c.semanas.slice(0, 8).map((s) => {
-                    const t = tomOcupacao(s.ocupacao);
-                    // Capacidade abaixo da semana cheia: férias, ausências ou paradas tiraram horas.
-                    const cheia = Math.max(...c.semanas.slice(0, 8).map((x) => toNum(x.capacidade)));
-                    const reducao = cheia > 0 ? 1 - toNum(s.capacidade) / cheia : 0;
-                    const p = parada(paradas.get(c.id), s.inicio, somarDias(s.inicio, 6));
-                    return (
-                      <td key={s.inicio} className="p-0">
-                        <button
-                          type="button"
-                          onClick={() => setSemana(semana === s.inicio ? null : s.inicio)}
-                          aria-pressed={semana === s.inicio}
-                          title={`${horas(s.carga, 1)} de ${horas(s.capacidade, 1)}${reducao > 0.05 ? ` · capacidade ${pct(reducao, 0)} menor (ausências ou paradas)` : ''}${p ? ` · parada: ${p.motivo}` : ''}`}
-                          className={`relative w-full h-16 rounded-control overflow-hidden flex flex-col items-center justify-center ${FUNDO[t]} ${semana === s.inicio ? 'ring-2 ring-ink-1' : ''}`}
-                          style={p ? { backgroundImage: HACHURA } : undefined}
-                        >
-                          {s.sobrecarga && <span className="hazard absolute inset-x-0 top-0 h-1.5" aria-hidden />}
-                          <span className="sr-only">{c.nome}, semana {rotuloSemana(s.inicio)}: </span>
-                          <span className="tnum text-[15px] font-bold">{toNum(s.capacidade) === 0 && toNum(s.carga) === 0 ? '—' : pct(s.ocupacao, 0)}</span>
-                          {reducao > 0.05 && <span className="text-caption font-semibold leading-none text-warn whitespace-nowrap">{toNum(s.capacidade) === 0 ? 'sem cap.' : `cap. −${pct(reducao, 0)}`}</span>}
-                          <span className="sr-only">{s.sobrecarga ? ', sobrecarga' : ''}{p ? `, parada: ${p.motivo}` : ''}</span>
-                          <span className="absolute inset-x-1.5 bottom-1 h-1 rounded-full bg-surface-1" aria-hidden><span className={`block h-full rounded-full ${BARRA[t]}`} style={{ width: `${Math.min(100, toNum(s.ocupacao) * 100)}%` }} /></span>
-                        </button>
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="flex flex-wrap gap-4 text-caption text-ink-2">
-          <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-ok" />até 75%</span>
-          <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-warn" />75 a 90%</span>
-          <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-bad" />acima de 90%</span>
-          <span className="inline-flex items-center gap-1.5"><span className="w-5 h-3 rounded" style={{ backgroundImage: HACHURA }} />parada</span>
-        </div>
+        {centrosVista.length === 0 ? (
+          <EmptyState
+            ilustracao="torno"
+            titulo="Nenhum centro de trabalho ainda"
+            texto="Cadastre as máquinas, os boxes e as bancadas para ver aqui quanto da capacidade de cada semana já está comprometida."
+            acao={pode('custos.gerenciar') && <Button to="/centros-trabalho/novo">Novo centro de trabalho</Button>}
+          />
+        ) : (
+          <>
+            <div className="overflow-x-auto -mx-5 px-5" tabIndex={0} role="region" aria-label="Carga por centro e semana">
+              <table className="w-full border-separate border-spacing-1 min-w-[760px]">
+                <thead>
+                  <tr>
+                    <th scope="col" className="text-left text-[13px] font-semibold text-ink-2 pr-2">Centro</th>
+                    {semanas.map((s) => (
+                      <th key={s} scope="col" className="text-caption font-semibold text-ink-2 tnum whitespace-nowrap">{rotuloSemana(s)}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {centrosVista.map((c) => (
+                    <tr key={c.id}>
+                      <th scope="row" className="text-left text-[14px] font-medium pr-2 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-2"><span className="size-2.5 rounded-full" style={{ background: corCentro.get(c.id) }} aria-hidden />{c.nome}</span>
+                      </th>
+                      {c.semanas.slice(0, 8).map((s) => {
+                        const t = tomOcupacao(s.ocupacao);
+                        // Capacidade abaixo da semana cheia: férias, ausências ou paradas tiraram horas.
+                        const cheia = Math.max(...c.semanas.slice(0, 8).map((x) => toNum(x.capacidade)));
+                        const reducao = cheia > 0 ? 1 - toNum(s.capacidade) / cheia : 0;
+                        const p = parada(paradas.get(c.id), s.inicio, somarDias(s.inicio, 6));
+                        return (
+                          <td key={s.inicio} className="p-0">
+                            <button
+                              type="button"
+                              onClick={() => setSemana(semana === s.inicio ? null : s.inicio)}
+                              aria-pressed={semana === s.inicio}
+                              title={`${horas(s.carga, 1)} de ${horas(s.capacidade, 1)}${reducao > 0.05 ? ` · capacidade ${pct(reducao, 0)} menor (ausências ou paradas)` : ''}${p ? ` · parada: ${p.motivo}` : ''}`}
+                              className={`relative w-full h-16 rounded-control overflow-hidden flex flex-col items-center justify-center ${FUNDO[t]} ${semana === s.inicio ? 'ring-2 ring-ink-1' : ''}`}
+                              style={p ? { backgroundImage: HACHURA } : undefined}
+                            >
+                              {s.sobrecarga && <span className="hazard absolute inset-x-0 top-0 h-1.5" aria-hidden />}
+                              <span className="sr-only">{c.nome}, semana {rotuloSemana(s.inicio)}: </span>
+                              <span className="tnum text-[15px] font-bold">{toNum(s.capacidade) === 0 && toNum(s.carga) === 0 ? '—' : pct(s.ocupacao, 0)}</span>
+                              {reducao > 0.05 && <span className="text-caption font-semibold leading-none text-warn whitespace-nowrap">{toNum(s.capacidade) === 0 ? 'sem cap.' : `cap. −${pct(reducao, 0)}`}</span>}
+                              <span className="sr-only">{s.sobrecarga ? ', sobrecarga' : ''}{p ? `, parada: ${p.motivo}` : ''}</span>
+                              <span className="absolute inset-x-1.5 bottom-1 h-1 rounded-full bg-surface-1" aria-hidden><span className={`block h-full rounded-full ${BARRA[t]}`} style={{ width: `${Math.min(100, toNum(s.ocupacao) * 100)}%` }} /></span>
+                            </button>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="flex flex-wrap gap-4 text-caption text-ink-2">
+              <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-ok" />até 75%</span>
+              <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-warn" />75 a 90%</span>
+              <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-bad" />acima de 90%</span>
+              <span className="inline-flex items-center gap-1.5"><span className="w-5 h-3 rounded" style={{ backgroundImage: HACHURA }} />parada</span>
+            </div>
+          </>
+        )}
         {semana && (
           <div role="region" className="rounded-field bg-surface-2 p-4 flex flex-col gap-3 anim-subir" aria-label={`Dias da semana ${rotuloSemana(semana)}`}>
             <strong className="text-[15px]">Semana {rotuloSemana(semana)}, dia a dia</strong>
@@ -236,10 +247,12 @@ export default function Planejamento() {
               <Button variante="primario" icone={Save} carregando={salvar.isPending} onClick={() => salvar.mutate(undefined, { onError: () => qc.invalidateQueries({ queryKey: ['planejamento'] }) })} disabled={!podeMexer}>Gravar a fila</Button>
             </div>
           )}
-          <div className="flex flex-wrap gap-3 text-caption text-ink-2">
-            {centrosVista.map((c) => <span key={c.id} className="inline-flex items-center gap-1.5"><span className="w-4 h-2 rounded" style={{ background: corCentro.get(c.id) }} />{c.nome}</span>)}
-            <span>· barras: próximos {DIAS_GANTT} dias</span>
-          </div>
+          {centrosVista.length > 0 && (
+            <div className="flex flex-wrap gap-3 text-caption text-ink-2">
+              {centrosVista.map((c) => <span key={c.id} className="inline-flex items-center gap-1.5"><span className="w-4 h-2 rounded" style={{ background: corCentro.get(c.id) }} />{c.nome}</span>)}
+              <span>· barras: próximos {DIAS_GANTT} dias</span>
+            </div>
+          )}
         </div>
         {fila.length === 0 ? (
           <EmptyState titulo="Nada na fila" texto="Quando um orçamento for aprovado, ele já reserva espaço aqui." />
