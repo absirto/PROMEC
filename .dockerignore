@@ -1,0 +1,16 @@
+.git
+.claude
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+**/*.log
+**/coverage
+apps/web/test-results*
+apps/web/playwright-report
+apps/web/tela/.sessao
+
+# Da documentação, as imagens só usam as cores do site.
+docs/**
+!docs/design/tailwind.promec.js
+!docs/design/promec-tokens.css

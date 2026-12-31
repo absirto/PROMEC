@@ -1,0 +1,59 @@
+# Produção: banco, API e site em contêineres. Só o site abre porta, e só para o próprio servidor:
+# o nginx do servidor aponta o endereço público para ela. Roteiro em docs/DEPLOY.md.
+name: promec-erp
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: promec
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: promec
+    volumes:
+      - dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U promec -d promec"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    image: promec-api
+    build:
+      context: .
+      dockerfile: deploy/api.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://promec:${POSTGRES_PASSWORD}@db:5432/promec?schema=public
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env}
+      PORTAL_SECRET: ${PORTAL_SECRET:?defina PORTAL_SECRET no .env}
+      PORTAL_URL: ${ENDERECO:?defina ENDERECO no .env}/portal
+      CORS_ORIGIN: ${ENDERECO}
+      # Dois proxies na frente da API: o nginx do servidor e o do contêiner do site.
+      PROXIES: ${PROXIES:-2}
+      TZ: ${FUSO:-America/Sao_Paulo}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3333/api/v1/auth/me').then(r => process.exit(r.status === 401 ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  web:
+    image: promec-web
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PORTA_WEB:-8540}:80"
+
+volumes:
+  dados:
