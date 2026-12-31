@@ -23,7 +23,7 @@ import { useTitulo } from '../layout/titulo';
 
 const lista = <T,>(x: T[] | Lista<T> | undefined | null): T[] => (Array.isArray(x) ? x : x?.itens ?? []);
 const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const STATUS: Record<StatusTitulo, [string, Tom]> = { ABERTO: ['Aberto', 'info'], PARCIAL: ['Parcial', 'warn'], PAGO: ['Pago', 'ok'], CANCELADO: ['Cancelado', 'neutral'], RENEGOCIADO: ['Renegociado', 'run'] };
+const STATUS: Record<StatusTitulo, [string, Tom]> = { ABERTO: ['Aberto', 'neutral'], PARCIAL: ['Parcial', 'warn'], PAGO: ['Pago', 'ok'], CANCELADO: ['Cancelado', 'neutral'], RENEGOCIADO: ['Renegociado', 'neutral'] };
 const vencido = (t: Titulo) => (t as Titulo & { vencido?: boolean }).vencido ?? (t.diasAtraso > 0 && toNum(t.saldo) > 0 && (t.status === 'ABERTO' || t.status === 'PARCIAL'));
 const COMPONENTE: Record<string, string> = { manutencao: 'manutenção', insumos: 'insumos', energia: 'energia', outros: 'outros' };
 
@@ -38,7 +38,7 @@ function origemLink(t: Titulo) {
   if (!o) return null;
   const to = o.tipo === 'OS' && o.id ? `/ordens-servico/${o.id}` : o.tipo.startsWith('PEDIDO') && o.id ? `/compras/pedidos/${o.id}` : o.tipo === 'RECEBIMENTO' ? '/compras?aba=pedidos' : o.tipo === 'RECORRENCIA' ? '/financeiro/recorrencias' : o.tipo === 'COMISSAO' ? '/financeiro/comissoes' : null;
   const rot = o.numero ?? o.tipo.toLowerCase();
-  return to ? <Link to={to} className="mono">{rot}</Link> : <span className="mono">{rot}</span>;
+  return to ? <Link to={to} className="inline-flex items-center min-h-11 tnum">{rot}</Link> : <span className="tnum">{rot}</span>;
 }
 
 type Filtro = 'abertos' | 'VENCIDO' | 'PAGO' | 'todos' | 'CANCELADO' | 'RENEGOCIADO';
@@ -87,7 +87,6 @@ export default function Titulos({ tipo }: { tipo: TipoTitulo }) {
   return (
     <>
       <HeroBand
-        ilustracao="prancheta"
         titulo={receber ? 'Contas a receber' : 'Contas a pagar'}
         texto={receber ? 'O que os clientes devem, parcela por parcela. Vencido há mais tempo bloqueia o cliente sozinho.' : 'O que a oficina deve. Cada título mostra se compõe o custo fixo ou o custo direto de uma máquina.'}
         acoes={podeGerir && <Button variante="primario" icone={Plus} onClick={() => setNovo(true)}>Novo lançamento</Button>}
@@ -126,10 +125,10 @@ export default function Titulos({ tipo }: { tipo: TipoTitulo }) {
         </div>
         {selecionados.length > 0 && (
           <div className="flex flex-wrap items-center gap-3 px-4 py-2.5 bg-ink-1 text-surface-1" role="region" aria-label="Baixa em lote">
-            <span className="font-semibold">{selecionados.length} {selecionados.length === 1 ? 'selecionado' : 'selecionados'} · <span className="mono">{brl(totalSel)}</span> com encargos de hoje</span>
+            <span className="font-semibold">{selecionados.length} {selecionados.length === 1 ? 'selecionado' : 'selecionados'} · <span className="tnum">{brl(totalSel)}</span> com encargos de hoje</span>
             <span className="flex-1" />
             <Button tamanho="sm" icone={CheckCheck} onClick={() => setLote(true)}>{receber ? 'Receber em lote' : 'Pagar em lote'}</Button>
-            <Button tamanho="sm" variante="terciario" className="!text-surface-1" onClick={() => setSel(new Set())}>Limpar</Button>
+            <Button tamanho="sm" variante="terciario" className="!text-surface-1 hover:!bg-transparent hover:underline" onClick={() => setSel(new Set())}>Limpar</Button>
           </div>
         )}
         {q.isLoading ? <Carregando /> : q.isError ? <ErroEstado erro={q.error} tentar={() => q.refetch()} /> : itens.length === 0 ? (
@@ -139,9 +138,11 @@ export default function Titulos({ tipo }: { tipo: TipoTitulo }) {
             <table className="rt" aria-label="Títulos">
               <thead>
                 <tr>
-                  <th scope="col" className="w-10">
-                    <input type="checkbox" aria-label="Selecionar todos em aberto" className="size-4 accent-[var(--pm-primary)]" checked={marcaveis.length > 0 && marcaveis.every((t) => sel.has(t.id))}
-                      onChange={(e) => setSel(e.target.checked ? new Set(marcaveis.map((t) => t.id)) : new Set())} />
+                  <th scope="col" className="w-11">
+                    <label className="inline-flex items-center justify-center min-h-11 min-w-11">
+                      <input type="checkbox" aria-label="Selecionar todos em aberto" className="size-4 accent-[var(--pm-primary)]" checked={marcaveis.length > 0 && marcaveis.every((t) => sel.has(t.id))}
+                        onChange={(e) => setSel(e.target.checked ? new Set(marcaveis.map((t) => t.id)) : new Set())} />
+                    </label>
                   </th>
                   <th scope="col">Título</th><th scope="col">{receber ? 'Cliente' : 'Fornecedor'}</th><th scope="col">Vencimento</th><th scope="col">Centro de custo</th>
                   <th scope="col" style={{ textAlign: 'right' }}>Valor</th><th scope="col" style={{ textAlign: 'right' }}>Saldo</th><th scope="col">Situação</th>
@@ -153,29 +154,37 @@ export default function Titulos({ tipo }: { tipo: TipoTitulo }) {
                   const marcavel = t.status === 'ABERTO' || t.status === 'PARCIAL';
                   return (
                     <tr key={t.id} data-link="true" onClick={(e) => { if (!(e.target as HTMLElement).closest('input,a,button')) setAberto(t.id); }}>
-                      <td data-l="Selecionar">{marcavel && <input type="checkbox" className="size-4 accent-[var(--pm-primary)]" aria-label={`Selecionar ${t.numero}`} checked={sel.has(t.id)} onChange={() => toggle(t.id)} />}</td>
+                      <td data-l={marcavel ? 'Selecionar' : undefined}>
+                        {marcavel && (
+                          <label className="inline-flex items-center justify-center min-h-11 min-w-11">
+                            <input type="checkbox" className="size-4 accent-[var(--pm-primary)]" aria-label={`Selecionar título ${t.numero}`} checked={sel.has(t.id)} onChange={() => toggle(t.id)} />
+                          </label>
+                        )}
+                      </td>
                       <td data-principal>
-                        <button type="button" onClick={() => setAberto(t.id)} className="text-left flex flex-col">
-                          <span className="mono text-caption text-ink-3">{t.numero}{t.parcela ? ` · ${t.parcela}` : ''}</span>
+                        <button type="button" onClick={() => setAberto(t.id)} className="text-left flex flex-col justify-center min-h-11">
+                          <span className="tnum text-caption text-ink-2">{t.numero}{t.parcela ? ` · ${t.parcela}` : ''}</span>
                           <span className="font-semibold">{t.descricao}</span>
                         </button>
                       </td>
                       <td data-l={receber ? 'Cliente' : 'Fornecedor'}>{t.pessoa?.nome ?? '—'}</td>
-                      <td data-l="Vencimento" className="mono">
+                      <td data-l="Vencimento" className="tnum">
+                        <span className="inline-block">
                         <span className={vencido(t) ? 'text-bad font-semibold' : ''}>{data(t.vencimento)}</span>
                         {enc && <span className="block text-caption text-bad">+{brl(toNum(enc.multa) + toNum(enc.juros))} hoje</span>}
+                        </span>
                       </td>
                       <td data-l="Centro de custo">
-                        <span className="flex flex-col gap-1 items-start">
+                        <span className="flex flex-col gap-1 items-end md:items-start">
                           <span>{t.centroCusto?.nome ?? '—'}</span>
-                          <span className="flex flex-wrap gap-1">
-                            {t.compoeCustoFixo && <Pill tom="steel">compõe custo fixo</Pill>}
+                          <span className="flex flex-wrap gap-1 justify-end md:justify-start">
+                            {t.compoeCustoFixo && <Pill tom="neutral">compõe custo fixo</Pill>}
                             {t.custoDiretoCentro && <Pill tom="primary">custo direto · {t.custoDiretoCentro.centroNome ?? nomeCentro(t.custoDiretoCentro.centroTrabalhoId)}</Pill>}
                           </span>
                         </span>
                       </td>
-                      <td data-l="Valor" className="mono" style={{ textAlign: 'right' }}>{brl(t.valor)}</td>
-                      <td data-l="Saldo" className="mono font-semibold" style={{ textAlign: 'right' }}>{brl(t.saldo)}</td>
+                      <td data-l="Valor" className="tnum whitespace-nowrap" style={{ textAlign: 'right' }}>{brl(t.valor)}</td>
+                      <td data-l="Saldo" className="tnum font-semibold whitespace-nowrap" style={{ textAlign: 'right' }}>{brl(t.saldo)}</td>
                       <td data-l="Situação"><StatusTitulo t={t} /></td>
                     </tr>
                   );
@@ -184,7 +193,7 @@ export default function Titulos({ tipo }: { tipo: TipoTitulo }) {
             </table>
           </div>
         )}
-        {itens.length > 0 && <div className="px-4 py-3 text-[13.5px] text-ink-2 border-t border-border">{itens.length} títulos · saldo <strong className="mono">{brl(itens.reduce((a, t) => a + toNum(t.saldo), 0))}</strong></div>}
+        {itens.length > 0 && <div className="px-4 py-3 text-[13.5px] text-ink-2 border-t border-border">{itens.length} títulos · saldo <strong className="tnum">{brl(itens.reduce((a, t) => a + toNum(t.saldo), 0))}</strong></div>}
       </Card>
 
       {aberto && <Detalhe id={aberto} tipo={tipo} onFechar={() => setAberto(null)} />}
@@ -212,14 +221,17 @@ function BaixaLote({ tipo, titulos, onFechar }: { tipo: TipoTitulo; titulos: Tit
     <Modal aberto onFechar={() => onFechar()} titulo={tipo === 'RECEBER' ? 'Receber em lote' : 'Pagar em lote'}
       rodape={<><Button onClick={() => onFechar()}>Voltar</Button><Button variante="primario" icone={CheckCheck} disabled={!f.contaId} carregando={baixar.isPending} onClick={() => baixar.mutate(undefined)}>Baixar {titulos.length}</Button></>}>
       <p className="m-0 text-ink-2 text-[14px]">Baixa total de cada título, com multa e juros calculados pela data. Valores parciais ficam para a baixa individual.</p>
-      <ul className="m-0 p-0 list-none flex flex-col max-h-[220px] overflow-y-auto">
-        {titulos.map((t) => <li key={t.id} className="flex justify-between gap-3 py-1.5 border-t border-border first:border-0 text-[14px]"><span className="truncate">{t.numero} · {t.pessoa?.nome}</span><span className="mono">{brl(t.saldo)}</span></li>)}
-      </ul>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <TextField label="Data" type="date" mono value={f.data} onChange={(v) => setF({ ...f, data: v })} />
-        <SelectField label="Conta" value={f.contaId} onChange={(v) => setF({ ...f, contaId: v })} vazio="Escolha a conta" opcoes={(contas.data ?? []).map((c) => ({ valor: c.id, rotulo: `${c.nome} · ${brl(c.saldoAtual)}` }))} />
+      <div className="max-h-[220px] overflow-y-auto flex-none" tabIndex={0} role="region" aria-label="Títulos selecionados">
+        <ul className="m-0 p-0 list-none flex flex-col">
+          {titulos.map((t) => <li key={t.id} className="flex justify-between gap-3 py-1.5 border-t border-border first:border-0 text-[14px]"><span className="min-w-0 break-words">{t.numero} · {t.pessoa?.nome}</span><span className="tnum whitespace-nowrap">{brl(t.saldo)}</span></li>)}
+        </ul>
       </div>
-      <p className="m-0 text-[14px]">Total com encargos em {data(f.data)}: <strong className="mono">{brl(total)}</strong></p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <TextField label={tipo === 'RECEBER' ? 'Data do recebimento' : 'Data do pagamento'} type="date" mono value={f.data} onChange={(v) => setF({ ...f, data: v })} />
+        <SelectField label={tipo === 'RECEBER' ? 'Conta de entrada' : 'Conta de saída'} value={f.contaId} onChange={(v) => setF({ ...f, contaId: v })} vazio="Escolha a conta" opcoes={(contas.data ?? []).map((c) => ({ valor: c.id, rotulo: `${c.nome} · ${brl(c.saldoAtual)}` }))} />
+      </div>
+      {contas.isError && <ErroEstado erro={contas.error} tentar={() => contas.refetch()} />}
+      <p className="m-0 text-[14px]">Total com encargos em {data(f.data)}: <strong className="tnum">{brl(total)}</strong></p>
     </Modal>
   );
 }
@@ -254,6 +266,7 @@ function NovoLancamento({ tipo, ccs, onFechar }: { tipo: TipoTitulo; ccs: Centro
       {f.modo === 'cadastro'
         ? <SelectField label={receber ? 'Cliente' : 'Fornecedor'} value={f.pessoaId} onChange={(v) => set('pessoaId', v)} vazio="Escolha" opcoes={(pessoas.data ?? []).map((x) => ({ valor: x.id, rotulo: x.fantasia || x.nome }))} erro={tentou && !f.pessoaId ? 'De quem é?' : null} />
         : <TextField label="Nome" value={f.nome} onChange={(v) => set('nome', v)} erro={tentou && !f.nome.trim() ? 'De quem é?' : null} />}
+      {f.modo === 'cadastro' && pessoas.isError && <ErroEstado erro={pessoas.error} tentar={() => pessoas.refetch()} />}
       <TextField label="Descrição" value={f.descricao} onChange={(v) => set('descricao', v)} placeholder={receber ? 'Venda de sucata' : 'Conserto do compressor'} erro={tentou && !f.descricao.trim() ? 'Descreva o lançamento.' : null} />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <SelectField label="Centro de custo" value={f.centroCustoId} onChange={(v) => set('centroCustoId', v)} vazio="Escolha (obrigatório)" opcoes={ccs.map((c) => ({ valor: c.id, rotulo: `${c.nome}${c.compoeCustoFixo ? ' · custo fixo' : ''}` }))} erro={tentou && !f.centroCustoId ? 'Sem centro de custo a DRE não fecha.' : null} />
@@ -266,9 +279,9 @@ function NovoLancamento({ tipo, ccs, onFechar }: { tipo: TipoTitulo; ccs: Centro
         <TextField label="Documento fiscal" mono value={f.documentoFiscal} onChange={(v) => set('documentoFiscal', v)} placeholder="NF 1234" />
       </div>
       {prev.parcelas.length > 0 && (
-        <div className="p-3 rounded-field bg-steel-soft text-[14px]" aria-live="polite">
+        <div className="p-3 rounded-field bg-neutral-soft text-[14px]" aria-live="polite">
           <strong>{prev.parcelas.length === 1 ? '1 parcela' : `${prev.parcelas.length} parcelas`}</strong>
-          <ul className="m-0 mt-1 p-0 list-none grid grid-cols-[auto_1fr_auto] gap-x-3 mono text-[13.5px]">
+          <ul className="m-0 mt-1 p-0 list-none grid grid-cols-[auto_1fr_auto] gap-x-3 tnum text-[13.5px]">
             {prev.parcelas.map((x) => <li key={x.numero} className="contents"><span>{x.numero}/{prev.parcelas.length}</span><span>{data(x.vencimento)}</span><span className="text-right">{brl(x.valor)}</span></li>)}
           </ul>
         </div>
@@ -294,7 +307,7 @@ function Detalhe({ id, tipo, onFechar }: { id: string; tipo: TipoTitulo; onFecha
     try {
       await api(`/financeiro/titulos/${id}/baixas/${baixaId}/estornar`, { method: 'POST', body: { motivo: motivo.trim() } });
       INVAL.forEach((k) => qc.invalidateQueries({ queryKey: k }));
-      toast('Baixa estornada. O saldo voltou para o título e a comissão gerada foi desfeita.', 'ok');
+      toast(receber ? 'Baixa estornada. O saldo voltou para o título e a comissão gerada foi desfeita.' : 'Baixa estornada. O saldo voltou para o título.', 'ok');
       setModo(null);
       setMotivo('');
     } catch (e) {
@@ -306,7 +319,7 @@ function Detalhe({ id, tipo, onFechar }: { id: string; tipo: TipoTitulo; onFecha
   const semBaixa = !(t.baixas ?? []).some((b) => !b.estornada);
   return (
     <>
-      <Modal aberto={!modo} onFechar={onFechar} largura={720} titulo={<span>{t.numero}{t.parcela ? <span className="text-ink-3 text-[20px]"> · {t.parcela}</span> : null}</span>}
+      <Modal aberto={!modo} onFechar={onFechar} largura={720} titulo={<span>{t.numero}{t.parcela ? <span className="text-ink-2 text-[20px]"> · {t.parcela}</span> : null}</span>}
         rodape={
           <>
             {emAberto && gere && semBaixa && <Button variante="perigo" icone={Ban} onClick={() => { setMotivo(''); setModo('cancelar'); }}>Cancelar</Button>}
@@ -314,26 +327,26 @@ function Detalhe({ id, tipo, onFechar }: { id: string; tipo: TipoTitulo; onFecha
             {emAberto && gere && <Button variante="primario" icone={CircleDollarSign} onClick={() => setModo('baixa')}>{receber ? 'Receber' : 'Pagar'}</Button>}
           </>
         }>
-        <div className="flex flex-wrap gap-2 items-center"><StatusTitulo t={t} />{t.compoeCustoFixo && <Pill tom="steel">compõe custo fixo</Pill>}{t.custoDiretoCentro && <Pill tom="primary">custo direto · {COMPONENTE[t.custoDiretoCentro.componente] ?? t.custoDiretoCentro.componente}</Pill>}</div>
+        <div className="flex flex-wrap gap-2 items-center"><StatusTitulo t={t} />{t.compoeCustoFixo && <Pill tom="neutral">compõe custo fixo</Pill>}{t.custoDiretoCentro && <Pill tom="primary">custo direto · {COMPONENTE[t.custoDiretoCentro.componente] ?? t.custoDiretoCentro.componente}</Pill>}</div>
         <p className="m-0 text-[15px]"><strong>{t.descricao}</strong> · {t.pessoa?.nome}</p>
         <dl className="m-0 grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {[['Valor', brl(t.valor)], ['Pago', brl(t.valorPago)], ['Saldo', brl(t.saldo)], ['Vencimento', data(t.vencimento)], ['Competência', competenciaLonga(t.competencia)], ['Centro de custo', t.centroCusto?.nome ?? '—'], ['Documento', t.documentoFiscal ?? '—'], ['Origem', origemLink(t) ?? 'manual']].map(([l, v]) => (
-            <div key={l as string} className="p-2.5 rounded-field bg-surface-2 min-w-0"><dt className="text-caption text-ink-3">{l}</dt><dd className="m-0 mono text-[14px] font-semibold truncate">{v}</dd></div>
+          {[['Valor', brl(t.valor)], [receber ? 'Recebido' : 'Pago', brl(t.valorPago)], ['Saldo', brl(t.saldo)], ['Vencimento', data(t.vencimento)], ['Competência', competenciaLonga(t.competencia)], ['Centro de custo', t.centroCusto?.nome ?? '—'], ['Documento', t.documentoFiscal ?? '—'], ['Origem', origemLink(t) ?? 'manual']].map(([l, v]) => (
+            <div key={l as string} className="p-2.5 rounded-field bg-surface-2 min-w-0"><dt className="text-caption text-ink-2">{l}</dt><dd className="m-0 tnum text-[14px] font-semibold break-words">{v}</dd></div>
           ))}
         </dl>
         {t.encargosHoje && toNum(t.encargosHoje.multa) + toNum(t.encargosHoje.juros) > 0 && emAberto && (
-          <p className="m-0 p-3 rounded-field bg-bad-soft text-[14px]">Se {receber ? 'receber' : 'pagar'} hoje: <strong className="mono">{brl(t.encargosHoje.total)}</strong> ({t.encargosHoje.diasAtraso} dias de atraso · multa {brl(t.encargosHoje.multa)} · juros {brl(t.encargosHoje.juros)})</p>
+          <p className="m-0 p-3 rounded-field bg-bad-soft text-[14px]">Se {receber ? 'receber' : 'pagar'} hoje: <strong className="tnum">{brl(t.encargosHoje.total)}</strong> ({t.encargosHoje.diasAtraso} dias de atraso · multa {brl(t.encargosHoje.multa)} · juros {brl(t.encargosHoje.juros)})</p>
         )}
         <div className="flex flex-col gap-1.5">
           <strong className="text-[14px]">Baixas</strong>
-          {(t.baixas ?? []).length === 0 ? <span className="text-[14px] text-ink-3">Nenhuma ainda.</span> : (t.baixas ?? []).map((b) => (
-            <div key={b.id} className={`flex flex-wrap items-center gap-3 p-2.5 rounded-field bg-surface-2 text-[14px] ${b.estornada ? 'opacity-60' : ''}`}>
-              <span className="mono">{data(b.data)}</span>
-              <span className={`mono font-semibold ${b.estornada ? 'line-through' : ''}`}>{brl(b.valor)}</span>
-              {(b as { principal?: string }).principal && <span className="text-caption text-ink-3 mono">principal {brl((b as { principal?: string }).principal)}</span>}
-              {toNum(b.multa) + toNum(b.juros) > 0 && <span className="text-caption text-ink-3">encargos {brl(toNum(b.multa) + toNum(b.juros))}</span>}
-              {toNum(b.desconto) > 0 && <span className="text-caption text-ink-3">desconto {brl(b.desconto)}</span>}
-              <span className="text-caption text-ink-3 flex-1">{b.conta?.nome ?? ''}{b.estornada ? ' · estornada' : ''}</span>
+          {(t.baixas ?? []).length === 0 ? <span className="text-[14px] text-ink-2">Nenhuma ainda.</span> : (t.baixas ?? []).map((b) => (
+            <div key={b.id} className={`flex flex-wrap items-center gap-3 p-2.5 rounded-field bg-surface-2 text-[14px] ${b.estornada ? 'text-ink-2' : ''}`}>
+              <span className="tnum">{data(b.data)}</span>
+              <span className={`tnum font-semibold ${b.estornada ? 'line-through' : ''}`}>{brl(b.valor)}</span>
+              {(b as { principal?: string }).principal && <span className="text-caption text-ink-2 tnum">principal {brl((b as { principal?: string }).principal)}</span>}
+              {toNum(b.multa) + toNum(b.juros) > 0 && <span className="text-caption text-ink-2">encargos {brl(toNum(b.multa) + toNum(b.juros))}</span>}
+              {toNum(b.desconto) > 0 && <span className="text-caption text-ink-2">desconto {brl(b.desconto)}</span>}
+              <span className="text-caption text-ink-2 flex-1">{b.conta?.nome ?? ''}{b.estornada ? ' · estornada' : ''}</span>
               {gestor && !b.estornada && <Button tamanho="sm" variante="terciario" icone={Undo2} onClick={() => { setMotivo(''); setModo({ estornar: b.id }); }}>Estornar</Button>}
             </div>
           ))}
@@ -342,14 +355,14 @@ function Detalhe({ id, tipo, onFechar }: { id: string; tipo: TipoTitulo; onFecha
         {((t as { renegociacao?: Titulo[] }).renegociacao ?? []).length > 0 && (
           <div className="flex flex-col gap-1">
             <strong className="text-[14px]">Virou estas parcelas</strong>
-            {(t as { renegociacao?: Titulo[] }).renegociacao!.map((n) => <span key={n.id} className="mono text-[13.5px]">{n.numero}{n.parcela ? ` · ${n.parcela}` : ''} · {data(n.vencimento)} · {brl(n.valor)} · {STATUS[n.status]?.[0] ?? n.status}</span>)}
+            {(t as { renegociacao?: Titulo[] }).renegociacao!.map((n) => <span key={n.id} className="tnum text-[13.5px]">{n.numero}{n.parcela ? ` · ${n.parcela}` : ''} · {data(n.vencimento)} · {brl(n.valor)} · {STATUS[n.status]?.[0] ?? n.status}</span>)}
           </div>
         )}
         {(t.historico ?? []).length > 0 && (
           <div className="flex flex-col gap-1">
             <strong className="text-[14px]">Histórico</strong>
             <ol className="m-0 p-0 list-none">
-              {t.historico!.map((h, i) => <li key={i} className="flex gap-3 py-1 text-[13.5px] border-t border-border first:border-0"><span className="mono text-ink-3 w-[86px] flex-none">{data(h.data)}</span><span>{(h.evento ?? '').replace(/_/g, ' ')}{h.detalhe ? ` · ${h.detalhe}` : ''}{h.usuario ? <span className="text-ink-3"> · {typeof h.usuario === 'string' ? h.usuario : h.usuario.nome}</span> : null}</span></li>)}
+              {t.historico!.map((h, i) => <li key={i} className="flex gap-3 py-1 text-[13.5px] border-t border-border first:border-0"><span className="tnum text-ink-2 w-[86px] flex-none">{data(h.data)}</span><span>{(h.evento ?? '').replace(/_/g, ' ')}{h.detalhe ? ` · ${h.detalhe}` : ''}{h.usuario ? <span className="text-ink-2"> · {typeof h.usuario === 'string' ? h.usuario : h.usuario.nome}</span> : null}</span></li>)}
             </ol>
           </div>
         )}
@@ -402,17 +415,18 @@ function BaixaSheet({ t, onFechar }: { t: Titulo; onFechar: (ok?: boolean) => vo
       rodape={<><Button onClick={() => onFechar()}>Voltar</Button><Button variante="primario" icone={CircleDollarSign} disabled={!f.contaId || !(valor > 0) || !!erroValor} carregando={baixar.isPending}
         onClick={() => { setErro(null); baixar.mutate(undefined, { onError: (e) => setErro(e instanceof ApiError ? e.message : msgErro(e)) }); }}>Confirmar {brl(valor)}</Button></>}>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <TextField label="Data do pagamento" type="date" mono value={f.data} onChange={(v) => { setF({ ...f, data: v, valor: '' }); setManual(null); }} hint={enc.diasAtraso ? `${enc.diasAtraso} dias depois do vencimento` : 'em dia, sem encargos'} />
-        <SelectField label="Conta" value={f.contaId} onChange={(v) => setF({ ...f, contaId: v })} vazio="Escolha a conta" opcoes={(contas.data ?? []).map((c) => ({ valor: c.id, rotulo: `${c.nome} · ${brl(c.saldoAtual)}` }))} />
-        <NumberField label="Valor recebido" prefixo="R$" value={f.valor === '' ? devido.toFixed(2) : f.valor} onChange={(v) => setF({ ...f, valor: v })} hint={`devido hoje ${brl(devido)}`} erro={erroValor} />
+        <TextField label={receber ? 'Data do recebimento' : 'Data do pagamento'} type="date" mono value={f.data} onChange={(v) => { setF({ ...f, data: v, valor: '' }); setManual(null); }} hint={enc.diasAtraso ? `${enc.diasAtraso} dias depois do vencimento` : 'em dia, sem encargos'} />
+        <SelectField label={receber ? 'Conta de entrada' : 'Conta de saída'} value={f.contaId} onChange={(v) => setF({ ...f, contaId: v })} vazio="Escolha a conta" opcoes={(contas.data ?? []).map((c) => ({ valor: c.id, rotulo: `${c.nome} · ${brl(c.saldoAtual)}` }))} />
+        <NumberField label={receber ? 'Valor recebido' : 'Valor pago'} prefixo="R$" value={f.valor === '' ? devido.toFixed(2) : f.valor} onChange={(v) => setF({ ...f, valor: v })} hint={`devido hoje ${brl(devido)}`} erro={erroValor} />
         <NumberField label="Desconto" prefixo="R$" value={f.desconto} onChange={(v) => setF({ ...f, desconto: v, valor: '' })} />
         <NumberField label="Multa" prefixo="R$" value={multa} onChange={(v) => setManual({ multa: v, juros })} hint={manual ? 'ajustada à mão' : `parte da multa de ${num(toNum(p?.multaAtraso ?? 0.02) * 100, 1)}% neste valor`} />
         <NumberField label="Juros" prefixo="R$" value={juros} onChange={(v) => setManual({ multa, juros: v })} hint={manual ? <>ajustado à mão · <button type="button" className="underline" onClick={() => setManual(null)}>voltar ao cálculo</button></> : `${num(toNum(p?.jurosMes ?? 0.01) * 100, 1)}% ao mês pró-rata, proporcional`} />
       </div>
-      {!erroValor && <p className="m-0 text-[13.5px] text-ink-2 mono">Recebe {brl(valor)} = principal {brl(principal)} + multa {brl(multa)} + juros {brl(juros)}{toNum(f.desconto) > 0 ? ` − desconto ${brl(f.desconto)}` : ''}</p>}
+      {contas.isError && <ErroEstado erro={contas.error} tentar={() => contas.refetch()} />}
+      {!erroValor && <p className="m-0 text-[13.5px] text-ink-2 tnum">{receber ? 'Recebe' : 'Paga'} {brl(valor)} = principal {brl(principal)} + multa {brl(multa)} + juros {brl(juros)}{toNum(f.desconto) > 0 ? ` − desconto ${brl(f.desconto)}` : ''}</p>}
       {!erroValor && (
         <div className={`p-3 rounded-field text-[14px] ${quita ? 'bg-ok-soft' : 'bg-warn-soft'}`} aria-live="polite">
-          {quita ? <>Quita o título.</> : <>Fica um saldo de <strong className="mono">{brl(resta)}</strong>; os encargos dele são calculados na próxima baixa.</>}
+          {quita ? <>Quita o título.</> : <>Fica um saldo de <strong className="tnum">{brl(resta)}</strong>; os encargos dele são calculados na próxima baixa.</>}
         </div>
       )}
       <TextArea label="Observação" value={f.observacao} onChange={(v) => setF({ ...f, observacao: v })} />
@@ -439,11 +453,11 @@ function Renegociar({ t, onFechar }: { t: Titulo; onFechar: (ok?: boolean) => vo
         <NumberField label="Valor renegociado" prefixo="R$" value={f.valor} onChange={(v) => setF({ ...f, valor: v })} placeholder={num(t.saldo)} />
       </div>
       {prev.parcelas.length > 0 && (
-        <ul className="m-0 p-3 list-none rounded-field bg-steel-soft grid grid-cols-[auto_1fr_auto] gap-x-3 mono text-[13.5px]" aria-live="polite">
+        <ul className="m-0 p-3 list-none rounded-field bg-neutral-soft grid grid-cols-[auto_1fr_auto] gap-x-3 tnum text-[13.5px]" aria-live="polite">
           {prev.parcelas.map((x) => <li key={x.numero} className="contents"><span>{x.numero}/{prev.parcelas.length}</span><span>{data(x.vencimento)}</span><span className="text-right">{brl(x.valor)}</span></li>)}
         </ul>
       )}
-      <p className="m-0 text-caption text-ink-3 flex items-center gap-1.5"><Clock className="size-3.5" aria-hidden /> Nada muda até você confirmar.</p>
+      <p className="m-0 text-caption text-ink-2 flex items-center gap-1.5"><Clock className="size-3.5" aria-hidden /> Nada muda até você confirmar.</p>
     </Modal>
   );
 }

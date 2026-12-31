@@ -7,7 +7,7 @@ describe('OS', () => {
     expect(STATUS_OS.ABERTA).toMatchObject({ tom: 'neutral', variante: 'tracejado' });
     expect(STATUS_OS.EM_EXECUCAO).toMatchObject({ tom: 'run', variante: 'pulsando' });
     expect(STATUS_OS.PAUSADA.tom).toBe('warn');
-    expect(STATUS_OS.CONTROLE_QUALIDADE.tom).toBe('info');
+    expect(STATUS_OS.CONTROLE_QUALIDADE.tom).toBe('neutral');
     expect(STATUS_OS.CONCLUIDA.variante).toBe('contorno');
     expect(STATUS_OS.ENTREGUE.variante).toBe('solido');
     expect(STATUS_OS.CANCELADA).toMatchObject({ tom: 'bad', variante: 'riscado' });

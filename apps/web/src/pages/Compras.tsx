@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ClipboardList, Gauge, Plus, Scale, Send, Trash2 } from 'lucide-react';
+import { CheckCircle2, ClipboardList, Gauge, Plus, Scale, Send, Trash2 } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
 import type { Cotacao, Fornecedor, Item, Lista, Pedido, Requisicao, StatusPedido, StatusRequisicao } from '../lib/types';
 import { brl, competenciaAtual, data, num, toNum } from '../lib/format';
@@ -16,7 +16,6 @@ import { Modal } from '../components/Modal';
 import { DecimalInput, TextArea } from '../components/Field';
 import { Abas, useAba } from '../components/Abas';
 import { Estrelas } from '../components/Estrelas';
-import { GlassPanel } from '../components/GlassPanel';
 import { ItemPicker, useItens } from '../components/ItemPicker';
 import { useTitulo } from '../layout/titulo';
 
@@ -29,18 +28,18 @@ const comoLista = <T,>(d: T[] | Lista<T> | null | undefined): T[] => (!d ? [] : 
 
 const STATUS_REQ: Record<StatusRequisicao, [string, Tom]> = {
   ABERTA: ['Aberta', 'warn'],
-  EM_COTACAO: ['Em cotação', 'info'],
+  EM_COTACAO: ['Em cotação', 'neutral'],
   ATENDIDA: ['Atendida', 'ok'],
   CANCELADA: ['Cancelada', 'neutral']
 };
 const STATUS_PED: Record<StatusPedido, [string, Tom]> = {
   AGUARDANDO_APROVACAO: ['Aguardando aprovação', 'warn'],
-  APROVADO: ['Aprovado', 'info'],
-  PARCIAL: ['Parcial', 'run'],
+  APROVADO: ['Aprovado', 'neutral'],
+  PARCIAL: ['Parcial', 'primary'],
   RECEBIDO: ['Recebido', 'ok'],
   CANCELADO: ['Cancelado', 'bad']
 };
-const ORIGEM: Record<Requisicao['origem'], [string, Tom]> = { OS: ['OS', 'primary'], PONTO_PEDIDO: ['Ponto de pedido', 'steel'], MANUAL: ['Manual', 'neutral'] };
+const ORIGEM: Record<Requisicao['origem'], [string, Tom]> = { OS: ['OS', 'primary'], PONTO_PEDIDO: ['Ponto de pedido', 'neutral'], MANUAL: ['Manual', 'neutral'] };
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
@@ -60,7 +59,6 @@ export default function Compras() {
   return (
     <>
       <HeroBand
-        ilustracao="prancheta"
         sobretitulo="Suprimentos"
         titulo="Compras"
         texto="Da falta de material ao pedido aprovado, sem correria: junte as requisições, cote com quem entrega bem e receba conferindo nota e certificado."
@@ -184,14 +182,16 @@ function AbaRequisicoes({ q, itens }: { q: Q; itens: Requisicao[] }) {
                 chave: 'x',
                 titulo: 'Cotar',
                 render: (r) => (
-                  <input
-                    type="checkbox"
-                    className="size-5 accent-[var(--pm-primary)]"
-                    checked={sel.has(r.id)}
-                    disabled={r.status !== 'ABERTA'}
-                    onChange={() => setSel((s) => alternar(s, r.id))}
-                    aria-label={`Incluir ${r.numero ?? 'requisição'} na cotação`}
-                  />
+                  <label className="inline-flex items-center justify-center min-h-11 min-w-11">
+                    <input
+                      type="checkbox"
+                      className="size-5 accent-[var(--pm-primary)]"
+                      checked={sel.has(r.id)}
+                      disabled={r.status !== 'ABERTA'}
+                      onChange={() => setSel((s) => alternar(s, r.id))}
+                      aria-label={`Incluir ${r.numero ?? 'requisição'} na cotação`}
+                    />
+                  </label>
                 )
               },
               {
@@ -200,13 +200,13 @@ function AbaRequisicoes({ q, itens }: { q: Q; itens: Requisicao[] }) {
                 principal: true,
                 render: (r) => (
                   <span className="flex flex-col min-w-0">
-                    <span className="mono text-caption text-ink-3">{r.numero ?? r.id.slice(0, 8)} · {data(r.criadaEm ?? r.criadoEm ?? r.data)}</span>
+                    <span className="tnum text-caption text-ink-2">{r.numero ?? r.id.slice(0, 8)} · {data(r.criadaEm ?? r.criadoEm ?? r.data)}</span>
                     <span className="flex flex-col">
                       {r.itens.map((it, i) => {
                         const d = itemDaReq(it, mapa);
                         return (
                           <span key={`${it.itemId}-${i}`} className="font-semibold text-ink-1">
-                            {d.descricao} <span className="mono font-normal text-ink-2">· {num(it.quantidade, toNum(it.quantidade) % 1 ? 2 : 0)} {d.unidade}</span>
+                            {d.descricao} <span className="tnum font-normal text-ink-2">· {num(it.quantidade, toNum(it.quantidade) % 1 ? 2 : 0)} {d.unidade}</span>
                           </span>
                         );
                       })}
@@ -220,7 +220,7 @@ function AbaRequisicoes({ q, itens }: { q: Q; itens: Requisicao[] }) {
                 titulo: 'Veio de',
                 render: (r) =>
                   r.origem === 'OS' && r.os ? (
-                    <Link to={`/ordens-servico/${r.os.id}`} className="no-underline"><Pill tom="primary">{r.os.numero}</Pill></Link>
+                    <Link to={`/ordens-servico/${r.os.id}`} className="inline-flex items-center min-h-11 no-underline"><Pill tom="primary">{r.os.numero}</Pill></Link>
                   ) : (
                     <Pill tom={ORIGEM[r.origem]?.[1] ?? 'neutral'}>{ORIGEM[r.origem]?.[0] ?? r.origem}</Pill>
                   )
@@ -231,9 +231,9 @@ function AbaRequisicoes({ q, itens }: { q: Q; itens: Requisicao[] }) {
         )}
       </Card>
 
-      <GlassPanel placa="aco" className="lg:sticky lg:top-24" aria-label="Montar cotação">
+      <Card as="section" className="p-5 flex flex-col gap-4 min-w-0 lg:sticky lg:top-24" aria-label="Montar cotação">
         <div className="flex flex-col gap-1">
-          <h2 className="m-0 font-sans text-headline">Montar cotação</h2>
+          <h2 className="m-0 font-display text-title-2">Montar cotação</h2>
           <p className="m-0 text-[14px] text-ink-2">
             {selAbertas.length
               ? `${plural(selAbertas.length, 'requisição marcada', 'requisições marcadas')}. Agora escolha quem vai cotar.`
@@ -258,8 +258,11 @@ function AbaRequisicoes({ q, itens }: { q: Q; itens: Requisicao[] }) {
                   onClick={() => setForn((s) => alternar(s, f.id))}
                   className={`text-left rounded-field border-2 px-3 py-2.5 flex flex-col gap-1 bg-surface-1 transition duration-micro ${on ? 'border-primary shadow-[0_0_0_4px_var(--pm-primary-soft)]' : 'border-border hover:border-border-strong'}`}
                 >
-                  <span className="font-semibold">{f.fantasia || f.nome}</span>
-                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-ink-3">
+                  <span className="flex items-center justify-between gap-2 font-semibold">
+                    {f.fantasia || f.nome}
+                    {on && <CheckCircle2 className="size-5 flex-none text-primary-text" aria-hidden />}
+                  </span>
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-ink-2">
                     <Estrelas valor={f.avaliacao} tamanho={13} />
                     <span>entrega em ~{f.prazoMedioDias} dias</span>
                     {f.condicaoPagamento && <span>{f.condicaoPagamento}</span>}
@@ -278,7 +281,7 @@ function AbaRequisicoes({ q, itens }: { q: Q; itens: Requisicao[] }) {
         >
           {forn.size ? `Cotar com ${plural(forn.size, 'fornecedor', 'fornecedores')}` : 'Cotar selecionadas'}
         </Button>
-      </GlassPanel>
+      </Card>
 
       <NovaRequisicao aberto={nova} onFechar={() => setNova(false)} />
     </div>
@@ -385,14 +388,14 @@ function AbaCotacoes({ irParaRequisicoes }: { irParaRequisicoes: () => void }) {
             principal: true,
             render: (c) => (
               <span className="flex flex-col min-w-0">
-                <span className="mono text-caption text-ink-3">{c.numero ?? c.id.slice(0, 8)} · {data(c.criadaEm ?? (c as { criadoEm?: string }).criadoEm)}</span>
+                <span className="tnum text-caption text-ink-2">{c.numero ?? c.id.slice(0, 8)} · {data(c.criadaEm ?? (c as { criadoEm?: string }).criadoEm)}</span>
                 <Link to={`/compras/cotacoes/${c.id}`} className="font-semibold text-ink-1 no-underline hover:underline">
                   {(Array.isArray(c.itens) ? c.itens.map((i) => i.descricao).join(', ') : '') || 'Cotação de compra'}
                 </Link>
               </span>
             )
           },
-          { chave: 'r', titulo: 'Respostas', mono: true, alinhar: 'right', render: (c) => `${contar(c.respostas)} de ${contar(c.fornecedores)}` },
+          { chave: 'r', titulo: 'Respostas', className: 'tnum', alinhar: 'right', render: (c) => `${contar(c.respostas)} de ${contar(c.fornecedores)}` },
           {
             chave: 's',
             titulo: 'Situação',
@@ -402,7 +405,7 @@ function AbaCotacoes({ irParaRequisicoes }: { irParaRequisicoes: () => void }) {
               ) : contar(c.respostas) > 0 && contar(c.respostas) >= contar(c.fornecedores) ? (
                 <Pill tom="warn">Pronta para decidir</Pill>
               ) : (
-                <Pill tom="info">Esperando respostas</Pill>
+                <Pill tom="neutral">Esperando respostas</Pill>
               )
           }
         ]}
@@ -448,16 +451,16 @@ function AbaPedidos({ q, itens }: { q: Q; itens: Pedido[] }) {
               principal: true,
               render: (p) => (
                 <span className="flex flex-col min-w-0">
-                  <span className={`mono text-caption text-ink-3 ${p.status === 'CANCELADO' ? 'line-through' : ''}`}>{p.numero} · {data(p.criadoEm)}</span>
-                  <Link to={`/compras/pedidos/${p.id}`} className={`font-semibold text-ink-1 no-underline hover:underline ${p.status === 'CANCELADO' ? 'line-through text-ink-3' : ''}`}>
+                  <span className={`tnum text-caption text-ink-2 ${p.status === 'CANCELADO' ? 'line-through' : ''}`}>{p.numero} · {data(p.criadoEm)}</span>
+                  <Link to={`/compras/pedidos/${p.id}`} className={`font-semibold text-ink-1 no-underline hover:underline ${p.status === 'CANCELADO' ? 'line-through text-ink-2' : ''}`}>
                     {p.fornecedor?.nome ?? 'Fornecedor'}
                   </Link>
                   <span className="text-caption text-ink-2">{plural(contar(p.itens), 'item', 'itens')}</span>
                 </span>
               )
             },
-            { chave: 't', titulo: 'Total', alinhar: 'right', mono: true, render: (p) => <strong className={p.status === 'CANCELADO' ? 'line-through text-ink-3' : ''}>{brl(p.total)}</strong> },
-            { chave: 'v', titulo: 'Previsão', mono: true, render: (p) => <span className={p.atrasado ? 'text-bad font-semibold' : ''}>{data(p.previsaoEntrega ?? p.previsao)}</span> },
+            { chave: 't', titulo: 'Total', alinhar: 'right', className: 'tnum', render: (p) => <strong className={p.status === 'CANCELADO' ? 'line-through text-ink-2' : ''}>{brl(p.total)}</strong> },
+            { chave: 'v', titulo: 'Previsão', className: 'tnum', render: (p) => <span className={p.atrasado ? 'text-bad font-semibold' : ''}>{data(p.previsaoEntrega ?? p.previsao)}</span> },
             { chave: 's', titulo: 'Situação', render: (p) => <Pill tom={STATUS_PED[p.status]?.[1] ?? 'neutral'}>{STATUS_PED[p.status]?.[0] ?? p.status}</Pill> }
           ]}
         />

@@ -89,7 +89,7 @@ export default function Recorrencias() {
             <span className="font-medium">{r.descricao}</span>
             <span className="flex flex-wrap gap-1.5">
               {r.ativa ? <Pill tom="ok" icone={CheckCircle2}>Ativa</Pill> : <Pill icone={CircleSlash}>Inativa</Pill>}
-              {fixo && <Pill tom="steel">Compõe custo fixo{cc?.categoriaCustoFixo ? ` · ${CATEGORIA[cc.categoriaCustoFixo]}` : ''}</Pill>}
+              {fixo && <Pill tom="neutral">Compõe custo fixo{cc?.categoriaCustoFixo ? ` · ${CATEGORIA[cc.categoriaCustoFixo]}` : ''}</Pill>}
             </span>
           </span>
         );
@@ -97,16 +97,15 @@ export default function Recorrencias() {
     },
     { chave: 'fornecedor', titulo: 'Fornecedor', render: (r) => r.fornecedor?.nome ?? nomeForn.get(r.fornecedorId ?? '') ?? '—' },
     { chave: 'centro', titulo: 'Centro de custo', render: (r) => r.centroCusto?.nome ?? centroDe.get(r.centroCustoId)?.nome ?? '—' },
-    { chave: 'dia', titulo: 'Vence', mono: true, alinhar: 'right', render: (r) => `dia ${r.diaVencimento}` },
-    { chave: 'vigencia', titulo: 'Vigência', mono: true, render: (r) => `${data(r.inicio)} a ${r.fim ? data(r.fim) : 'sem fim'}` },
-    { chave: 'valor', titulo: 'Valor', mono: true, alinhar: 'right', render: (r) => <strong>{brl(r.valor)}</strong> },
-    { chave: 'acao', titulo: 'Editar', alinhar: 'right', render: (r) => <IconButton icone={Pencil} rotulo={`Editar ${r.descricao}`} onClick={() => setEditando(r)} className="size-9" /> }
+    { chave: 'dia', titulo: 'Vence', className: 'tnum', alinhar: 'right', render: (r) => `dia ${r.diaVencimento}` },
+    { chave: 'vigencia', titulo: 'Vigência', className: 'tnum', render: (r) => `${data(r.inicio)} a ${r.fim ? data(r.fim) : 'sem fim'}` },
+    { chave: 'valor', titulo: 'Valor', className: 'tnum', alinhar: 'right', render: (r) => <strong className="whitespace-nowrap">{brl(r.valor)}</strong> },
+    { chave: 'acao', titulo: 'Editar', alinhar: 'right', render: (r) => <IconButton icone={Pencil} rotulo={`Editar ${r.descricao}`} onClick={() => setEditando(r)} /> }
   ];
 
   return (
     <>
       <HeroBand
-        ilustracao="cofre"
         titulo="Recorrências"
         texto="Aluguel, sistemas, seguros: o que se repete todo mês vira título a pagar sozinho, já com centro de custo. O custo fixo do mês fica quase pronto."
         acoes={podeGerir && <Button variante="primario" icone={Plus} onClick={() => setEditando('nova')}>Nova recorrência</Button>}
@@ -146,13 +145,13 @@ export default function Recorrencias() {
           />
         )}
         {q.isSuccess && todas.length > 0 && visiveis.length === 0 && (
-          <p className="m-0 p-6 text-center text-ink-2">Nada com esse filtro. Troque a situação ou limpe a busca.</p>
+          <EmptyState titulo="Nada com esse filtro" texto="Troque a situação ou limpe a busca." />
         )}
         {visiveis.length > 0 && <DataTable rotulo="Recorrências" colunas={colunas} linhas={visiveis} chave={(r) => r.id} />}
         {visiveis.length > 0 && (
           <div className="flex items-center justify-between gap-3 px-5 py-4 border-t-2 border-ink-1">
             <span className="text-ink-2">Vigentes em {mesNome(comp)}</span>
-            <span className="mono text-[22px] font-bold">{brl(totalMes)}</span>
+            <span className="tnum text-[22px] font-bold">{brl(totalMes)}</span>
           </div>
         )}
       </Card>

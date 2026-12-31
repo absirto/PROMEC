@@ -6,7 +6,7 @@ import { brl } from '../lib/format';
 /** Custo escondido por permissão: mesmo espaço do número, com dica. */
 export function Mascara({ className = '', dica = DICA_MASCARA }: { className?: string; dica?: string }) {
   return (
-    <span className={`mono inline-flex items-center gap-1 text-ink-3 cursor-help ${className}`} title={dica} aria-label={dica} tabIndex={0}>
+    <span role="img" className={`tnum inline-flex items-center gap-1 text-ink-2 cursor-help ${className}`} title={dica} aria-label={dica} tabIndex={0}>
       {MASCARA}<Lock className="size-3" aria-hidden />
     </span>
   );

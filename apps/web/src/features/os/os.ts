@@ -8,10 +8,10 @@ export interface EstiloStatus { rotulo: string; tom: Tom; icone: LucideIcon; var
 
 export const STATUS_OS: Record<StatusOS, EstiloStatus> = {
   ABERTA: { rotulo: 'Aberta', tom: 'neutral', icone: CircleDashed, variante: 'tracejado' },
-  EM_FILA: { rotulo: 'Em fila', tom: 'info', icone: ListOrdered },
+  EM_FILA: { rotulo: 'Em fila', tom: 'neutral', icone: ListOrdered },
   EM_EXECUCAO: { rotulo: 'Em execução', tom: 'run', icone: CircleDot, variante: 'pulsando' },
   PAUSADA: { rotulo: 'Pausada', tom: 'warn', icone: Pause },
-  CONTROLE_QUALIDADE: { rotulo: 'Controle de qualidade', tom: 'info', icone: Ruler },
+  CONTROLE_QUALIDADE: { rotulo: 'Controle de qualidade', tom: 'neutral', icone: Ruler },
   CONCLUIDA: { rotulo: 'Concluída', tom: 'ok', icone: CheckCircle2, variante: 'contorno' },
   ENTREGUE: { rotulo: 'Entregue', tom: 'ok', icone: PackageCheck, variante: 'solido' },
   CANCELADA: { rotulo: 'Cancelada', tom: 'bad', icone: XCircle, variante: 'riscado' }

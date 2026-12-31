@@ -11,7 +11,8 @@ export function rotaNotificacao(link: string | null | undefined): { rota: string
   if (caminho === '/financeiro/custo-fixo-realizado') return r('/financeiro/dre');
   const om = caminho.match(/^\/manutencao\/ordens\/([^/]+)$/);
   if (om) return r(`/manutencao?aba=ordens&ordem=${om[1]}`);
-  const sub = caminho.match(/^\/(compras|estoque|manutencao|rh)\/([a-z-]+)$/);
+  if (caminho === '/bi/relatorio-mensal') return r(`/bi/relatorio${busca ? `?${busca}` : ''}`);
+  const sub = caminho.match(/^\/(compras|estoque|manutencao|rh)\/([a-z-]+)$/) ?? caminho.match(/^\/(bi)\/(gestao|orcamentos|producao|comercial|custos)$/);
   if (sub) {
     const q = new URLSearchParams(busca);
     q.set('aba', sub[2]!);

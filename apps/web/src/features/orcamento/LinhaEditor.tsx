@@ -14,9 +14,9 @@ type Valor = string | number | undefined;
 function Mini({ label, children, className = '', dica }: { label: string; children: ReactNode; className?: string; dica?: ReactNode }) {
   return (
     <label className={`flex flex-col gap-1 min-w-0 ${className}`}>
-      <span className="text-[12.5px] font-medium text-ink-2">{label}</span>
+      <span className="text-caption font-medium text-ink-2">{label}</span>
       {children}
-      {dica && <span className="mono text-[11px] text-ink-3 text-right -mt-0.5">{dica}</span>}
+      {dica && <span className="tnum text-caption text-ink-2 text-right -mt-0.5">{dica}</span>}
     </label>
   );
 }
@@ -24,9 +24,9 @@ function Mini({ label, children, className = '', dica }: { label: string; childr
 function Num({ label, value, onChange, prefixo, sufixo, percentual, className = 'flex-[1_1_110px]', dica, disabled }: { label: string; value: Valor; onChange: (v: string) => void; prefixo?: string; sufixo?: string; percentual?: boolean; className?: string; dica?: ReactNode; disabled?: boolean }) {
   return (
     <Mini label={label} className={className} dica={dica}>
-      <span className="campo !min-h-[40px] !px-3 !rounded-control">
+      <span className="campo !min-h-11 !px-3 !rounded-control">
         {prefixo && <span className="un">{prefixo}</span>}
-        <DecimalInput value={value ?? ''} onChange={onChange} percentual={percentual} className="text-right !h-9" disabled={disabled} />
+        <DecimalInput value={value ?? ''} onChange={onChange} percentual={percentual} className="text-right !h-[42px]" disabled={disabled} />
         {(sufixo || percentual) && <span className="un">{sufixo ?? '%'}</span>}
       </span>
     </Mini>
@@ -36,9 +36,9 @@ function Num({ label, value, onChange, prefixo, sufixo, percentual, className = 
 function Base({ value, onChange, disabled }: { value: 'peca' | 'lote' | undefined; onChange: (v: 'peca' | 'lote') => void; disabled?: boolean }) {
   return (
     <Mini label="Conta" className="flex-[0_0_auto]">
-      <span role="radiogroup" aria-label="Cobrança por peça ou por lote" className="flex p-1 rounded-full bg-surface-3 gap-0.5 h-10">
+      <span role="radiogroup" aria-label="Cobrança por peça ou por lote" className="flex p-1 rounded-full bg-surface-3 gap-0.5 h-12">
         {(['peca', 'lote'] as const).map((b) => (
-          <button key={b} type="button" role="radio" aria-checked={value === b} disabled={disabled} onClick={() => onChange(b)} className={`px-3 rounded-full text-[13px] font-medium ${value === b ? 'bg-ink-1 text-surface-1' : 'text-ink-2'}`}>
+          <button key={b} type="button" role="radio" aria-checked={value === b} disabled={disabled} onClick={() => onChange(b)} className={`px-3 min-w-11 rounded-full text-[13px] font-medium ${value === b ? 'bg-ink-1 text-surface-1' : 'text-ink-2'}`}>
             {b === 'peca' ? 'por peça' : 'por lote'}
           </button>
         ))}
@@ -81,7 +81,7 @@ export function LinhaEditor({ linha, onChange, onRemover, custoLote, centros, ed
         return (
           <>
             <Mini label={linha.tipo === 'operacao' ? 'Máquina' : 'Centro'} className="flex-[2_1_220px]">
-              <Select value={linha.centroId ?? ''} onChange={(v) => set('centroId', v)} opcoes={centros} vazio="Escolha o centro" disabled={d} className="!min-h-[40px] !rounded-control" invalido={!linha.centroId} />
+              <Select value={linha.centroId ?? ''} onChange={(v) => set('centroId', v)} opcoes={centros} vazio="Escolha o centro" disabled={d} className="!min-h-11 !rounded-control" invalido={!linha.centroId} />
             </Mini>
             {linha.tipo === 'operacao' ? (
               <>
@@ -96,7 +96,7 @@ export function LinhaEditor({ linha, onChange, onRemover, custoLote, centros, ed
               </>
             )}
             <Mini label="R$/h" className="flex-[0_0_96px]">
-              <span className="mono h-10 flex items-center justify-end font-semibold text-primary-text" title="Custo-hora cheio da Tabela de Custos">
+              <span className="tnum h-11 flex items-center justify-end font-semibold text-primary-text" title="Custo-hora cheio da Tabela de Custos">
                 <CustoHora valor={centro?.cheioHora ?? l.custoHora ?? null} formatar={(v) => brl(v).replace('R$ ', '')} />
               </span>
             </Mini>
@@ -135,19 +135,19 @@ export function LinhaEditor({ linha, onChange, onRemover, custoLote, centros, ed
     <div className="flex flex-wrap items-end gap-x-3 gap-y-2 px-4 py-3 border-t border-border">
       {comItem && (
         <Mini label="Item do estoque" className="basis-full">
-          <ItemPicker value={String(l.itemId ?? '')} onChange={escolher} disabled={d} vazio="Sem vínculo com o estoque (preço à mão)" tipos={linha.tipo === 'ferramental' ? ['FERRAMENTA_ESPECIFICA', 'FERRAMENTA_GERAL'] : undefined} className="!min-h-[40px] !rounded-control" />
+          <ItemPicker value={String(l.itemId ?? '')} onChange={escolher} disabled={d} vazio="Sem vínculo com o estoque (preço à mão)" tipos={linha.tipo === 'ferramental' ? ['FERRAMENTA_ESPECIFICA', 'FERRAMENTA_GERAL'] : undefined} className="!min-h-11 !rounded-control" />
         </Mini>
       )}
       <Mini label="Descrição" className="flex-[3_1_220px]">
-        <span className="campo !min-h-[40px] !px-3 !rounded-control">
-          <input value={linha.descricao ?? ''} onChange={(e) => set('descricao', e.target.value)} disabled={d} className="!h-9" placeholder={PLACEHOLDER[linha.tipo]} />
+        <span className="campo !min-h-11 !px-3 !rounded-control">
+          <input value={linha.descricao ?? ''} onChange={(e) => set('descricao', e.target.value)} disabled={d} className="!h-[42px]" placeholder={PLACEHOLDER[linha.tipo]} />
         </span>
       </Mini>
       {campos}
       <Mini label="No lote" className="flex-[0_0_112px]">
-        <span className="mono h-10 flex items-center justify-end font-semibold text-[14.5px]">{brl(custoLote ?? 0)}</span>
+        <span className="tnum h-11 flex items-center justify-end font-semibold text-[14.5px]">{brl(custoLote ?? 0)}</span>
       </Mini>
-      {editavel && <IconButton icone={Trash2} rotulo={`Remover ${linha.descricao || 'linha'}`} onClick={onRemover} className="size-10 hover:text-bad" />}
+      {editavel && <IconButton icone={Trash2} rotulo={`Remover ${linha.descricao || 'linha'}`} onClick={onRemover} className="hover:text-bad" />}
     </div>
   );
 }

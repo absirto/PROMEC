@@ -8,7 +8,7 @@ import { Illustration } from '../components/Illustrations';
 import { Pill, type Tom } from '../components/Pill';
 import { ilustracaoSegmento, PlacaMercosul } from '../features/os/componentes';
 import { Avatar, CarregandoPortal, EstadoPortal, FundoPortal } from '../features/portal/Composicao';
-import { ErroPortal, etapasOS, faixaNps, nomeDe, portal, primeiroNome, repetirConsulta, useTemaClaro, type Etapa, type FaixaNps, type Solto } from '../features/portal/portal';
+import { ErroPortal, etapasOS, faixaNps, inicialMinuscula, nomeDe, portal, primeiroNome, repetirConsulta, useTemaClaro, type Etapa, type FaixaNps, type Solto } from '../features/portal/portal';
 import { brl, data, iniciais, num, toNum } from '../lib/format';
 
 const STATUS_PLANO: Record<string, string> = {
@@ -34,7 +34,7 @@ const tomTitulo = (s: string): [string, Tom] => {
   if (/PAG|QUIT|BAIX/.test(u)) return ['Pago', 'ok'];
   if (/VENC|ATRAS/.test(u)) return ['Vencido', 'warn'];
   if (/CANC/.test(u)) return ['Cancelado', 'neutral'];
-  return ['A vencer', 'info'];
+  return ['A vencer', 'neutral'];
 };
 
 const CORES_NPS: Record<FaixaNps, string> = { detrator: 'var(--pm-bad)', neutro: 'var(--pm-warn)', promotor: 'var(--pm-ok)' };
@@ -59,16 +59,16 @@ function Linha({ etapas }: { etapas: Etapa[] }) {
         <li key={e.chave} className="relative grid grid-cols-[34px_minmax(0,1fr)] gap-3 pb-[18px] anim-subir" style={{ animationDelay: `${0.1 + i * 0.12}s` }} aria-current={e.estado === 'atual' ? 'step' : undefined}>
           <span
             className={`relative z-[1] size-8 rounded-full grid place-items-center ${
-              e.estado === 'feita' ? 'bg-ok text-white' : e.estado === 'atual' ? 'bg-primary text-white' : 'bg-surface-1 border-2 border-border-strong text-ink-3'
+              e.estado === 'feita' ? 'bg-ok text-surface-1' : e.estado === 'atual' ? 'bg-primary text-primary-on' : 'bg-surface-1 border-2 border-border-strong text-ink-2'
             }`}
           >
             {e.estado === 'atual' && <span className="absolute inset-[-5px] rounded-full border-2 border-primary anim-pulsar" aria-hidden />}
-            {e.estado === 'feita' ? <Check className="size-4" strokeWidth={2.4} aria-hidden /> : <span className="mono text-[12px] font-semibold">{i + 1}</span>}
+            {e.estado === 'feita' ? <Check className="size-4" strokeWidth={2.4} aria-hidden /> : <span className="tnum text-caption font-semibold">{i + 1}</span>}
           </span>
           <span className="flex flex-col pt-1">
-            <span className={`text-[15px] ${e.estado === 'futura' ? 'text-ink-3' : 'font-semibold text-ink-1'}`}>{e.rotulo}</span>
-            <span className="text-[13px] text-ink-3">
-              {e.data ? <span className="mono">{data(e.data)}</span> : e.estado === 'atual' ? 'Acontecendo agora' : e.estado === 'feita' ? 'Feito' : 'Próxima etapa'}
+            <span className={`text-[15px] ${e.estado === 'futura' ? 'text-ink-2' : 'font-semibold text-ink-1'}`}>{e.rotulo}</span>
+            <span className="text-[13px] text-ink-2">
+              {e.data ? <span className="tnum">{data(e.data)}</span> : e.estado === 'atual' ? 'Acontecendo agora' : e.estado === 'feita' ? 'Feito' : 'Próxima etapa'}
               <span className="sr-only">{e.estado === 'feita' ? ', concluída' : e.estado === 'atual' ? ', em andamento' : ', pendente'}</span>
             </span>
           </span>
@@ -83,9 +83,9 @@ function Anel({ prontas, total }: { prontas: number; total: number }) {
   const f = total > 0 ? Math.min(1, prontas / total) : 0;
   return (
     <svg viewBox="0 0 64 64" className="size-16 flex-none" aria-hidden>
-      <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.25)" strokeWidth={8} />
-      <circle cx="32" cy="32" r="26" fill="none" stroke="#fff" strokeWidth={8} strokeLinecap="round" strokeDasharray={`${f * c} ${c}`} transform="rotate(-90 32 32)" />
-      <text x="32" y="37" textAnchor="middle" fontFamily="IBM Plex Mono" fontSize={total >= 100 ? 11 : 14} fontWeight={600} fill="#fff">
+      <circle cx="32" cy="32" r="26" fill="none" stroke="var(--pm-text-2)" strokeWidth={8} />
+      <circle cx="32" cy="32" r="26" fill="none" stroke="var(--pm-primary)" strokeWidth={8} strokeLinecap="round" strokeDasharray={`${f * c} ${c}`} transform="rotate(-90 32 32)" />
+      <text x="32" y="37" textAnchor="middle" className="tnum" fontSize={total >= 100 ? 11 : 14} fontWeight={600} fill="var(--pm-menu-text)">
         {prontas}/{total}
       </text>
     </svg>
@@ -107,7 +107,7 @@ function Avaliacao({ token, inicial }: { token: string; inicial: Solto | null })
         <div className="flex flex-col gap-1">
           <h2 className="m-0 text-[17px] font-semibold">Obrigado pela sua avaliação!</h2>
           <p className="m-0 text-ink-2 text-[14.5px]">
-            {n != null ? <>Você deu nota <strong className="mono text-ink-1">{n}</strong>. </> : null}
+            {n != null ? <>Você deu nota <strong className="tnum text-ink-1">{n}</strong>. </> : null}
             Sua opinião ajuda a gente a melhorar a cada pedido.
           </p>
         </div>
@@ -125,7 +125,7 @@ function Avaliacao({ token, inicial }: { token: string; inicial: Solto | null })
           <legend id="pos-nps" className="text-[17px] font-semibold mb-1">
             De 0 a 10, quanto você indicaria a gente para um amigo ou colega?
           </legend>
-          <div className="grid grid-cols-6 sm:grid-cols-11 gap-1.5" role="radiogroup" aria-labelledby="pos-nps">
+          <div className="grid grid-cols-6 gap-1.5" role="radiogroup" aria-labelledby="pos-nps">
             {Array.from({ length: 11 }, (_, n) => {
               const on = nota === n;
               const cor = CORES_NPS[faixaNps(n)];
@@ -137,15 +137,15 @@ function Avaliacao({ token, inicial }: { token: string; inicial: Solto | null })
                   aria-checked={on}
                   aria-label={`Nota ${n}`}
                   onClick={() => setNota(n)}
-                  className="mono h-11 rounded-control border-2 font-semibold transition duration-micro"
-                  style={on ? { background: cor, borderColor: cor, color: '#fff' } : { borderColor: cor, color: 'var(--pm-text-1)', background: 'var(--pm-surface-1)' }}
+                  className="tnum h-11 rounded-control border-2 font-semibold transition duration-micro"
+                  style={on ? { background: cor, borderColor: cor, color: 'var(--pm-surface-1)' } : { borderColor: cor, color: 'var(--pm-text-1)', background: 'var(--pm-surface-1)' }}
                 >
                   {n}
                 </button>
               );
             })}
           </div>
-          <span className="flex justify-between text-[12.5px] text-ink-3" aria-hidden>
+          <span className="flex justify-between text-caption text-ink-2" aria-hidden>
             <span>Nada provável</span>
             <span>Com certeza</span>
           </span>
@@ -209,24 +209,24 @@ export default function PortalOS() {
 
   return (
     <FundoPortal>
-      <header className="relative overflow-hidden text-white px-5 pt-5 pb-7" style={{ background: 'linear-gradient(150deg, #F08A3E 0%, #E35D14 38%, #1D4E7A 100%)' }}>
-        <Illustration tipo={ilustracaoSegmento[segmento] ?? 'torno'} className="absolute -right-24 top-16 w-[380px] h-auto pointer-events-none" />
+      <header className="relative overflow-hidden bg-menu text-menu-text px-5 pt-5 pb-7">
+        <Illustration tipo={ilustracaoSegmento[segmento] ?? 'torno'} className="absolute -right-24 top-16 w-[380px] h-auto pointer-events-none opacity-40" />
         <div className="relative flex items-center justify-between gap-3">
           <span className="flex items-center gap-2.5 min-w-0">
-            <span className="size-9 rounded-[11px] glass-dark grid place-items-center font-display font-bold text-sm flex-none" aria-hidden>
+            <span className="size-9 rounded-control bg-primary text-primary-on grid place-items-center font-display font-bold text-sm flex-none" aria-hidden>
               {iniciais(empresa)}
             </span>
-            <span className="font-semibold truncate">{empresa}</span>
+            <span className="font-semibold break-words min-w-0">{empresa}</span>
           </span>
-          {r.numero && <span className="mono text-[12.5px] text-[#FFE2C8] flex-none">{r.numero}</span>}
+          {r.numero && <span className="tnum text-caption text-menu-label flex-none">{r.numero}</span>}
         </div>
         <div className="relative mt-6 flex flex-col gap-2">
-          <span className="inline-flex self-start items-center gap-2 h-7 px-3 rounded-full bg-white/20 text-[13px] font-semibold">
-            <span className={`size-2 rounded-full bg-[#FFE2A8] ${entregue || cancelada ? '' : 'anim-pulsar'}`} aria-hidden />
+          <span className="inline-flex self-start items-center gap-2 min-h-7 py-1 px-3 rounded-full bg-primary text-primary-on text-[13px] font-semibold">
+            <span className={`size-2 rounded-full bg-primary-on ${entregue || cancelada ? '' : 'anim-pulsar'}`} aria-hidden />
             {statusTexto}
           </span>
           <h1 className="m-0 font-display text-[38px] font-bold leading-none">{manchete}</h1>
-          <p className="m-0 text-[15px] text-[#FFE9D8]">{fraseprazo}</p>
+          <p className="m-0 text-[15px] text-menu-text">{fraseprazo}</p>
           {!entregue && prazo && noPrazo != null && (
             <span className="self-start">
               <Pill tom={noPrazo ? 'ok' : 'warn'}>{noPrazo ? 'No prazo' : 'Atrasado'}</Pill>
@@ -234,13 +234,13 @@ export default function PortalOS() {
           )}
         </div>
         {lote > 0 && (
-          <div className="glass-dark relative mt-5 rounded-[22px] px-4 py-3.5 flex items-center gap-3.5">
+          <div className="border border-menu-label relative mt-5 rounded-card px-4 py-3.5 flex items-center gap-3.5">
             <Anel prontas={prontas} total={lote} />
             <span className="flex flex-col">
               <span className="font-semibold">
-                <span className="mono">{num(prontas, 0)}</span> de <span className="mono">{num(lote, 0)}</span> {lote === 1 ? 'peça pronta' : 'peças prontas'}
+                <span className="tnum">{num(prontas, 0)}</span> de <span className="tnum">{num(lote, 0)}</span> {lote === 1 ? 'peça pronta' : 'peças prontas'}
               </span>
-              <span className="text-[13px] text-[#FFE9D8]">{prontas >= lote ? 'Lote completo' : `Produzindo ${titulo.toLowerCase()}`}</span>
+              <span className="text-[13px] text-menu-label">{prontas >= lote ? 'Lote completo' : `Produzindo ${inicialMinuscula(titulo)}`}</span>
             </span>
           </div>
         )}
@@ -292,15 +292,15 @@ export default function PortalOS() {
                       <Receipt className="size-[18px]" aria-hidden />
                     </span>
                     <span className="flex-1 min-w-0 flex flex-col leading-snug">
-                      <span className="mono text-[14px] font-semibold truncate">{t.numero ?? `Parcela ${i + 1}`}</span>
-                      <span className="text-[12.5px] text-ink-3">
-                        vence <span className="mono">{data(t.vencimento)}</span> · <span className="mono">{brl(t.valor)}</span>
+                      <span className="tnum text-[14px] font-semibold break-words">{t.numero ?? `Parcela ${i + 1}`}</span>
+                      <span className="text-caption text-ink-2">
+                        vence <span className="tnum">{data(t.vencimento)}</span> · <span className="tnum">{brl(t.valor)}</span>
                       </span>
                     </span>
                     <span className="flex flex-col items-end gap-1.5 flex-none">
                       <Pill tom={tom}>{rot}</Pill>
                       {url && rot !== 'Pago' && (
-                        <a href={url} target="_blank" rel="noopener noreferrer" className="text-[13px] font-semibold text-primary-text underline underline-offset-2 min-h-[24px]">
+                        <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-end min-h-11 min-w-11 text-[14px] font-semibold text-primary-text underline underline-offset-2">
                           2ª via
                         </a>
                       )}
@@ -310,7 +310,7 @@ export default function PortalOS() {
               })}
             </ul>
           ) : (
-            <p className="m-0 text-[14px] text-ink-3">Os boletos deste pedido chegam no seu e-mail no dia da entrega.</p>
+            <p className="m-0 text-[14px] text-ink-2">Os boletos deste pedido chegam no seu e-mail no dia da entrega.</p>
           )}
         </section>
 
@@ -319,7 +319,7 @@ export default function PortalOS() {
             <Avatar nome={nomeDe(resp)} />
             <span className="flex-1 text-[14px] text-ink-2">
               Quem está cuidando {entregue ? 'do seu pedido' : 'das suas peças'}: <strong className="text-ink-1">{respNome}</strong>
-              {funcao ? `, ${String(funcao).toLowerCase()}` : ''}.
+              {funcao ? `, ${inicialMinuscula(String(funcao))}` : ''}.
             </span>
           </section>
         )}

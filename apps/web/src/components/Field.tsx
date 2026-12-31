@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, CircleAlert } from 'lucide-react';
 import { paraCampo, parseBR } from '../lib/format';
 
 interface FieldProps {
@@ -22,7 +22,8 @@ export function Field({ label, hint, erro, obrigatorio, className = '', children
       </label>
       {children({ id, describedBy: erro || hint ? dica : undefined, invalido: !!erro })}
       {(erro || hint) && (
-        <span id={dica} className={`text-caption ${erro ? 'text-bad font-medium' : 'text-ink-3'}`} role={erro ? 'alert' : undefined}>
+        <span id={dica} className={`text-caption ${erro ? 'text-bad font-medium inline-flex items-start gap-1.5' : 'text-ink-2'}`} role={erro ? 'alert' : undefined}>
+          {erro && <CircleAlert className="size-4 mt-px flex-none" aria-hidden />}
           {erro || hint}
         </span>
       )}
@@ -233,7 +234,7 @@ export function Segmented<T extends string>({
                 if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); onChange(opcoes[(i - 1 + opcoes.length) % opcoes.length]!.valor); }
               }}
               tabIndex={on ? 0 : -1}
-              className={`rounded-full border font-medium transition duration-micro ${tamanho === 'sm' ? 'h-8 px-3 text-[13px]' : 'h-10 px-4 text-sm'} ${
+              className={`rounded-[22px] border font-medium leading-tight transition duration-micro ${tamanho === 'sm' ? 'min-h-9 px-3 py-1 text-[13px]' : 'min-h-11 px-4 py-1.5 text-sm'} ${
                 on ? 'bg-ink-1 text-surface-1 border-ink-1' : 'bg-surface-2 text-ink-2 border-border-strong hover:border-ink-3'
               } disabled:cursor-not-allowed disabled:opacity-60`}
             >
@@ -251,7 +252,7 @@ export function Toggle({ label, descricao, value, onChange }: { label: string; d
     <div className="flex items-center gap-3.5 p-3 rounded-field bg-surface-2 border border-border">
       <span className="flex-1 flex flex-col">
         <span className="font-medium">{label}</span>
-        {descricao && <span className="text-caption text-ink-3">{descricao}</span>}
+        {descricao && <span className="text-caption text-ink-2">{descricao}</span>}
       </span>
       <button
         type="button"
@@ -261,7 +262,7 @@ export function Toggle({ label, descricao, value, onChange }: { label: string; d
         onClick={() => onChange(!value)}
         className={`relative w-[52px] h-8 rounded-full transition duration-micro ${value ? 'bg-ok' : 'bg-border-strong'}`}
       >
-        <span className={`absolute top-1 size-6 rounded-full bg-white shadow transition-all duration-micro ease-promec ${value ? 'left-[24px]' : 'left-1'}`} />
+        <span className={`absolute top-1 size-6 rounded-full bg-surface-1 shadow transition-all duration-micro ease-promec ${value ? 'left-[24px]' : 'left-1'}`} />
       </button>
     </div>
   );

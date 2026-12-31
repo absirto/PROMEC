@@ -2,7 +2,7 @@ import { mascaraDocumento } from '../lib/documento';
 import { useEffect, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Printer } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Printer, XCircle } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { data, num } from '../lib/format';
@@ -18,12 +18,12 @@ type Solto = Record<string, any>;
 const ESTILO = `
 @page { size: A4; margin: 14mm; }
 .laudo-folha table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.laudo-folha th { text-align: left; font-weight: 600; color: #4E473D; border-bottom: 1.5px solid #1E1B16; padding: 6px 8px; white-space: nowrap; }
-.laudo-folha td { border-bottom: 1px solid #E2DACD; padding: 6px 8px; vertical-align: top; }
+.laudo-folha th { text-align: left; font-weight: 600; color: var(--pm-text-2); border-bottom: 1.5px solid var(--pm-text-1); padding: 6px 8px; white-space: nowrap; }
+.laudo-folha td { border-bottom: 1px solid var(--pm-border); padding: 6px 8px; vertical-align: top; }
 @media print {
-  html, body, #root { background: #fff !important; background-image: none !important; }
+  html, body, #root { background: var(--pm-surface-1) !important; background-image: none !important; }
   .laudo-barra { display: none !important; }
-  .laudo-fundo { background: #fff !important; padding: 0 !important; min-height: 0 !important; }
+  .laudo-fundo { background: var(--pm-surface-1) !important; padding: 0 !important; min-height: 0 !important; }
   .laudo-folha { box-shadow: none !important; border: 0 !important; border-radius: 0 !important; max-width: none !important; padding: 0 !important; margin: 0 !important; }
   .laudo-folha tr, .laudo-bloco { break-inside: avoid; page-break-inside: avoid; }
   .laudo-folha thead { display: table-header-group; }
@@ -39,7 +39,7 @@ const ehNumero = (v: unknown) => v !== null && v !== '' && v !== undefined && Nu
 function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className="laudo-bloco flex flex-col gap-2">
-      <h2 className="m-0 text-[15px] font-bold text-[#235C8F]">{titulo}</h2>
+      <h2 className="m-0 text-[17px] font-bold">{titulo}</h2>
       {children}
     </section>
   );
@@ -48,7 +48,7 @@ function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
 function Dado({ rotulo, children }: { rotulo: string; children: ReactNode }) {
   return (
     <div className="flex flex-col min-w-0">
-      <dt className="text-[11.5px] text-[#6E6557]">{rotulo}</dt>
+      <dt className="text-caption text-ink-2">{rotulo}</dt>
       <dd className="m-0 text-[14px] break-words">{children ?? '—'}</dd>
     </div>
   );
@@ -88,7 +88,7 @@ export default function Laudo() {
     return (
       <div className="laudo-fundo min-h-screen bg-surface-3 px-4 py-6 flex flex-col items-center gap-4">
         {barra}
-        <div className="w-full max-w-[210mm] bg-white rounded-[12px] shadow-2">
+        <div className="w-full max-w-[210mm] bg-surface-1 rounded-field shadow-2">
           {q.isLoading ? <Carregando linhas={8} rotulo="Montando o laudo" /> : <ErroEstado erro={q.error} tentar={() => q.refetch()} />}
         </div>
       </div>
@@ -114,54 +114,54 @@ export default function Laudo() {
     <div className="laudo-fundo min-h-screen bg-surface-3 px-3 sm:px-4 py-6 flex flex-col items-center gap-4">
       <style>{ESTILO}</style>
       {barra}
-      <article className="laudo-folha w-full max-w-[210mm] min-w-0 bg-white text-[#1E1B16] rounded-[12px] shadow-2 border border-[#E2DACD] px-5 py-6 sm:px-[14mm] sm:py-[12mm] flex flex-col gap-6" aria-label="Laudo de inspeção">
+      <article data-theme="claro" className="laudo-folha w-full max-w-[210mm] min-w-0 bg-surface-1 text-ink-1 rounded-field shadow-2 border border-border px-5 py-6 sm:px-[14mm] sm:py-[12mm] flex flex-col gap-6" aria-label="Laudo de inspeção">
         <header className="flex flex-col gap-3">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <LogoProMEC className="size-11" />
               <div className="flex flex-col min-w-0">
                 <span className="font-display text-[22px] font-bold leading-none">ProMEC</span>
-                {empresa && <span className="text-[13px] text-[#4E473D] break-words">{empresa}</span>}
+                {empresa && <span className="text-[13px] text-ink-2 break-words">{empresa}</span>}
               </div>
             </div>
             <div className="flex flex-col sm:items-end">
               <h1 className="m-0 font-display text-[26px] font-bold leading-tight">Laudo de inspeção</h1>
-              <span className="text-[13px] text-[#4E473D]">
-                <span className="mono font-semibold">{os.numero ?? '—'}</span> · emitido em <span className="mono">{data(emissao)}</span>
+              <span className="text-[13px] text-ink-2">
+                <span className="tnum font-semibold">{os.numero ?? '—'}</span> · emitido em <span className="tnum">{data(emissao)}</span>
               </span>
             </div>
           </div>
-          <div className="flex h-[5px] rounded-full overflow-hidden" aria-hidden>
-            <span className="flex-1 bg-[#235C8F]" />
-            <span className="w-14 bg-[#E35D14]" />
-          </div>
+          <div className="h-[5px] rounded-full bg-primary" aria-hidden />
         </header>
 
         <Secao titulo="Cliente e peça">
           <dl className="m-0 grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-3">
             <Dado rotulo="Cliente">{nomeDe(cliente)}</Dado>
-            {cliente.documento && <Dado rotulo="CNPJ/CPF"><span className="mono">{mascaraDocumento(String(cliente.documento).replace(/\D/g, '').length > 11 ? 'PJ' : 'PF', String(cliente.documento))}</span></Dado>}
+            {cliente.documento && <Dado rotulo="CNPJ/CPF"><span className="tnum">{mascaraDocumento(String(cliente.documento).replace(/\D/g, '').length > 11 ? 'PJ' : 'PF', String(cliente.documento))}</span></Dado>}
             <Dado rotulo="Serviço">{os.titulo}</Dado>
             {os.segmento && <Dado rotulo="Segmento">{SEGMENTO[os.segmento as Segmento] ?? os.segmento}</Dado>}
-            {os.lote != null && <Dado rotulo="Quantidade"><span className="mono">{num(os.lote, 0)}</span> {Number(os.lote) === 1 ? 'peça' : 'peças'}</Dado>}
-            {obj.desenho && <Dado rotulo="Desenho"><span className="mono">{obj.desenho}{obj.revisao ? ` rev. ${obj.revisao}` : ''}</span></Dado>}
+            {os.lote != null && <Dado rotulo="Quantidade"><span className="tnum">{num(os.lote, 0)}</span> {Number(os.lote) === 1 ? 'peça' : 'peças'}</Dado>}
+            {obj.desenho && <Dado rotulo="Desenho"><span className="tnum">{obj.desenho}{obj.revisao ? ` rev. ${obj.revisao}` : ''}</span></Dado>}
             {obj.material && <Dado rotulo="Material">{obj.material}</Dado>}
             {obj.veiculo && <Dado rotulo="Veículo">{obj.veiculo}</Dado>}
-            {obj.placa && <Dado rotulo="Placa"><span className="mono">{String(obj.placa).toUpperCase()}</span></Dado>}
+            {obj.placa && <Dado rotulo="Placa"><span className="tnum">{String(obj.placa).toUpperCase()}</span></Dado>}
             {obj.projeto && <Dado rotulo="Projeto">{obj.projeto}</Dado>}
-            {(os.entregueEm ?? os.dataEntrega) && <Dado rotulo="Entrega"><span className="mono">{data(os.entregueEm ?? os.dataEntrega)}</span></Dado>}
+            {(os.entregueEm ?? os.dataEntrega) && <Dado rotulo="Entrega"><span className="tnum">{data(os.entregueEm ?? os.dataEntrega)}</span></Dado>}
           </dl>
         </Secao>
 
         <Secao titulo="Resultado">
           {aprovada === null ? (
-            <p className="m-0 text-[15px] text-[#4E473D]">Esta OS ainda não tem inspeção registrada. Registre a inspeção na OS antes de entregar o laudo ao cliente.</p>
+            <p className="m-0 text-[15px] text-ink-2">Esta OS ainda não tem inspeção registrada. Registre a inspeção na OS antes de entregar o laudo ao cliente.</p>
           ) : (
-            <div className={`rounded-[10px] border-2 px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-1 ${aprovada ? 'border-[#0F7A55] bg-[#DDF3E9]' : 'border-[#C0352B] bg-[#FBE2DF]'}`}>
-              <strong className={`font-display text-[30px] leading-none ${aprovada ? 'text-[#0F7A55]' : 'text-[#C0352B]'}`}>{aprovada ? 'Aprovada' : 'Reprovada'}</strong>
+            <div className={`rounded-control border-2 px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-1 ${aprovada ? 'border-ok bg-ok-soft' : 'border-bad bg-bad-soft'}`}>
+              <strong className={`font-display text-[30px] leading-none inline-flex items-center gap-2 ${aprovada ? 'text-ok' : 'text-bad'}`}>
+                {aprovada ? <CheckCircle2 className="size-7" aria-hidden /> : <XCircle className="size-7" aria-hidden />}
+                {aprovada ? 'Aprovada' : 'Reprovada'}
+              </strong>
               <span className="text-[13.5px]">
-                <span className="mono">{medicoes.filter((m) => m.conforme !== false).length}</span> de <span className="mono">{medicoes.length}</span> itens conformes
-                {inspecao?.planoVersao != null && <> · plano v<span className="mono">{inspecao.planoVersao}</span></>}
+                <span className="tnum">{medicoes.filter((m) => m.conforme !== false).length}</span> de <span className="tnum">{medicoes.length}</span> itens conformes
+                {inspecao?.planoVersao != null && <> · plano v<span className="tnum">{inspecao.planoVersao}</span></>}
               </span>
             </div>
           )}
@@ -170,7 +170,7 @@ export default function Laudo() {
 
         {medicoes.length > 0 && (
           <Secao titulo="Medições">
-            <div className="laudo-rolagem overflow-x-auto">
+            <div className="laudo-rolagem overflow-x-auto" tabIndex={0} role="region" aria-label="Tabela de medições">
               <table>
                 <thead>
                   <tr><th scope="col">Característica</th><th scope="col">Especificado</th><th scope="col" style={{ textAlign: 'right' }}>Medido</th><th scope="col">Resultado</th></tr>
@@ -181,12 +181,12 @@ export default function Laudo() {
                     const un = m.unidade ?? (ehNumero(m.nominal) ? 'mm' : '');
                     return (
                       <tr key={m.id ?? i}>
-                        <td>{m.descricao}{m.instrumento && <span className="block text-[11.5px] text-[#6E6557]">{m.instrumento}</span>}</td>
-                        <td className="mono whitespace-nowrap">
-                          {ehNumero(m.nominal) ? <>{num(m.nominal, c)} <span className="text-[#6E6557]">{sinal(m.tolSuperior, c)}/{sinal(m.tolInferior, c)}</span> {un}</> : m.esperado ?? '—'}
+                        <td>{m.descricao}{m.instrumento && <span className="block text-caption text-ink-2">{m.instrumento}</span>}</td>
+                        <td className="tnum whitespace-nowrap">
+                          {ehNumero(m.nominal) ? <>{num(m.nominal, c)} <span className="text-ink-2">{sinal(m.tolSuperior, c)}/{sinal(m.tolInferior, c)}</span> {un}</> : m.esperado ?? '—'}
                         </td>
-                        <td className="mono whitespace-nowrap" style={{ textAlign: 'right' }}>{ehNumero(m.medido) ? `${num(m.medido, c)}${un ? ` ${un}` : ''}` : m.medido ?? '—'}</td>
-                        <td className={`font-semibold whitespace-nowrap ${m.conforme === false ? 'text-[#C0352B]' : 'text-[#0F7A55]'}`}>{m.conforme === false ? 'Não conforme' : m.conforme ? 'Conforme' : '—'}</td>
+                        <td className="tnum whitespace-nowrap" style={{ textAlign: 'right' }}>{ehNumero(m.medido) ? `${num(m.medido, c)}${un ? ` ${un}` : ''}` : m.medido ?? '—'}</td>
+                        <td className={`font-semibold whitespace-nowrap ${m.conforme === false ? 'text-bad' : 'text-ok'}`}>{m.conforme === false ? 'Não conforme' : m.conforme ? 'Conforme' : '—'}</td>
                       </tr>
                     );
                   })}
@@ -198,7 +198,7 @@ export default function Laudo() {
 
         {(lotes.length > 0 || certificadosSoltos.length > 0) && (
           <Secao titulo="Lotes e certificados de material">
-            <div className="laudo-rolagem overflow-x-auto">
+            <div className="laudo-rolagem overflow-x-auto" tabIndex={0} role="region" aria-label="Tabela de lotes e certificados">
               <table>
                 <thead>
                   <tr><th scope="col">Lote</th><th scope="col">Material</th><th scope="col">Fornecedor</th><th scope="col">Certificado</th><th scope="col">Corrida</th><th scope="col">Norma</th></tr>
@@ -209,22 +209,22 @@ export default function Laudo() {
                     const cert: Solto = l.certificado ?? lote.certificado ?? {};
                     return (
                       <tr key={lote.id ?? i}>
-                        <td className="mono">{lote.codigo ?? '—'}</td>
+                        <td className="tnum">{lote.codigo ?? '—'}</td>
                         <td>{nomeDe(l.item) ?? l.item?.descricao ?? l.descricao ?? '—'}</td>
                         <td>{nomeDe(l.fornecedor ?? lote.fornecedor) ?? '—'}</td>
-                        <td className="mono">{cert.numero ?? '—'}</td>
-                        <td className="mono">{cert.corrida ?? '—'}</td>
+                        <td className="tnum">{cert.numero ?? '—'}</td>
+                        <td className="tnum">{cert.corrida ?? '—'}</td>
                         <td>{cert.norma ?? '—'}</td>
                       </tr>
                     );
                   })}
                   {certificadosSoltos.map((c, i) => (
                     <tr key={`c${i}`}>
-                      <td className="mono">{c.lote?.codigo ?? c.loteCodigo ?? '—'}</td>
+                      <td className="tnum">{c.lote?.codigo ?? c.loteCodigo ?? '—'}</td>
                       <td>{c.material ?? c.descricao ?? '—'}</td>
                       <td>{nomeDe(c.fornecedor) ?? '—'}</td>
-                      <td className="mono">{c.numero ?? '—'}</td>
-                      <td className="mono">{c.corrida ?? '—'}</td>
+                      <td className="tnum">{c.numero ?? '—'}</td>
+                      <td className="tnum">{c.corrida ?? '—'}</td>
                       <td>{c.norma ?? '—'}</td>
                     </tr>
                   ))}
@@ -238,7 +238,7 @@ export default function Laudo() {
           <p className="m-0 text-[13.5px] leading-relaxed whitespace-pre-line">
             {textoTermo ?? (diasGarantia ? `Garantia de ${diasGarantia} dias a partir da entrega, nas condições combinadas no orçamento.` : 'Garantia nas condições combinadas no orçamento.')}
           </p>
-          {validade && <p className="m-0 text-[13px] text-[#4E473D]">Válida até <span className="mono">{data(validade)}</span>.</p>}
+          {validade && <p className="m-0 text-[13px] text-ink-2">Válida até <span className="tnum">{data(validade)}</span>.</p>}
         </Secao>
 
         <section className="laudo-bloco grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-8 pt-8">
@@ -247,9 +247,9 @@ export default function Laudo() {
             ['Recebido por (cliente)', os.recebidoPor ?? null]
           ].map(([rotulo, nome]) => (
             <div key={rotulo} className="flex flex-col gap-1">
-              <span className="h-10 border-b border-[#1E1B16]" aria-hidden />
+              <span className="h-10 border-b border-ink-1" aria-hidden />
               <span className="text-[13px]">{nome ?? ' '}</span>
-              <span className="text-[11.5px] text-[#6E6557]">{rotulo}</span>
+              <span className="text-caption text-ink-2">{rotulo}</span>
             </div>
           ))}
         </section>

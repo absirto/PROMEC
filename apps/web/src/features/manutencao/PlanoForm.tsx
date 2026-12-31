@@ -86,11 +86,11 @@ export function PlanoForm({ plano, centroId, onFechar }: { plano?: Plano | null;
 
         <fieldset className="m-0 p-0 border-0 flex flex-col gap-2">
           <legend className="text-[13.5px] font-medium text-ink-2 mb-1.5">Checklist</legend>
-          <p className="m-0 text-caption text-ink-3">Quem executar marca item por item ao concluir a ordem.</p>
+          <p className="m-0 text-caption text-ink-2">Quem executar marca item por item ao concluir a ordem.</p>
           <ol className="m-0 p-0 list-none flex flex-col gap-2">
             {ck.map((item, i) => (
               <li key={i} className="flex items-center gap-1 min-w-0">
-                <span className="mono text-caption text-ink-3 w-6 text-right flex-none" aria-hidden>{i + 1}.</span>
+                <span className="tnum text-caption text-ink-2 w-6 text-right flex-none" aria-hidden>{i + 1}.</span>
                 <div className="campo flex-1 min-w-0">
                   <input aria-label={`Item ${i + 1} do checklist`} value={item} placeholder="Trocar óleo do cabeçote" onChange={(e) => set('checklist', ck.map((x, j) => (j === i ? e.target.value : x)))}
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); set('checklist', [...ck.slice(0, i + 1), '', ...ck.slice(i + 1)]); } }} />

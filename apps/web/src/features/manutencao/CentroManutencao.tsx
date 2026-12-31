@@ -65,10 +65,10 @@ export function CentroManutencao({ centroId, centroNome, cadastro }: { centroId:
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-0.5">
           <h2 id="manutencao-t" className="m-0 text-[24px] font-bold">Manutenção</h2>
-          <span className="text-[13.5px] text-ink-3">Planos preventivos, ordens, paradas e quanto {centroNome || 'o centro'} gasta de verdade para continuar rodando.</span>
+          <span className="text-[13.5px] text-ink-2">Planos preventivos, ordens, paradas e quanto {centroNome || 'o centro'} gasta de verdade para continuar rodando.</span>
         </div>
         <div className="flex flex-wrap gap-2">
-          {pode && <Button variante="primario" icone={Siren} onClick={() => setQuebra(true)}>Registrar quebra</Button>}
+          {pode && <Button icone={Siren} onClick={() => setQuebra(true)}>Registrar quebra</Button>}
           <Button to={`/manutencao?aba=indicadores&centroId=${centroId}`}>Indicadores</Button>
         </div>
       </div>
@@ -103,19 +103,19 @@ export function CentroManutencao({ centroId, centroNome, cadastro }: { centroId:
           <ul className="m-0 p-0 list-none flex flex-col">
             {paradas.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 border-t border-border first:border-t-0 text-[14px]">
-                {p.quebra ? <Siren className="size-4 text-bad flex-none" aria-hidden /> : <CalendarClock className="size-4 text-steel flex-none" aria-hidden />}
-                <span className="mono text-ink-2">{data(p.inicio)}{p.fim && data(p.fim) !== data(p.inicio) ? ` → ${data(p.fim)}` : ''}</span>
+                {p.quebra ? <Siren className="size-4 text-bad flex-none" aria-hidden /> : <CalendarClock className="size-4 text-ink-2 flex-none" aria-hidden />}
+                <span className="tnum text-ink-2">{data(p.inicio)}{p.fim && data(p.fim) !== data(p.inicio) ? ` → ${data(p.fim)}` : ''}</span>
                 <span className="flex-[1_1_180px] min-w-0 break-words">{p.quebra ? 'Quebra' : 'Preventiva'} · {p.motivo}</span>
-                {p.horasParado != null && <span className="mono text-ink-2">{horas(p.horasParado, 1)}</span>}
+                {p.horasParado != null && <span className="tnum text-ink-2">{horas(p.horasParado, 1)}</span>}
                 {p.aberta && <Pill tom="bad">Parado agora</Pill>}
-                <button type="button" className="mono text-[13.5px] font-medium text-primary-text underline underline-offset-2" onClick={() => setOrdemId(p.id)}>{p.numero}</button>
+                <button type="button" className="min-h-11 min-w-11 tnum text-[14px] font-medium text-primary-text underline underline-offset-2" onClick={() => setOrdemId(p.id)}>{p.numero}</button>
               </li>
             ))}
           </ul>
         )}
       </Bloco>
 
-      <Bloco titulo="Custo de manutenção" acao={<Link to={`/manutencao?aba=proposta`} className="text-[13.5px] font-medium">Proposta ao Motor de Custos</Link>}>
+      <Bloco titulo="Custo de manutenção" acao={<Link to={`/manutencao?aba=proposta`} className="inline-flex items-center min-h-11 text-[14px] font-medium">Proposta ao Motor de Custos</Link>}>
         <CustoManutencaoCentro centroId={centroId} cadastro={cadastro} />
       </Bloco>
 

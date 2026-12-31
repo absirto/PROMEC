@@ -12,7 +12,6 @@ import { useAcao } from '../lib/queries';
 import { FormHeader, NavSecoes, Secao, span } from '../components/Form';
 import { Field, NumberField, Segmented, SelectField, TextArea, TextField } from '../components/Field';
 import { Button } from '../components/Button';
-import { GlassPanel } from '../components/GlassPanel';
 import { Card } from '../components/Card';
 import { Aviso, Carregando, ErroEstado } from '../components/EmptyState';
 import { StatusClientePill } from '../components/Pill';
@@ -94,7 +93,6 @@ export default function ClienteForm() {
       <FormHeader
         voltar={{ to: '/clientes', rotulo: 'Clientes' }}
         iniciais={iniciais(f.fantasia || f.nome || 'Novo')}
-        cor={f.tipo === 'PJ' ? 'linear-gradient(135deg, #2A6AA3, #15395A)' : 'linear-gradient(135deg, #7C5CC4, #15395A)'}
         titulo={novo ? 'Novo cliente' : f.fantasia || f.nome}
         lead={novo ? 'Com o CPF ou CNPJ certo, o orçamento sai com os dados certos.' : f.fantasia ? f.nome : 'Dados de contato e situação do cliente.'}
         pills={!novo && <StatusClientePill status={f.status} />}
@@ -129,7 +127,7 @@ export default function ClienteForm() {
                   <input
                     id={fid}
                     inputMode="numeric"
-                    className="mono"
+                    className="tnum"
                     value={f.documento}
                     placeholder={f.tipo === 'PF' ? '000.000.000-00' : '00.000.000/0000-00'}
                     onChange={(e) => { setErroDoc(null); set('documento', mascaraDocumento(f.tipo, e.target.value)); }}
@@ -161,19 +159,19 @@ export default function ClienteForm() {
             <TextArea className={span(6)} label="Observações" value={f.observacoes} onChange={(v) => set('observacoes', v)} hint="Quem aprova, como prefere receber, cuidados na entrega." />
           </Secao>
         </form>
-        <GlassPanel placa="aco" className="flex-[1_1_300px] max-w-full lg:max-w-[360px] lg:sticky lg:top-24" aria-label="Ficha do cliente">
-          <h2 className="m-0 text-[24px] font-bold">Ficha do cliente</h2>
+        <aside className="card p-5 flex flex-col gap-4 min-w-0 flex-[1_1_300px] max-w-full lg:max-w-[360px] lg:sticky lg:top-24" aria-label="Ficha do cliente">
+          <h2 className="m-0 font-display text-title-2">Ficha do cliente</h2>
           {r ? (
             <div className="grid grid-cols-2 gap-2">
-              <div className="p-3 rounded-[16px] bg-surface-1"><span className="block text-caption text-ink-3">Orçamentos</span><span className="mono text-[20px] font-bold">{r.orcamentos}</span></div>
-              <div className="p-3 rounded-[16px] bg-surface-1"><span className="block text-caption text-ink-3">Aprovados</span><span className="mono text-[20px] font-bold">{r.aprovados}</span></div>
-              <div className="col-span-2 p-3 rounded-[16px] bg-surface-1"><span className="block text-caption text-ink-3">Valor aprovado</span><span className="mono text-[24px] font-bold text-ok">{brl(r.valorAprovado)}</span></div>
+              <div className="p-3 rounded-button bg-surface-3"><span className="block text-caption text-ink-2">Orçamentos</span><span className="font-display tnum text-[28px] font-bold">{r.orcamentos}</span></div>
+              <div className="p-3 rounded-button bg-surface-3"><span className="block text-caption text-ink-2">Aprovados</span><span className="font-display tnum text-[28px] font-bold">{r.aprovados}</span></div>
+              <div className="col-span-2 p-3 rounded-button bg-surface-3"><span className="block text-caption text-ink-2">Valor aprovado</span><span className="font-display tnum text-[28px] font-bold text-ok">{brl(r.valorAprovado)}</span></div>
             </div>
           ) : (
             <p className="m-0 text-[14px] text-ink-2">Depois de salvo, aqui aparecem os orçamentos, o que foi aprovado e quanto isso rendeu.</p>
           )}
-          {!novo && <Button icone={FilePlus2} to={`/orcamentos/novo?cliente=${id}`}>Novo orçamento para este cliente</Button>}
-        </GlassPanel>
+          {!novo && <Button icone={FilePlus2} to={`/orcamentos/novo?cliente=${id}`} className="!h-auto min-h-12 py-2 !whitespace-normal text-center">Novo orçamento para este cliente</Button>}
+        </aside>
       </div>
       {!novo && (pode('crm.visualizar') || pode('cadastros.visualizar')) && <Ficha360 clienteId={id} />}
       <Modal

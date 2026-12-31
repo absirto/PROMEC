@@ -48,8 +48,8 @@ export interface RespostaAceite { centros: LinhaProposta[]; tabelaDesatualizada:
 /* ---------- Rótulos ---------- */
 
 export const STATUS_ORDEM: Record<StatusOrdem, [string, Tom]> = {
-  ABERTA: ['Aberta', 'info'],
-  EM_EXECUCAO: ['Em execução', 'run'],
+  ABERTA: ['Aberta', 'neutral'],
+  EM_EXECUCAO: ['Em execução', 'primary'],
   CONCLUIDA: ['Concluída', 'ok'],
   CANCELADA: ['Cancelada', 'neutral']
 };
@@ -74,11 +74,14 @@ const toN = (v: unknown) => {
 export const numCurto = (v: unknown) => n1.format(toN(v)).replace(/ /g, ' ');
 export const clamp01 = (v: unknown) => Math.min(1, Math.max(0, toN(v)));
 
+/** "1 item", "3 itens". */
+export const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+
 /* ---------- Anel da preventiva ---------- */
 
 export interface Anel { fracao: number; tom: Tom; cor: string; texto: string; rotulo: string }
 
-const COR: Record<SituacaoPlano, string> = { ok: 'var(--pm-ok)', proxima: 'var(--pm-signal)', vencida: 'var(--pm-bad)' };
+const COR: Record<SituacaoPlano, string> = { ok: 'var(--pm-ok)', proxima: 'var(--pm-warn)', vencida: 'var(--pm-bad)' };
 
 /** Texto curto da situação: "faltam 147,5 h", "vence em 12 dias", "vencida há 3 dias". */
 export function textoSituacao(tipo: TipoPlano, s: Pick<SituacaoPreventiva, 'situacao' | 'falta'>): string {

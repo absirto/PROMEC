@@ -29,21 +29,21 @@ function CartaoVendedor({ v }: { v: Vendedor }) {
   return (
     <Card className="p-5 flex flex-col gap-3" aria-label={`Comissão de ${v.vendedor.nome}`}>
       <div className="flex flex-wrap items-center gap-3">
-        <span className="size-11 rounded-full bg-steel-soft text-steel grid place-items-center font-semibold flex-none" aria-hidden>{iniciais(v.vendedor.nome)}</span>
+        <span className="size-11 rounded-full bg-neutral-soft text-neutral grid place-items-center font-semibold flex-none" aria-hidden>{iniciais(v.vendedor.nome)}</span>
         <div className="flex-1 min-w-[160px] flex flex-col">
-          <h2 className="m-0 font-sans text-headline">{v.vendedor.nome}</h2>
-          <span className="text-[13px] text-ink-3">sobre <span className="mono">{brl(v.base)}</span> recebidos</span>
+          <h2 className="m-0 font-display text-title-2">{v.vendedor.nome}</h2>
+          <span className="text-[14px] text-ink-2">sobre <span className="tnum">{brl(v.base)}</span> recebidos</span>
         </div>
-        <span className="mono text-[26px] font-bold">{brl(v.valor)}</span>
+        <span className="tnum text-[26px] font-bold">{brl(v.valor)}</span>
       </div>
       {v.itens.length > 0 && (
         <ul className="list-none m-0 p-0 flex flex-col" aria-label={`Recebimentos de ${v.vendedor.nome}`}>
           {v.itens.map((i, n) => (
             <li key={i.tituloId ?? n} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 border-t border-border text-[14px]">
-              <span className="flex-[1_1_180px] min-w-0 truncate mono">{referencia(i)}</span>
-              <span className="mono text-ink-2">{brl(i.base)}</span>
-              <span className="mono text-ink-3 w-[64px] text-right">{percentual(i.percentual)}</span>
-              <span className="mono font-semibold w-[110px] text-right">{brl(i.valor)}</span>
+              <span className="flex-[1_1_180px] min-w-0 break-words tnum">{referencia(i)}</span>
+              <span className="tnum text-ink-2">{brl(i.base)}</span>
+              <span className="tnum text-ink-2 w-[64px] text-right">{percentual(i.percentual)}</span>
+              <span className="tnum font-semibold w-[110px] text-right">{brl(i.valor)}</span>
             </li>
           ))}
         </ul>
@@ -75,12 +75,11 @@ export default function Comissoes() {
   return (
     <>
       <HeroBand
-        ilustracao="prancheta"
         titulo="Comissões"
         texto="Calculadas na baixa de cada recebimento de OS, pelo percentual do orçamento. Confira por vendedor e feche o mês para virar conta a pagar."
         acoes={
           <>
-            <CompetenciaPicker escuro valor={comp} onChange={setComp} />
+            <CompetenciaPicker valor={comp} onChange={setComp} />
             {pode && !fechada && vendedores.length > 0 && (
               <Button variante="primario" icone={Lock} onClick={() => setConfirmar(true)}>Fechar a competência</Button>
             )}
@@ -126,7 +125,7 @@ export default function Comissoes() {
       {vendedores.length > 0 && (
         <Card className="flex items-center justify-between gap-3 px-5 py-4 border-t-2 border-ink-1">
           <span className="text-ink-2">Total de comissões do mês</span>
-          <span className="mono text-[22px] font-bold">{brl(total)}</span>
+          <span className="tnum text-[22px] font-bold">{brl(total)}</span>
         </Card>
       )}
 
@@ -147,7 +146,7 @@ export default function Comissoes() {
           {vendedores.map((v) => (
             <li key={v.vendedor.id} className="flex justify-between gap-3 py-2 border-t border-border first:border-0 text-[14px]">
               <span>Título a pagar para {v.vendedor.nome}</span>
-              <span className="mono font-semibold">{brl(v.valor)}</span>
+              <span className="tnum font-semibold">{brl(v.valor)}</span>
             </li>
           ))}
         </ul>

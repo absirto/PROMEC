@@ -78,9 +78,9 @@ export type ParametrosRH = Parametros & { encargosPorVinculo?: Partial<Record<Vi
 
 export const TIPOS_AUSENCIA: TipoAusencia[] = ['FERIAS', 'AFASTAMENTO', 'TREINAMENTO', 'FALTA', 'FOLGA'];
 export const TIPO_AUSENCIA: Record<TipoAusencia, { rotulo: string; estado: string; barra: string; ponto: string }> = {
-  FERIAS: { rotulo: 'Férias', estado: 'de férias', barra: 'bg-info-soft border-info', ponto: 'bg-info' },
+  FERIAS: { rotulo: 'Férias', estado: 'de férias', barra: 'bg-neutral-soft border-neutral', ponto: 'bg-neutral' },
   AFASTAMENTO: { rotulo: 'Afastamento', estado: 'afastado', barra: 'bg-bad-soft border-bad', ponto: 'bg-bad' },
-  TREINAMENTO: { rotulo: 'Treinamento', estado: 'em treinamento', barra: 'bg-run-soft border-run', ponto: 'bg-run' },
+  TREINAMENTO: { rotulo: 'Treinamento', estado: 'em treinamento', barra: 'bg-primary-soft border-primary', ponto: 'bg-primary' },
   FALTA: { rotulo: 'Falta', estado: 'com falta', barra: 'bg-warn-soft border-warn', ponto: 'bg-warn' },
   FOLGA: { rotulo: 'Folga', estado: 'de folga', barra: 'bg-ok-soft border-ok', ponto: 'bg-ok' }
 };
@@ -178,7 +178,7 @@ export const ESTADO_CELULA: Record<EstadoCelula, { rotulo: string; tom: Tom; cla
   vencendo: { rotulo: 'Vencendo', tom: 'warn', classe: 'bg-warn-soft text-ink-1 border-warn', dica: 'Vence nos próximos 30 dias' },
   vencida: { rotulo: 'Vencida', tom: 'bad', classe: 'bg-bad-soft text-bad border-bad', dica: 'Venceu: apontamento e agenda recusam' },
   sem_habilitacao: { rotulo: 'Sem habilitação', tom: 'bad', classe: 'bg-surface-1 text-bad border-bad border-dashed', dica: 'Alocado sem habilitação: precisa de atenção' },
-  nenhum: { rotulo: 'Sem vínculo', tom: 'neutral', classe: 'bg-transparent text-ink-3 border-border', dica: 'Não alocado e sem habilitação' }
+  nenhum: { rotulo: 'Sem vínculo', tom: 'neutral', classe: 'bg-transparent text-ink-2 border-border', dica: 'Não alocado e sem habilitação' }
 };
 
 /** Estado da célula colaborador × centro e se pede atenção (alocado com habilitação vencida ou inexistente). */

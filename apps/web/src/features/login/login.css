@@ -1,0 +1,112 @@
+/*
+ * Tela de login. A cena é sempre preta, com o torno ao fundo e o formulário em vidro líquido,
+ * e não muda com o tema; por isso as cores ficam aqui e não nos tokens.
+ */
+.lg-fundo { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: stretch; gap: clamp(20px, 2.5vw, 32px); box-sizing: border-box; min-height: 100vh; min-height: 100dvh; padding: clamp(20px, 4vw, 56px); font-family: var(--pm-font-sans); background: #050505; color: #FFFFFF; }
+.lg-fundo :focus-visible { outline: 3px solid #FFFFFF; outline-offset: 3px; }
+
+.lg-brilho { position: absolute; border-radius: 50%; pointer-events: none; }
+.lg-brilho-a { right: -130px; top: 30px; width: 580px; height: 580px; background: radial-gradient(closest-side, rgb(255 106 0 / .5), rgb(255 106 0 / 0) 70%); }
+.lg-brilho-b { left: 42%; top: -190px; width: 460px; height: 460px; background: radial-gradient(closest-side, rgb(255 106 0 / .38), rgb(255 106 0 / 0) 70%); }
+.lg-tela { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.lg-marca { flex: 1 1 480px; min-width: 0; position: relative; display: flex; flex-direction: column; gap: clamp(20px, 2.5vw, 32px); }
+.lg-logo { display: flex; align-items: center; gap: 12px; }
+.lg-selo { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: #FF6A00; color: #0A0A0A; box-shadow: inset 1.5px 1.5px 1px -.5px rgb(255 255 255 / .8), 0 10px 24px -10px rgb(255 106 0 / .9); }
+.lg-nome { font-family: var(--pm-font-display); font-size: 30px; font-weight: 700; letter-spacing: .01em; }
+.lg-palco { flex: 1 1 auto; min-height: 0; width: 100%; aspect-ratio: 852 / 662; }
+
+.lg-principal { flex: 1 1 380px; max-width: 480px; min-width: 0; position: relative; display: flex; align-items: center; margin-inline: auto; }
+.lg-vidro { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; padding: clamp(24px, 3vw, 40px); border-radius: 30px;
+  background: linear-gradient(135deg, rgb(255 255 255 / .16), rgb(255 255 255 / .04) 40%, rgb(255 255 255 / .03) 62%, rgb(255 255 255 / .11)), rgb(8 8 8 / .5);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .18), inset 1.5px 1.5px 1px -.5px rgb(255 255 255 / .9), inset -1.5px -1.5px 1px -.5px rgb(255 255 255 / .45), inset 0 0 30px rgb(255 255 255 / .06), 0 40px 80px -40px rgb(0 0 0 / .95);
+  backdrop-filter: blur(20px) saturate(1.7); -webkit-backdrop-filter: blur(20px) saturate(1.7); }
+.lg-topo { display: flex; flex-direction: column; gap: 8px; margin-bottom: 6px; }
+.lg-titulo { margin: 0; font-family: var(--pm-font-display); font-size: clamp(24px, 6.9vw, 36px); line-height: 1.05; font-weight: 700; color: #FFFFFF; }
+.lg-sub { margin: 0; font-size: 16px; color: #E5E5E5; }
+
+/* Aviso de erro ou de sessão encerrada: ícone e frase, nunca só a cor. */
+.lg-aviso { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 14px; font-size: 15px; line-height: 1.4; color: #FFFFFF; }
+.lg-aviso svg { flex: none; margin-top: 2px; }
+.lg-aviso-erro { background: rgb(190 30 20 / .42); box-shadow: inset 0 0 0 1px rgb(255 150 140 / .75); }
+.lg-aviso-erro svg { color: #FFB4AC; }
+.lg-aviso-nota { background: rgb(255 106 0 / .22); box-shadow: inset 0 0 0 1px rgb(255 160 90 / .7); }
+.lg-aviso-nota svg { color: #FFB27A; }
+
+/* Campo escuro com ícone e rótulo que sobe quando há texto ou foco. */
+.lg-campo { position: relative; display: block; }
+.lg-linha { width: 100%; height: 60px; box-sizing: border-box; padding: 25px 16px 9px 48px; font: inherit; font-size: 16px; color: #FFFFFF; background: rgb(22 25 27 / .86); border: 1px solid rgb(255 255 255 / .38); border-radius: 16px; transition: border-color .4s, background-color .4s; }
+.lg-linha:hover { border-color: rgb(255 255 255 / .6); }
+.lg-linha:focus { border-color: #FFFFFF; background: rgb(33 37 40 / .92); }
+.lg-linha[aria-invalid="true"] { border-color: #FF9A91; }
+.lg-senha { position: relative; }
+.lg-senha .lg-linha { padding-right: 116px; }
+.lg-campo svg { position: absolute; left: 16px; top: 50%; translate: 0 -50%; color: #B5B5B5; pointer-events: none; transition: color .5s; }
+.lg-campo span { position: absolute; left: 48px; top: 50%; transform-origin: left; translate: 0 -22px; scale: .8; font-size: 16px; line-height: 1; color: #B5B5B5; pointer-events: none; transition: translate .5s cubic-bezier(.16, 1, .3, 1), scale .5s cubic-bezier(.16, 1, .3, 1); }
+.lg-linha:placeholder-shown ~ span { translate: 0 -50%; scale: 1; }
+.lg-linha:focus ~ span { translate: 0 -22px; scale: .8; }
+.lg-linha:focus ~ svg { color: #FFFFFF; }
+/* Preenchimento automático do navegador: mantém o campo escuro e o rótulo no alto. */
+.lg-linha:-webkit-autofill { -webkit-text-fill-color: #FFFFFF; caret-color: #FFFFFF; box-shadow: inset 0 0 0 100px rgb(33 37 40); }
+.lg-linha:-webkit-autofill ~ span { translate: 0 -22px; scale: .8; }
+
+/* Vidro líquido: transparente no meio, luz concentrada na borda e a cor se separando nas pontas. */
+.liq { --x: 30%; --y: 0%; position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 700; white-space: nowrap; color: #FFFFFF; text-shadow: 0 1px 2px rgb(0 0 0 / .45);
+  background: linear-gradient(105deg, rgb(255 255 255 / .2), rgb(255 255 255 / .05) 38%, rgb(255 255 255 / .04) 62%, rgb(255 255 255 / .17));
+  backdrop-filter: blur(3px) brightness(1.7) saturate(1.8); -webkit-backdrop-filter: blur(3px) brightness(1.7) saturate(1.8);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22), inset 1.5px 1.5px 1px -.5px rgb(255 255 255 / .95), inset -1.5px -1.5px 1px -.5px rgb(255 255 255 / .8), inset 0 0 16px rgb(255 255 255 / .16), inset 9px 0 12px -9px rgb(255 106 0 / .9), inset -9px 0 12px -9px rgb(255 255 255 / .75), 0 14px 26px -14px rgb(0 0 0 / .85);
+  transition: scale .6s cubic-bezier(.16, 1, .3, 1), box-shadow .6s cubic-bezier(.16, 1, .3, 1); }
+.liq::before { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(130px 46px at var(--x) var(--y), rgb(255 255 255 / .5), transparent); opacity: .55; transition: opacity .6s cubic-bezier(.16, 1, .3, 1); }
+/* Reflexo que escorre pela borda de baixo, do lado oposto à luz. */
+.liq::after { content: ""; position: absolute; z-index: -1; inset: 55% 8% 2px 34%; border-radius: 999px; background: radial-gradient(closest-side, rgb(255 255 255 / .4), transparent); filter: blur(3px); }
+.liq:hover { scale: 1.02; }
+.liq:hover::before { opacity: 1; }
+.liq:active { scale: .97 .94; }
+.liq:disabled { cursor: progress; opacity: .75; }
+.liq svg { transition: translate .5s cubic-bezier(.16, 1, .3, 1); }
+.liq:hover svg { translate: 4px 0; }
+/* A ação principal é o mesmo vidro tingido de laranja, com texto preto para o contraste. */
+.liq-cor { color: #0A0A0A; text-shadow: none;
+  background: linear-gradient(105deg, rgb(255 255 255 / .3), rgb(255 255 255 / .02) 34%, rgb(255 255 255 / 0) 66%, rgb(255 255 255 / .2)), linear-gradient(#FF7A1A, #EB6100);
+  backdrop-filter: blur(6px) saturate(1.8); -webkit-backdrop-filter: blur(6px) saturate(1.8);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .18), inset 1.5px 1.5px 1px -.5px rgb(255 255 255 / .9), inset -1.5px -1.5px 1px -.5px rgb(255 255 255 / .6), inset 0 -10px 14px -10px rgb(0 0 0 / .25), 0 16px 30px -14px rgb(255 106 0 / .9); }
+.liq-cor::before { opacity: .3; }
+.liq-cor::after { opacity: .4; }
+.liq-cor:hover::before { opacity: .6; }
+
+/* Os dois botões do formulário. Vêm depois de `.liq` para a posição e o tamanho valerem sobre o padrão dele. */
+.liq.lg-ver { position: absolute; right: 8px; top: 8px; height: 44px; min-width: 96px; padding: 0 16px; font-size: 14px; }
+.liq.lg-entrar { width: 100%; height: 60px; margin-top: 4px; font-size: 18px; }
+
+/* Entradas em sequência: cada peça espera a sua vez. */
+@keyframes lg-in-mask { from { clip-path: inset(0 0 100% 0); translate: 0 22px; } to { clip-path: inset(0 0 -20% 0); translate: 0 0; } }
+@keyframes lg-in-scale { from { opacity: 0; scale: .94; } to { opacity: 1; scale: 1; } }
+@keyframes lg-in-focus { from { opacity: 0; filter: blur(12px); } to { opacity: 1; filter: blur(0); } }
+@keyframes lg-in-luz { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lg-tremer { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .lg-in-mask, .lg-in-scale, .lg-in-focus, .lg-in-luz { animation-duration: .9s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); animation-fill-mode: backwards; }
+  .lg-in-scale { animation-name: lg-in-scale; }
+  .lg-in-luz { animation-name: lg-in-luz; animation-duration: 1.6s; animation-delay: 70ms; }
+  .lg-in-focus { animation-name: lg-in-focus; animation-delay: 210ms; }
+  .lg-in-mask { animation-name: lg-in-mask; animation-delay: 420ms; }
+  .lg-tremer { animation: lg-tremer .4s cubic-bezier(.16, 1, .3, 1); }
+}
+
+/* Abaixo de 961 px o torno sobe para cima do formulário e fica menor; em tela baixa ele some. */
+@media (max-width: 960px) {
+  .lg-brilho-b { display: none; }
+  .lg-brilho-a { opacity: .4; }
+  .lg-palco { flex: none; max-height: 29vh; }
+}
+@media (min-width: 600px) and (max-width: 960px) { .lg-palco { max-height: 44vh; } }
+@media (max-width: 960px) and (max-height: 700px) { .lg-palco { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .liq, .liq::before, .liq svg, .lg-campo span, .lg-campo svg { transition: none; }
+  .liq:hover, .liq:active { scale: 1; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .lg-vidro { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: #161616; }
+  .liq { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}

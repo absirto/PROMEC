@@ -8,16 +8,15 @@ import { useAuth } from '../lib/auth';
 import type { Centro } from '../lib/types';
 import { brl, competenciaAtual, horas, num, pct, toNum } from '../lib/format';
 import { useAcao, useColaboradores, useParametros } from '../lib/queries';
-import { CRITERIO, TIPO_CENTRO, corTipoCentro } from '../lib/rotulos';
+import { CRITERIO, TIPO_CENTRO } from '../lib/rotulos';
 import { previaCentro, type CentroForm as Form } from '../features/centro/previa';
 import { FormHeader, NavSecoes, Secao, span } from '../components/Form';
 import { NumberField, Segmented, Select, TextField } from '../components/Field';
 import { Button, IconButton } from '../components/Button';
-import { GlassPanel } from '../components/GlassPanel';
 import { CompositionBar, COR_CENTRO, fatias } from '../components/CompositionBar';
 import { ExplainTree } from '../components/ExplainTree';
 import { Card } from '../components/Card';
-import { Carregando, ErroEstado } from '../components/EmptyState';
+import { Aviso, Carregando, ErroEstado } from '../components/EmptyState';
 import { StatusCentroPill, Pill } from '../components/Pill';
 import { Modal } from '../components/Modal';
 import { useTitulo } from '../layout/titulo';
@@ -79,7 +78,7 @@ export default function CentroForm() {
   });
   const del = useAcao(() => api(`/centros-trabalho/${id}`, { method: 'DELETE' }), {
     invalida: inval,
-    sucesso: 'Centro desativado. Ele sai do próximo rascunho da Tabela de Custos.',
+    sucesso: 'Centro inativado. Ele sai do próximo rascunho da Tabela de Custos.',
     onSuccess: () => navigate('/centros-trabalho')
   });
 
@@ -118,14 +117,13 @@ export default function CentroForm() {
     <>
       <FormHeader
         voltar={{ to: '/centros-trabalho', rotulo: 'Centros de trabalho' }}
-        iniciais={(f.nome || 'CT').split(' ').filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || 'CT'}
-        cor={`linear-gradient(135deg, ${corTipoCentro[f.tipo]}, #15395A)`}
+        iniciais={(f.nome || 'CT').replace(/[^\p{L}\s]/gu, '').split(' ').filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || 'CT'}
         titulo={novo ? 'Novo centro de trabalho' : f.nome || 'Centro de trabalho'}
         lead={<>Mude qualquer número abaixo e o custo-hora ao lado recalcula na hora. Nada muda nos orçamentos até a tabela do mês ser publicada.{q.data?.aviso && <span className="block mt-1 text-warn font-medium">Atenção: {q.data.aviso}.</span>}</>}
-        pills={!novo && <><StatusCentroPill status={f.status} /><Pill tom="neutral">{TIPO_CENTRO[f.tipo]}</Pill>{f.codigo && <Pill tom="steel"><span className="mono">{f.codigo}</span></Pill>}</>}
+        pills={!novo && <><StatusCentroPill status={f.status} /><Pill tom="neutral">{TIPO_CENTRO[f.tipo]}</Pill>{f.codigo && <Pill tom="neutral"><span className="tnum">{f.codigo}</span></Pill>}</>}
         acoes={
           <>
-            {!novo && f.status !== 'desativado' && <Button variante="perigo" icone={Ban} onClick={() => setDesativar(true)}>Desativar</Button>}
+            {!novo && f.status !== 'desativado' && <Button variante="perigo" icone={Ban} onClick={() => setDesativar(true)}>Inativar</Button>}
             {podeGerir && <Button variante="primario" icone={Save} carregando={salvar.isPending} onClick={enviar}>Salvar</Button>}
           </>
         }
@@ -140,7 +138,7 @@ export default function CentroForm() {
               <Segmented<TipoCentro> label="Tipo" value={f.tipo} onChange={(v) => set('tipo', v)} opcoes={(Object.keys(TIPO_CENTRO) as TipoCentro[]).map((k) => ({ valor: k, rotulo: TIPO_CENTRO[k] }))} />
             </div>
             <div className={span(6)}>
-              <Segmented<StatusCentro> label="Situação" value={f.status} onChange={(v) => set('status', v)} opcoes={[{ valor: 'ativo', rotulo: 'Ativo' }, { valor: 'manutencao', rotulo: 'Em manutenção' }, { valor: 'desativado', rotulo: 'Desativado' }]} />
+              <Segmented<StatusCentro> label="Situação" value={f.status} onChange={(v) => set('status', v)} opcoes={[{ valor: 'ativo', rotulo: 'Ativo' }, { valor: 'manutencao', rotulo: 'Em manutenção' }, { valor: 'desativado', rotulo: 'Inativo' }]} />
             </div>
           </Secao>
 
@@ -163,6 +161,10 @@ export default function CentroForm() {
 
           <Secao id="operadores" titulo="Quem opera" descricao="O custo de cada pessoa entra pela parte do tempo que ela passa aqui.">
             <div className={`${span(6)} flex flex-col gap-3`}>
+              {colabs.isError && (
+                <Aviso tom="bad" titulo="Não deu para carregar os funcionários." acao={<Button onClick={() => colabs.refetch()}>Tentar de novo</Button>} />
+              )}
+              {colabs.isLoading && <Carregando linhas={1} rotulo="Carregando os funcionários" />}
               {f.operadores.length === 0 && (
                 <p className="m-0 text-ink-2 text-[14px]">
                   {f.tipo === 'automatica' || f.tipo === 'externa' ? 'Este tipo pode rodar sem operador.' : 'Ninguém alocado ainda. Se alguém opera este centro, inclua para o custo-hora não sair baixo.'}
@@ -185,8 +187,8 @@ export default function CentroForm() {
                       </label>
                       <NumberField className="flex-[1_1_120px]" label="Tempo aqui" percentual value={o.alocacao} onChange={(v) => set('operadores', f.operadores.map((x, j) => (j === i ? { ...x, alocacao: v } : x)))} />
                       <span className="flex flex-col flex-[1_1_120px] text-right pb-2">
-                        <span className="text-caption text-ink-3">custo no centro</span>
-                        <span className="mono font-semibold">{col ? brl(toNum(col.custoMensal) * toNum(o.alocacao)) : '—'}</span>
+                        <span className="text-caption text-ink-2">custo no centro</span>
+                        <span className="tnum font-semibold">{col ? brl(toNum(col.custoMensal) * toNum(o.alocacao)) : '—'}</span>
                       </span>
                       <IconButton icone={Trash2} rotulo={`Tirar ${col?.nome ?? 'pessoa'} deste centro`} onClick={() => set('operadores', f.operadores.filter((_, j) => j !== i))} />
                     </div>
@@ -202,8 +204,8 @@ export default function CentroForm() {
             <NumberField className={span(2)} label="Horas de expediente" sufixo="h/mês" value={f.horasExpediente} onChange={(v) => set('horasExpediente', v)} hint="Dias úteis × turnos × horas, já sem as paradas programadas." />
             <NumberField className={span(2)} label="Eficiência" percentual value={f.eficiencia} onChange={(v) => set('eficiencia', v)} erro={erroEf} />
             <div className={`${span(2)} flex flex-col justify-center p-3 rounded-field bg-surface-2`}>
-              <span className="text-caption text-ink-3">Horas reais</span>
-              <span className="mono text-[20px] font-bold">{horas(toNum(f.horasExpediente) * Math.min(toNum(f.eficiencia), 1), 1)}</span>
+              <span className="text-caption text-ink-2">Horas reais</span>
+              <span className="tnum text-[20px] font-bold">{horas(toNum(f.horasExpediente) * Math.min(toNum(f.eficiencia), 1), 1)}</span>
             </div>
             {criterio === 'manual' && <NumberField className={span(3)} label="Peso no rateio" percentual value={f.pesoManual} onChange={(v) => set('pesoManual', v)} hint="Os pesos de todos os centros precisam fechar 100%." />}
             {criterio === 'area' && <NumberField className={span(3)} label="Área ocupada" sufixo="m²" value={f.areaM2} onChange={(v) => set('areaM2', v)} />}
@@ -214,27 +216,29 @@ export default function CentroForm() {
                   const on = f.diasSemana.includes(i);
                   return (
                     <button key={d} type="button" aria-pressed={on} onClick={() => set('diasSemana', on ? f.diasSemana.filter((x) => x !== i) : [...f.diasSemana, i])}
-                      className={`h-10 min-w-[52px] px-3 rounded-full border text-[14px] font-medium transition ${on ? 'bg-ink-1 text-surface-1 border-ink-1' : 'bg-surface-2 text-ink-2 border-border-strong'}`}>
+                      className={`h-11 min-w-[52px] px-3 rounded-full border text-[14px] font-medium transition ${on ? 'bg-ink-1 text-surface-1 border-ink-1' : 'bg-surface-2 text-ink-2 border-border-strong'}`}>
                       {d}
                     </button>
                   );
                 })}
               </div>
-              <span className={`text-caption ${f.diasSemana.length ? 'text-ink-3' : 'text-bad font-medium'}`}>{f.diasSemana.length ? 'O planejamento e a agenda só usam estes dias. As horas do mês se dividem entre eles.' : 'Escolha pelo menos um dia, senão o centro nunca tem capacidade.'}</span>
+              <span className={`text-caption ${f.diasSemana.length ? 'text-ink-2' : 'text-bad font-medium'}`}>{f.diasSemana.length ? 'O planejamento e a agenda só usam estes dias. As horas do mês se dividem entre eles.' : 'Escolha pelo menos um dia, senão o centro nunca tem capacidade.'}</span>
             </div>
-            <p className={`${span(6)} m-0 text-caption text-ink-3`}>Rateio do custo fixo {CRITERIO[criterio]}.</p>
+            <p className={`${span(6)} m-0 text-caption text-ink-2`}>Rateio do custo fixo {CRITERIO[criterio]}.</p>
           </Secao>
         </form>
 
-        <GlassPanel placa="aco" className="flex-[1_1_320px] max-w-full lg:max-w-[380px] lg:sticky lg:top-24" aria-label="Custo-hora ao vivo">
+        <aside className="card p-5 flex flex-col gap-4 flex-[1_1_320px] max-w-full min-w-0 lg:max-w-[380px] lg:sticky lg:top-24" aria-label="Custo-hora ao vivo">
           <h2 className="m-0 text-[24px] font-bold">Custo-hora ao vivo</h2>
-          {previa.isError && <p className="m-0 text-caption text-ink-2">Sem a prévia da tabela agora; o rateio aparece zerado até ela voltar.</p>}
+          {previa.isError && (
+            <Aviso tom="warn" titulo="Sem a prévia da tabela agora. O rateio aparece zerado até ela voltar." acao={<Button onClick={() => previa.refetch()}>Tentar de novo</Button>} />
+          )}
           {!verCusto ? (
-            <p className="m-0 p-3 rounded-field bg-surface-1 text-[14px] flex items-start gap-2"><Mascara /> Você não tem permissão para ver o custo-hora. Os cadastros continuam editáveis; o valor aparece para quem cuida dos custos.</p>
+            <p className="m-0 p-3 rounded-field bg-surface-2 text-[14px] flex items-start gap-2"><Mascara /> Você não tem permissão para ver o custo-hora. Os cadastros continuam editáveis; o valor aparece para quem cuida dos custos.</p>
           ) : calc?.erro ? (
             <p role="alert" className="m-0 p-3 rounded-field bg-bad-soft text-[14px]">{calc.erro}</p>
           ) : f.status === 'desativado' ? (
-            <p className="m-0 p-3 rounded-field bg-surface-1 text-[14px]">Centro desativado não entra no custo-hora nem no rateio.</p>
+            <p className="m-0 p-3 rounded-field bg-surface-2 text-[14px]">Centro inativo não entra no custo-hora nem no rateio.</p>
           ) : c ? (
             <>
               <div className="grid grid-cols-2 gap-2" aria-live="polite">
@@ -242,34 +246,34 @@ export default function CentroForm() {
                   ['Custo específico', brl(c.especificoHora), `${brl(c.custoDiretoMensal)} ÷ ${num(c.horasReais, 0)} h`, ''],
                   ['Rateio do custo fixo', brl(c.rateioHora), `peso ${pct(c.pesoRateio)}`, ''],
                   ['Custo-hora cheio', brl(c.cheioHora), 'base do preço', 'text-primary-text'],
-                  ['Marginal', brl(c.marginalHora), 'piso para hora parada', 'text-ok']
+                  ['Marginal', brl(c.marginalHora), 'piso para hora parada', '']
                 ].map(([l, v, s, cor]) => (
-                  <div key={l} className="p-3 rounded-[16px] bg-surface-1">
-                    <span className="block text-caption text-ink-3">{l}</span>
-                    <span className={`mono text-[20px] font-bold ${cor}`}>{v}</span>
-                    <span className="block text-[12px] text-ink-2">{s}</span>
+                  <div key={l} className="min-w-0 p-3 rounded-button bg-surface-2">
+                    <span className="block text-caption text-ink-2">{l}</span>
+                    <span className={`tnum text-[20px] font-bold ${cor}`}>{v}</span>
+                    <span className="block text-[13px] text-ink-2">{s}</span>
                   </div>
                 ))}
               </div>
               {q.data?.custoHoraVigente && (
                 <span className="text-[13px] text-ink-2">
-                  Na tabela vigente: <strong className="mono">{brl(q.data.custoHoraVigente)}/h</strong>
+                  Na tabela vigente: <strong className="tnum">{brl(q.data.custoHoraVigente)}/h</strong>
                   {Math.abs(toNum(c.cheioHora) / toNum(q.data.custoHoraVigente) - 1) > 0.0005 && (
-                    <span className="mono"> ({toNum(c.cheioHora) > toNum(q.data.custoHoraVigente) ? '+' : ''}{pct(toNum(c.cheioHora) / toNum(q.data.custoHoraVigente) - 1)})</span>
+                    <span className="tnum"> ({toNum(c.cheioHora) > toNum(q.data.custoHoraVigente) ? '+' : ''}{pct(toNum(c.cheioHora) / toNum(q.data.custoHoraVigente) - 1)})</span>
                   )}
                 </span>
               )}
               {preco && (
-                <div className="p-3 rounded-[16px] bg-surface-1 flex justify-between items-baseline gap-2">
+                <div className="p-3 rounded-button bg-surface-2 flex flex-wrap justify-between items-baseline gap-2">
                   <span className="text-[13px] text-ink-2">Preço de venda da hora</span>
-                  <span className="mono text-[20px] font-bold">{brl(preco)}</span>
+                  <span className="tnum text-[20px] font-bold whitespace-nowrap">{brl(preco)}</span>
                 </div>
               )}
               <CompositionBar itens={fatias(c.composicaoHora as unknown as Record<string, string>, COR_CENTRO)} unidade="R$/h" rotulo="Composição do custo-hora" />
-              <button type="button" onClick={() => setArvore(!arvore)} aria-expanded={arvore} className="self-start inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-primary-text">
+              <button type="button" onClick={() => setArvore(!arvore)} aria-expanded={arvore} className="self-start inline-flex items-center gap-1.5 min-h-11 text-[14px] font-semibold text-primary-text">
                 <ChevronDown className={`size-4 transition-transform ${arvore ? 'rotate-180' : ''}`} aria-hidden /> Como chegamos nesse valor
               </button>
-              {arvore && <div className="rounded-field bg-surface-1 p-2"><ExplainTree raiz={c.explicacao} /></div>}
+              {arvore && <div className="rounded-field bg-surface-2 p-2"><ExplainTree raiz={c.explicacao} /></div>}
             </>
           ) : (
             <Carregando linhas={3} />
@@ -279,7 +283,7 @@ export default function CentroForm() {
               <TriangleAlert className="size-4 text-warn flex-none mt-0.5" aria-hidden /> {o.mensagem}
             </p>
           ))}
-        </GlassPanel>
+        </aside>
       </div>
 
       {!novo && verManutencao && q.data && <div className="mt-5 min-w-0"><CentroManutencao centroId={id} centroNome={q.data.nome} cadastro={q.data.manutencao} /></div>}
@@ -287,8 +291,8 @@ export default function CentroForm() {
       <Modal
         aberto={desativar}
         onFechar={() => setDesativar(false)}
-        titulo={`Desativar ${f.nome}?`}
-        rodape={<><Button onClick={() => setDesativar(false)}>Manter ativo</Button><Button variante="perigo" icone={Ban} carregando={del.isPending} onClick={() => del.mutate(undefined)}>Desativar</Button></>}
+        titulo={`Inativar ${f.nome}?`}
+        rodape={<><Button onClick={() => setDesativar(false)}>Manter ativo</Button><Button variante="perigo" icone={Ban} carregando={del.isPending} onClick={() => del.mutate(undefined)}>Inativar</Button></>}
       >
         <p className="m-0 text-ink-2">O centro sai do próximo rascunho da Tabela de Custos. Orçamentos e tabelas antigas continuam mostrando o que usaram.</p>
       </Modal>

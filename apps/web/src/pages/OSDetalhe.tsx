@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Ban, CalendarClock, Check, ChevronDown, FileText, Trash2, ClipboardCheck, Cpu, PackageCheck, Pause, Play, Plus, Rocket, Timer, TriangleAlert, UserRound, Wrench,
-  Link2
+  Link2, CheckCircle2
 } from 'lucide-react';
 import { LinkPortal } from '../components/LinkPortal';
 import { HistoricoLink } from '../components/HistoricoLink';
@@ -17,7 +17,6 @@ import { HeroBand, HeroKpi } from '../components/HeroBand';
 import { Card, CardHeader } from '../components/Card';
 import { Button, IconButton } from '../components/Button';
 import { DecimalInput, Segmented, SelectField, TextArea, TextField, NumberField } from '../components/Field';
-import { GlassPanel } from '../components/GlassPanel';
 import { MarginRuler } from '../components/MarginRuler';
 import { ExplainTree } from '../components/ExplainTree';
 import { Aviso, Carregando, ErroEstado } from '../components/EmptyState';
@@ -88,29 +87,29 @@ function LinhaCusto({ c, osId, editavel, desvio }: { c: CustoOS; osId: string; e
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <span className="flex-[2_1_180px] min-w-0 flex flex-col">
           <span className="font-medium text-[14.5px]">{c.descricao}</span>
-          <span className="text-caption text-ink-3">{CATEGORIA_CUSTO[c.categoria] ?? c.categoria}{toNum(c.orcado) === 0 ? ' · não orçado' : ''}</span>
+          <span className="text-caption text-ink-2">{CATEGORIA_CUSTO[c.categoria] ?? c.categoria}{toNum(c.orcado) === 0 ? ' · não orçado' : ''}</span>
         </span>
         <span className="flex flex-col text-right min-w-[96px]">
-          <span className="text-caption text-ink-3">orçado</span>
-          <span className="mono text-[14px] text-ink-2">{brl(c.orcado)}</span>
+          <span className="text-caption text-ink-2">orçado</span>
+          <span className="tnum text-[14px] text-ink-2">{brl(c.orcado)}</span>
         </span>
         {editavel ? (
           <label className="flex flex-col min-w-[140px] flex-[0_1_160px]">
-            <span className="text-caption text-ink-3">real</span>
-            <span className="campo !min-h-[38px] !px-3 !rounded-control">
+            <span className="text-caption text-ink-2">real</span>
+            <span className="campo !px-3">
               <span className="un">R$</span>
-              <DecimalInput value={real} onChange={setReal} className="text-right !h-8" aria-label={`Valor real de ${c.descricao}`} placeholder="—" />
+              <DecimalInput value={real} onChange={setReal} className="text-right" aria-label={`Valor real de ${c.descricao}`} placeholder="—" />
             </span>
           </label>
         ) : (
           <span className="flex flex-col text-right min-w-[96px]">
-            <span className="text-caption text-ink-3">real</span>
-            <span className="mono text-[14px] font-semibold">{c.real === null ? '—' : brl(c.real)}</span>
+            <span className="text-caption text-ink-2">real</span>
+            <span className="tnum text-[14px] font-semibold">{c.real === null ? '—' : brl(c.real)}</span>
           </span>
         )}
         {desvio !== undefined && c.real !== null && <DesvioBadge desvio={desvio} />}
         {editavel && mudou && <Button tamanho="sm" icone={Check} carregando={salvar.isPending} onClick={lancar}>Lançar</Button>}
-        {editavel && !c.doOrcamento && toNum(c.orcado) === 0 && <IconButton icone={Trash2} rotulo={`Remover ${c.descricao}`} onClick={() => remover.mutate(undefined)} className="size-9 hover:text-bad" />}
+        {editavel && !c.doOrcamento && toNum(c.orcado) === 0 && <IconButton icone={Trash2} rotulo={`Remover ${c.descricao}`} onClick={() => remover.mutate(undefined)} className="size-11 hover:text-bad" />}
       </div>
       {editavel && (pedeJust || (acima && mudou)) && (
         <div className="flex flex-wrap items-end gap-2 p-3 rounded-field bg-warn-soft">
@@ -201,6 +200,8 @@ export default function OSDetalhe() {
   const minima = o.margemMinima ?? params.data?.margemMinima ?? '0.15';
   const alvo = params.data?.margemAlvo ?? r.margemOrcada;
   const projetadaTom = toNum(r.margemProjetada) >= toNum(alvo) - 1e-7 ? 'text-ok' : toNum(r.margemProjetada) >= toNum(minima) ? 'text-warn' : 'text-bad';
+  const palavraMargem = projetadaTom === 'text-ok' ? 'no alvo' : projetadaTom === 'text-warn' ? 'abaixo do alvo' : 'abaixo do mínimo';
+  const SinalMargem = projetadaTom === 'text-ok' ? CheckCircle2 : TriangleAlert;
 
   const eventos: Evento[] = [
     ...o.apontamentos.map((a) => {
@@ -209,7 +210,7 @@ export default function OSDetalhe() {
         quando: a.inicio,
         titulo: `${a.colaboradorNome} · ${a.tipo === 'SETUP' ? 'setup' : 'produção'}${op ? ` na op. ${op.sequencia}` : ''}`,
         detalhe: a.fim ? `${horas(a.horas ?? 0)}${a.tipo === 'PRODUCAO' ? ` · ${a.quantidadeBoa} boas${a.refugo ? `, ${a.refugo} refugo` : ''}` : ''}${a.observacao ? ` · ${a.observacao}` : ''}` : undefined,
-        tom: a.tipo === 'SETUP' ? 'bg-chart-setup' : 'bg-steel',
+        tom: a.tipo === 'SETUP' ? 'bg-chart-setup' : 'bg-ink-1',
         aberto: a.fim ? undefined : a.inicio
       };
     }),
@@ -217,7 +218,7 @@ export default function OSDetalhe() {
       quando: x.inicio,
       titulo: x.tipo === 'PAUSA' ? `Pausa: ${MOTIVOS_PAUSA[x.motivo as MotivoPausa] ?? x.motivo ?? 'sem motivo'}` : x.tipo,
       detalhe: [x.fim ? `durou ${horas(x.horas ?? 0)}` : 'ainda parada', x.observacao].filter(Boolean).join(' · '),
-      tom: 'bg-signal'
+      tom: 'bg-warn'
     })),
     ...o.inspecoes.map((i) => ({
       quando: i.data ?? i.criadaEm ?? '',
@@ -247,34 +248,38 @@ export default function OSDetalhe() {
         ilustracao={ilustracaoSegmento[o.segmento] ?? 'torno'}
         sobretitulo={
           <span className="inline-flex flex-wrap items-center gap-2">
-            <span className="mono">{o.numero}</span> · {SEGMENTO[o.segmento]} <StatusOSPill status={o.status} />
+            <span className="tnum">{o.numero}</span> · {SEGMENTO[o.segmento]} <StatusOSPill status={o.status} />
             {o.prioridade && o.prioridade !== 'NORMAL' && <Pill tom={o.prioridade === 'URGENTE' ? 'bad' : o.prioridade === 'ALTA' ? 'warn' : 'neutral'}>prioridade {o.prioridade.toLowerCase()}</Pill>}
           </span>
         }
         titulo={o.titulo}
-        texto={<>Para <strong className="text-white">{o.cliente.nome.replace(/\.$/, '')}</strong>{o.orcamento && <> · do <Link to={`/orcamentos/${o.orcamento.id}`} className="text-[#FFC08F] mono">{o.orcamento.numero}</Link></>}. {lead(o)}</>}
+        texto={<>Para <strong className="text-ink-1">{o.cliente.nome.replace(/\.$/, '')}</strong>{o.orcamento && <> · do <Link to={`/orcamentos/${o.orcamento.id}`} className="text-primary-text font-semibold tnum">{o.orcamento.numero}</Link></>}. {lead(o)}</>}
         acoes={
           <>
-            {operar && o.status === 'EM_EXECUCAO' && <Button variante="vidro" icone={Pause} onClick={() => { setMotivo(''); setModal('pausa'); }}>Pausar</Button>}
-            {o.inspecoes.length > 0 && <Button variante="vidro" icone={FileText} to={`/ordens-servico/${o.id}/laudo`}>Laudo</Button>}
-            {gerencia && o.status !== 'ENTREGUE' && o.status !== 'CANCELADA' && <Button variante="vidro" icone={CalendarClock} onClick={() => { setEdPrazo({ prazo: (o.prazo ?? '').slice(0, 10), prioridade: o.prioridade ?? 'NORMAL', motivo: '', pedeMotivo: false }); setModal('prazo'); }}>Prazo e prioridade</Button>}
-            {o.status !== 'CANCELADA' && gerencia && <Button variante="vidro" icone={Link2} onClick={() => setModal('portal')}>Enviar link ao cliente</Button>}
-            {gestor && o.status !== 'ENTREGUE' && o.status !== 'CANCELADA' && <Button variante="vidro" icone={Ban} onClick={() => { setObs(''); setModal('cancelar'); }}>Cancelar OS</Button>}
+            {operar && o.status === 'EM_EXECUCAO' && <Button icone={Pause} onClick={() => { setMotivo(''); setModal('pausa'); }}>Pausar</Button>}
+            {o.inspecoes.length > 0 && <Button icone={FileText} to={`/ordens-servico/${o.id}/laudo`}>Laudo</Button>}
+            {gerencia && o.status !== 'ENTREGUE' && o.status !== 'CANCELADA' && <Button icone={CalendarClock} onClick={() => { setEdPrazo({ prazo: (o.prazo ?? '').slice(0, 10), prioridade: o.prioridade ?? 'NORMAL', motivo: '', pedeMotivo: false }); setModal('prazo'); }}>Prazo e prioridade</Button>}
+            {o.status !== 'CANCELADA' && gerencia && <Button icone={Link2} onClick={() => setModal('portal')}>Enviar link ao cliente</Button>}
+            {gestor && o.status !== 'ENTREGUE' && o.status !== 'CANCELADA' && <Button variante="perigo" icone={Ban} onClick={() => { setObs(''); setModal('cancelar'); }}>Cancelar OS</Button>}
             {principal}
           </>
         }
       >
         <StepperOS status={o.status} />
         <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
-          <HeroKpi destaque rotulo="Margem projetada" valor={<span className={projetadaTom}>{pct(r.margemProjetada)}</span>} sub={`orçada ${pct(r.margemOrcada)}`} />
+          <HeroKpi destaque rotulo="Margem projetada" valor={pct(r.margemProjetada)}
+            sub={<span className="inline-flex flex-wrap items-center gap-x-1.5">
+              <SinalMargem className="size-4 flex-none" aria-hidden />
+              <strong>{palavraMargem}</strong> · orçada {pct(r.margemOrcada)}
+            </span>} />
           <HeroKpi rotulo="Progresso" valor={pct(r.progresso, 0)} sub={`${o.lote} ${o.lote === 1 ? 'peça' : 'peças'} no lote`} />
           <HeroKpi rotulo="Horas" valor={`${num(toNum(r.horasReais) + horasVivas, 1)} h`} sub={`orçadas ${num(r.horasOrcadas, 2)} · projetadas ${num(r.horasProjetadas, 2)}`} />
-          <HeroKpi rotulo="Prazo" valor={<span className={o.atrasada ? 'text-[#FF9B9B]' : ''}>{o.prazo ? data(o.prazo) : '—'}</span>} sub={o.atrasada ? 'atrasada' : o.tabelaCustos ? `custos ${o.tabelaCustos.competencia} · v${o.tabelaCustos.versao}` : undefined} />
+          <HeroKpi rotulo="Prazo" valor={o.prazo ? data(o.prazo) : '—'} sub={o.atrasada ? <span className="inline-flex items-center gap-1.5 font-semibold text-bad"><TriangleAlert className="size-4" aria-hidden />atrasada</span> : o.tabelaCustos ? `custos ${o.tabelaCustos.competencia} · v${o.tabelaCustos.versao}` : undefined} />
         </div>
       </HeroBand>
 
       {(o.ncs ?? []).filter((n) => n.status !== 'ENCERRADA').length > 0 && (
-        <Aviso tom="bad" titulo="Não-conformidade nesta OS" acao={<Button to={`/qualidade?aba=ncs`}>Ver as NCs</Button>}>
+        <Aviso tom="bad" titulo="Não conformidade nesta OS" acao={<Button to={`/qualidade?aba=ncs`}>Ver as NCs</Button>}>
           {(o.ncs ?? []).filter((n) => n.status !== 'ENCERRADA').map((n) => `${n.numero ?? 'NC'}${n.descricao ? `: ${n.descricao}` : ''}${n.status === 'ABERTA' ? ' (sem ação ainda, bloqueia a entrega)' : ' (em tratamento)'}`).join(' · ')}
         </Aviso>
       )}
@@ -301,20 +306,20 @@ export default function OSDetalhe() {
                   {o.objeto.placa && <PlacaMercosul placa={o.objeto.placa} />}
                   <dl className="m-0 flex flex-wrap gap-x-8 gap-y-2">
                     {[['Veículo', o.objeto.veiculo], ['Km na entrada', o.objeto.kmEntrada != null ? `${num(o.objeto.kmEntrada, 0)} km` : null], ['Km na saída', o.objeto.kmSaida != null ? `${num(o.objeto.kmSaida, 0)} km` : null]]
-                      .filter(([, v]) => v).map(([l, v]) => <div key={l as string}><dt className="text-caption text-ink-3">{l}</dt><dd className="m-0 font-semibold">{v}</dd></div>)}
+                      .filter(([, v]) => v).map(([l, v]) => <div key={l as string}><dt className="text-caption text-ink-2">{l}</dt><dd className="m-0 font-semibold">{v}</dd></div>)}
                   </dl>
                 </>
               ) : (
                 <dl className="m-0 flex flex-wrap gap-x-8 gap-y-2">
                   {(o.segmento === 'CALDEIRARIA' ? [['Projeto', o.objeto.projeto]] : [['Desenho', o.objeto.desenho], ['Revisão', o.objeto.revisao], ['Material', o.objeto.material]])
-                    .filter(([, v]) => v).map(([l, v]) => <div key={l as string}><dt className="text-caption text-ink-3">{l}</dt><dd className="m-0 font-semibold mono">{v}</dd></div>)}
+                    .filter(([, v]) => v).map(([l, v]) => <div key={l as string}><dt className="text-caption text-ink-2">{l}</dt><dd className="m-0 font-semibold tnum">{v}</dd></div>)}
                 </dl>
               )}
             </Card>
           )}
 
           <Card className="overflow-hidden" aria-labelledby="h-roteiro">
-            <div className="px-5 pt-5 pb-3"><CardHeader id="h-roteiro" titulo="Roteiro" sub="Orçado em cinza, real em azul; o tracejado é a projeção para o lote inteiro." /></div>
+            <div className="px-5 pt-5 pb-3"><CardHeader id="h-roteiro" titulo="Roteiro" sub="A barra cinza é o orçado e a barra forte é o real. O tracejado é a projeção para o lote inteiro." /></div>
             {o.operacoes.length === 0 && <p className="m-0 px-5 pb-5 text-ink-2">Nenhuma operação no roteiro.</p>}
             <ol className="m-0 p-0 list-none">
               {[...o.operacoes].sort((a, b) => a.sequencia - b.sequencia).map((op) => {
@@ -324,7 +329,7 @@ export default function OSDetalhe() {
                 return (
                   <li key={op.id} className={`px-5 py-4 border-t border-border flex flex-col gap-3 ${op.retrabalho ? 'bg-bad-soft' : ''}`}>
                     <div className="flex flex-wrap items-start gap-3">
-                      <span className="mono text-[13px] text-ink-3 w-8 pt-0.5">{op.sequencia}</span>
+                      <span className="tnum text-[13px] text-ink-2 w-8 pt-0.5">{op.sequencia}</span>
                       <span className="flex-1 min-w-[200px] flex flex-col">
                         <span className="font-semibold text-[15px]">{op.descricao}</span>
                         <span className="text-caption text-ink-2 inline-flex flex-wrap gap-x-3">
@@ -332,28 +337,28 @@ export default function OSDetalhe() {
                           {op.colaboradorNome && <span className="inline-flex items-center gap-1"><UserRound className="size-3.5" aria-hidden />{op.colaboradorNome}</span>}
                         </span>
                       </span>
-                      <Pill tom={tom}>{op.status === 'EM_ANDAMENTO' && <span className="size-2 rounded-full bg-run anim-pulsar" aria-hidden />}{rot}</Pill>
+                      <Pill tom={tom}>{op.status === 'EM_ANDAMENTO' && <span className="size-2 rounded-full bg-primary-on anim-pulsar" aria-hidden />}{rot}</Pill>
                       {res && <DesvioBadge desvio={res.desvio} retrabalho={op.retrabalho} />}
                     </div>
                     {aberto && (
-                      <div className="ml-11 inline-flex flex-wrap items-center gap-3 self-start px-3 py-2 rounded-field bg-run-soft text-run">
-                        <span className="size-2 rounded-full bg-run anim-pulsar" aria-hidden />
+                      <div className="sm:ml-11 inline-flex flex-wrap items-center gap-3 self-start px-3 py-2 rounded-field bg-primary text-primary-on">
+                        <span className="size-2 rounded-full bg-primary-on anim-pulsar" aria-hidden />
                         <span className="text-[13.5px] font-semibold">{aberto.colaboradorNome} em {aberto.tipo === 'SETUP' ? 'setup' : 'produção'} há</span>
-                        <span className="mono text-[18px] font-bold" aria-live="off">{cronometro(segundosDesde(aberto.inicio, agora))}</span>
+                        <span className="tnum text-[18px] font-bold" aria-live="off">{cronometro(segundosDesde(aberto.inicio, agora))}</span>
                       </div>
                     )}
-                    <div className="ml-11 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-2 items-center">
+                    <div className="sm:ml-11 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-2 items-center">
                       {res ? (
                         <BarrasOrcadoReal orcado={toNum(res.horasOrcadas)} real={toNum(res.horasReais)} projetado={toNum(res.horasProjetadas)} rotulo={`${op.descricao}: orçado ${num(res.horasOrcadas)} h, real ${num(res.horasReais)} h, projetado ${num(res.horasProjetadas)} h`} />
                       ) : <span />}
-                      <dl className="m-0 grid grid-cols-4 gap-4 text-right">
+                      <dl className="m-0 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 sm:text-right">
                         {[
                           ['Setup', `${num(toNum(op.setupRealHoras) + (aberto?.tipo === 'SETUP' ? segundosDesde(aberto.inicio, agora) / 3600 : 0))} / ${num(op.setupOrcadoHoras)} h`],
                           ['Produção', `${num(toNum(op.producaoRealHoras) + (aberto?.tipo === 'PRODUCAO' ? segundosDesde(aberto.inicio, agora) / 3600 : 0))} h`],
                           ['Projetado', res ? `${num(res.horasProjetadas)} h` : '—'],
-                          ['Peças', `${op.quantidadeBoa}/${o.lote}${op.refugo ? ` · ${op.refugo} ref.` : ''}`]
+                          ['Peças', `${op.quantidadeBoa}/${o.lote}${op.refugo ? ` · ${op.refugo} refugo` : ''}`]
                         ].map(([l, v]) => (
-                          <div key={l} className="flex flex-col"><dt className="text-caption text-ink-3">{l}</dt><dd className="m-0 mono text-[13px] font-semibold whitespace-nowrap">{v}</dd></div>
+                          <div key={l} className="flex flex-col"><dt className="text-caption text-ink-2">{l}</dt><dd className="m-0 tnum text-[13px] font-semibold whitespace-nowrap">{v}</dd></div>
                         ))}
                       </dl>
                     </div>
@@ -389,10 +394,10 @@ export default function OSDetalhe() {
                     <span className={`absolute left-0 top-3.5 size-4 rounded-full border-[3px] border-surface-1 ${e.tom} ${e.aberto ? 'anim-pulsar' : ''}`} aria-hidden />
                     <div className="flex flex-wrap justify-between gap-x-3">
                       <span className="font-medium text-[14.5px]">{e.titulo}</span>
-                      <span className="mono text-caption text-ink-3">{e.quando ? new Date(e.quando).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</span>
+                      <span className="tnum text-caption text-ink-2">{e.quando ? new Date(e.quando).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</span>
                     </div>
                     {e.aberto ? (
-                      <span className="text-[13px] text-run font-semibold">em andamento · <span className="mono">{cronometro(segundosDesde(e.aberto, agora))}</span></span>
+                      <span className="text-[13px] text-primary-text font-semibold">em andamento · <span className="tnum">{cronometro(segundosDesde(e.aberto, agora))}</span></span>
                     ) : (
                       e.detalhe && <span className="text-[13px] text-ink-2">{e.detalhe}</span>
                     )}
@@ -403,8 +408,8 @@ export default function OSDetalhe() {
           </Card>
         </div>
 
-        <GlassPanel aria-label="Orçado, real e projetado" className="flex-[1_1_340px] w-full lg:max-w-[420px] lg:sticky lg:top-24">
-          <h2 className="m-0 text-[24px] font-bold">Orçado × real</h2>
+        <aside aria-label="Orçado, real e projetado" className="card p-5 flex flex-col gap-4 flex-[1_1_340px] w-full min-w-0 lg:max-w-[420px] lg:sticky lg:top-24">
+          <h2 className="m-0 font-display text-title-2">Orçado × real</h2>
           <div className="flex gap-4 text-caption text-ink-2">
             <span className="inline-flex items-center gap-1.5"><span className="w-3.5 h-1.5 rounded bg-chart-orcado" />orçado</span>
             <span className="inline-flex items-center gap-1.5"><span className="w-3.5 h-1.5 rounded bg-chart-real" />real</span>
@@ -416,38 +421,38 @@ export default function OSDetalhe() {
           ].map(([l, orc, real, proj, f]) => {
             const fmt = f as (v: string) => string;
             return (
-              <div key={l as string} className="p-3 rounded-[16px] bg-surface-1 flex flex-col gap-2">
+              <div key={l as string} className="p-3 rounded-button bg-surface-2 border border-border flex flex-col gap-2">
                 <div className="flex justify-between items-baseline">
                   <span className="text-[14px] font-medium">{l as string}</span>
                   {l === 'Custo' && <DesvioBadge desvio={r.desvioCusto} />}
                 </div>
                 <BarrasOrcadoReal orcado={toNum(orc as string)} real={toNum(real as string)} projetado={toNum(proj as string)} rotulo={`${l}: orçado ${fmt(orc as string)}, real ${fmt(real as string)}, projetado ${fmt(proj as string)}`} />
                 <dl className="m-0 grid grid-cols-3 gap-2 text-right">
-                  {[['orçado', orc, 'text-ink-3'], ['real', real, 'text-steel'], ['projetado', proj, 'text-ink-1']].map(([k, v, c]) => (
-                    <div key={k as string}><dt className="text-[11.5px] text-ink-3">{k as string}</dt><dd className={`m-0 mono text-[13.5px] font-semibold ${c}`}>{fmt(v as string)}</dd></div>
+                  {[['orçado', orc, 'text-ink-2'], ['real', real, 'text-ink-1'], ['projetado', proj, 'text-ink-1']].map(([k, v, c]) => (
+                    <div key={k as string}><dt className="text-caption text-ink-2">{k as string}</dt><dd className={`m-0 tnum text-[13.5px] font-semibold ${c}`}>{fmt(v as string)}</dd></div>
                   ))}
                 </dl>
               </div>
             );
           })}
-          <div className="p-3.5 rounded-[18px] bg-surface-1 flex flex-col gap-2">
+          <div className="p-3.5 rounded-button border border-border flex flex-col gap-2">
             <div className="flex justify-between items-baseline">
               <span className="text-[14px] font-medium">Margem projetada</span>
-              <span className={`mono text-[26px] font-bold ${projetadaTom}`} aria-live="polite">{pct(r.margemProjetada)}</span>
+              <span className={`tnum text-[26px] font-bold ${projetadaTom}`} aria-live="polite">{pct(r.margemProjetada)}</span>
             </div>
             <MarginRuler efetiva={r.margemProjetada} minima={minima} alvo={alvo} />
             <span className="text-[13px] text-ink-2">Orçada em {pct(r.margemOrcada)}. {toNum(r.margemProjetada) < toNum(minima) ? 'Abaixo do mínimo: vale entender o desvio antes de seguir.' : toNum(r.margemProjetada) < toNum(r.margemOrcada) - 0.0005 ? 'O desvio está comendo parte da margem.' : 'Dentro do combinado.'}</span>
           </div>
           {toNum(r.custoNaoQualidade) > 0 && (
-            <div className="p-3 rounded-[16px] bg-bad-soft flex justify-between items-baseline">
+            <div className="p-3 rounded-button bg-bad-soft flex justify-between items-baseline">
               <span className="text-[14px] font-medium">Custo da não-qualidade</span>
-              <span className="mono text-[18px] font-bold text-bad">{brl(r.custoNaoQualidade)}</span>
+              <span className="tnum text-[18px] font-bold text-bad">{brl(r.custoNaoQualidade)}</span>
             </div>
           )}
           {o.custoRealFinal && (
-            <div className="p-3 rounded-[16px] bg-ok-soft flex justify-between items-baseline gap-2">
+            <div className="p-3 rounded-button bg-ok-soft flex justify-between items-baseline gap-2">
               <span className="text-[14px] font-medium">Custo real final</span>
-              <span className="mono text-[18px] font-bold">{brl(o.custoRealFinal)}{o.desvioFinal != null && <span className="text-[13px] text-ink-2"> · {toNum(o.desvioFinal) > 0 ? '+' : ''}{pct(o.desvioFinal)}</span>}</span>
+              <span className="tnum text-[18px] font-bold">{brl(o.custoRealFinal)}{o.desvioFinal != null && <span className="text-[13px] text-ink-2"> · {toNum(o.desvioFinal) > 0 ? '+' : ''}{pct(o.desvioFinal)}</span>}</span>
             </div>
           )}
           <span className="text-caption text-ink-2">Preço do lote {brl(o.precoFinalLote)}{o.tabelaCustos ? ` · custo-hora da tabela ${o.tabelaCustos.competencia} v${o.tabelaCustos.versao}` : ''}</span>
@@ -455,7 +460,7 @@ export default function OSDetalhe() {
             <ChevronDown className={`size-4 transition-transform ${arvore ? 'rotate-180' : ''}`} aria-hidden /> Como chegamos na projeção
           </button>
           {arvore && <div className="rounded-field bg-surface-1 p-2"><ExplainTree raiz={r.explicacao} rotulo="Conta da projeção" /></div>}
-        </GlassPanel>
+        </aside>
       </div>
 
 
@@ -496,7 +501,7 @@ export default function OSDetalhe() {
           </div>
         )}
         <TextArea label="Observação" value={obs} onChange={setObs} hint={motivo === 'FALTA_PECA' ? 'Qual peça? Ajuda compras a correr atrás.' : 'Opcional.'} />
-        <p className="m-0 text-caption text-ink-3">Os apontamentos abertos são fechados agora e o tempo parado fica registrado.</p>
+        <p className="m-0 text-caption text-ink-2">Os apontamentos abertos são fechados agora e o tempo parado fica registrado.</p>
       </Modal>
 
       <InspecaoDialog o={o} aberto={modal === 'inspecao'} onFechar={() => setModal(null)} enviando={inspecao.isPending} padrao={itensPadrao(o)} onEnviar={(b) => inspecao.mutate(b)} />
@@ -506,14 +511,14 @@ export default function OSDetalhe() {
           onClick={() => { setNcAberta(null); entregar.mutate({ recebidoPor: entrega.recebidoPor.trim(), documento: entrega.documento.trim() || undefined, observacao: entrega.observacao.trim() || undefined }, { onError: (e) => e instanceof ApiError && e.codigo === 'NC_ABERTA' && setNcAberta(e.message) }); }}>Confirmar entrega</Button></>}>
         {ncAberta && (
           <div role="alert" className="p-3 rounded-field bg-bad-soft text-[14px] flex flex-col gap-1">
-            <strong>Tem uma não-conformidade aberta nesta OS</strong>
+            <strong>Tem uma não conformidade aberta nesta OS</strong>
             <span>{ncAberta}</span>
-            <Link to={`/qualidade?aba=ncs&os=${o.id}`} className="font-semibold">Abrir as não-conformidades</Link>
+            <Link to={`/qualidade?aba=ncs&os=${o.id}`} className="font-semibold">Abrir as não conformidades</Link>
           </div>
         )}
         <dl className="m-0 grid grid-cols-2 sm:grid-cols-4 gap-2">
           {[['Preço do lote', brl(o.precoFinalLote)], ['Custo real', brl(r.custoReal)], ['Margem final', pct(r.margemProjetada)], ['Desvio de custo', pct(r.desvioCusto)]].map(([l, v]) => (
-            <div key={l} className="p-3 rounded-field bg-surface-2"><dt className="text-caption text-ink-3">{l}</dt><dd className="m-0 mono font-bold">{v}</dd></div>
+            <div key={l} className="p-3 rounded-field bg-surface-2"><dt className="text-caption text-ink-2">{l}</dt><dd className="m-0 tnum font-bold">{v}</dd></div>
           ))}
         </dl>
         <p className="m-0 text-ink-2 text-[14px]">Depois de entregue, o custo real e o desvio ficam gravados e a OS não muda mais.</p>

@@ -10,17 +10,18 @@ import { useAcao, useCentros } from '../lib/queries';
 import { HeroBand } from '../components/HeroBand';
 import { Card, CardHeader } from '../components/Card';
 import { Button, IconButton } from '../components/Button';
-import { Aviso, Carregando, ErroEstado } from '../components/EmptyState';
+import { Aviso, Carregando, EmptyState, ErroEstado } from '../components/EmptyState';
 import { Pill } from '../components/Pill';
 import { Modal } from '../components/Modal';
 import { Select, TextField } from '../components/Field';
 import { useTitulo } from '../layout/titulo';
 import { diasDaSemana, diasEntre, entradaDoPlano, moverItem, previaReordenada, rotuloDia, rotuloSemana, somarDias, tomOcupacao } from '../features/planejamento/plano';
 
-const CORES = ['#1D6FB8', '#0F9D76', '#7C5CC4', '#E0A100', '#0E7C86', '#C0352B', '#5B6B7F'];
+// Séries bem separadas entre si; o nome do centro acompanha sempre a cor.
+const CORES = [1, 9, 4, 10, 2, 6, 3].map((n) => `var(--pm-chart-${n})`);
 const FUNDO = { ok: 'bg-ok-soft text-ok', warn: 'bg-warn-soft text-warn', bad: 'bg-bad-soft text-bad' };
-const BARRA = { ok: 'bg-ok', warn: 'bg-signal', bad: 'bg-bad' };
-const HACHURA = 'repeating-linear-gradient(-45deg, var(--pm-border-strong) 0 2px, transparent 2px 7px)';
+const BARRA = { ok: 'bg-ok', warn: 'bg-warn', bad: 'bg-bad' };
+const HACHURA = 'repeating-linear-gradient(-45deg, var(--pm-border) 0 3px, transparent 3px 8px)';
 const DIAS_GANTT = 28;
 const nomeCliente = (c: OrdemNoPlano['ref']['cliente']) => (c == null ? '' : typeof c === 'string' ? c : c.nome);
 const parada = (ps: Parada[] | undefined, de: string, ate: string) => (ps ?? []).find((p) => p.inicio.slice(0, 10) <= ate && p.fim.slice(0, 10) >= de);
@@ -117,8 +118,8 @@ export default function Planejamento() {
         }
         acoes={
           <>
-            <Button variante="vidro" icone={CalendarOff} onClick={() => setFeriadosAberto(true)}>Feriados</Button>
-            <Button variante="vidro" to="/agenda">Agenda da oficina</Button>
+            <Button icone={CalendarOff} onClick={() => setFeriadosAberto(true)}>Feriados</Button>
+            <Button to="/agenda">Agenda da oficina</Button>
           </>
         }
       />
@@ -131,7 +132,7 @@ export default function Planejamento() {
               return (
                 <li key={i} className="flex gap-2 items-start">
                   <TriangleAlert className={`size-4 mt-0.5 flex-none ${a.tipo === 'atraso' ? 'text-bad' : 'text-warn'}`} aria-hidden />
-                  <span>{o && !a.mensagem.startsWith(o.ref.numero) && <strong className="mono">{o.ref.numero}: </strong>}{a.mensagem}</span>
+                  <span>{o && !a.mensagem.startsWith(o.ref.numero) && <strong className="tnum">{o.ref.numero}: </strong>}{a.mensagem}</span>
                 </li>
               );
             })}
@@ -141,13 +142,13 @@ export default function Planejamento() {
 
       <Card className="p-5 flex flex-col gap-4" aria-labelledby="h-carga">
         <CardHeader id="h-carga" titulo="Carga × capacidade" sub="Horas comprometidas sobre as horas reais de cada centro, semana a semana. Toque numa semana para ver os dias." />
-        <div className="overflow-x-auto -mx-5 px-5">
-          <table className="w-full border-separate border-spacing-1 min-w-[640px]">
+        <div className="overflow-x-auto -mx-5 px-5" tabIndex={0} role="region" aria-label="Carga por centro e semana">
+          <table className="w-full border-separate border-spacing-1 min-w-[760px]">
             <thead>
               <tr>
                 <th scope="col" className="text-left text-[13px] font-semibold text-ink-2 pr-2">Centro</th>
                 {semanas.map((s) => (
-                  <th key={s} scope="col" className="text-[12px] font-semibold text-ink-3 mono whitespace-nowrap">{rotuloSemana(s)}</th>
+                  <th key={s} scope="col" className="text-caption font-semibold text-ink-2 tnum whitespace-nowrap">{rotuloSemana(s)}</th>
                 ))}
               </tr>
             </thead>
@@ -169,15 +170,16 @@ export default function Planejamento() {
                           type="button"
                           onClick={() => setSemana(semana === s.inicio ? null : s.inicio)}
                           aria-pressed={semana === s.inicio}
-                          aria-label={`${c.nome}, semana ${rotuloSemana(s.inicio)}: ${pct(s.ocupacao, 0)} ocupado${reducao > 0.05 ? `, capacidade ${pct(reducao, 0)} menor` : ''}${s.sobrecarga ? ', sobrecarga' : ''}${p ? `, parada: ${p.motivo}` : ''}`}
                           title={`${horas(s.carga, 1)} de ${horas(s.capacidade, 1)}${reducao > 0.05 ? ` · capacidade ${pct(reducao, 0)} menor (ausências ou paradas)` : ''}${p ? ` · parada: ${p.motivo}` : ''}`}
-                          className={`relative w-full h-14 rounded-control overflow-hidden flex flex-col items-center justify-center ${FUNDO[t]} ${semana === s.inicio ? 'ring-2 ring-ink-1' : ''}`}
+                          className={`relative w-full h-16 rounded-control overflow-hidden flex flex-col items-center justify-center ${FUNDO[t]} ${semana === s.inicio ? 'ring-2 ring-ink-1' : ''}`}
                           style={p ? { backgroundImage: HACHURA } : undefined}
                         >
                           {s.sobrecarga && <span className="hazard absolute inset-x-0 top-0 h-1.5" aria-hidden />}
-                          <span className="mono text-[15px] font-bold">{toNum(s.capacidade) === 0 && toNum(s.carga) === 0 ? '—' : pct(s.ocupacao, 0)}</span>
-                          {reducao > 0.05 && <span className="text-[10.5px] font-semibold leading-none text-warn">{toNum(s.capacidade) === 0 ? 'sem capacidade' : `cap. −${pct(reducao, 0)}`}</span>}
-                          <span className="absolute inset-x-1.5 bottom-1 h-1 rounded-full bg-surface-1/60"><span className={`block h-full rounded-full ${BARRA[t]}`} style={{ width: `${Math.min(100, toNum(s.ocupacao) * 100)}%` }} /></span>
+                          <span className="sr-only">{c.nome}, semana {rotuloSemana(s.inicio)}: </span>
+                          <span className="tnum text-[15px] font-bold">{toNum(s.capacidade) === 0 && toNum(s.carga) === 0 ? '—' : pct(s.ocupacao, 0)}</span>
+                          {reducao > 0.05 && <span className="text-caption font-semibold leading-none text-warn whitespace-nowrap">{toNum(s.capacidade) === 0 ? 'sem cap.' : `cap. −${pct(reducao, 0)}`}</span>}
+                          <span className="sr-only">{s.sobrecarga ? ', sobrecarga' : ''}{p ? `, parada: ${p.motivo}` : ''}</span>
+                          <span className="absolute inset-x-1.5 bottom-1 h-1 rounded-full bg-surface-1" aria-hidden><span className={`block h-full rounded-full ${BARRA[t]}`} style={{ width: `${Math.min(100, toNum(s.ocupacao) * 100)}%` }} /></span>
                         </button>
                       </td>
                     );
@@ -189,15 +191,15 @@ export default function Planejamento() {
         </div>
         <div className="flex flex-wrap gap-4 text-caption text-ink-2">
           <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-ok" />até 75%</span>
-          <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-signal" />75 a 90%</span>
+          <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-warn" />75 a 90%</span>
           <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-bad" />acima de 90%</span>
           <span className="inline-flex items-center gap-1.5"><span className="w-5 h-3 rounded" style={{ backgroundImage: HACHURA }} />parada</span>
         </div>
         {semana && (
-          <div className="rounded-field bg-surface-2 p-4 flex flex-col gap-3 anim-subir" aria-label={`Dias da semana ${rotuloSemana(semana)}`}>
+          <div role="region" className="rounded-field bg-surface-2 p-4 flex flex-col gap-3 anim-subir" aria-label={`Dias da semana ${rotuloSemana(semana)}`}>
             <strong className="text-[15px]">Semana {rotuloSemana(semana)}, dia a dia</strong>
             {centrosVista.map((c) => (
-              <div key={c.id} className="grid grid-cols-[minmax(0,140px)_repeat(7,minmax(0,1fr))] gap-1 items-end">
+              <div key={c.id} className="grid grid-cols-[minmax(0,90px)_repeat(7,minmax(0,1fr))] sm:grid-cols-[minmax(0,140px)_repeat(7,minmax(0,1fr))] gap-1 items-end">
                 <span className="text-[13px] truncate">{c.nome}</span>
                 {diasDaSemana(semana).map((d) => {
                   const dia = c.dias.find((x) => x.data === d);
@@ -209,7 +211,7 @@ export default function Planejamento() {
                       <div className="w-full h-12 rounded-md bg-surface-3 relative overflow-hidden" style={parado || (!cap && dia) ? { backgroundImage: HACHURA } : undefined}>
                         {cap > 0 && <span className={`absolute bottom-0 inset-x-0 ${BARRA[t]}`} style={{ height: `${Math.min(100, (carga / cap) * 100)}%` }} />}
                       </div>
-                      <span className="mono text-[10.5px] text-ink-3">{rotuloDia(d).split(' ')[0]}</span>
+                      <span className="text-caption text-ink-2">{rotuloDia(d).split(' ')[0]}</span>
                     </div>
                   );
                 })}
@@ -228,19 +230,19 @@ export default function Planejamento() {
             acao={plano.filaManual && podeMexer && !sujo && <Button tamanho="sm" icone={RotateCcw} carregando={automatico.isPending} onClick={() => automatico.mutate(undefined)}>Voltar ao automático</Button>}
           />
           {sujo && (
-            <div className="flex flex-wrap items-center gap-2 p-3 rounded-field bg-info-soft" role="status">
+            <div className="flex flex-wrap items-center gap-2 p-3 rounded-field bg-neutral-soft" role="status">
               <span className="flex-1 min-w-[200px] text-[14px]">Prévia: as datas abaixo já consideram a nova ordem. Nada foi gravado ainda.</span>
-              <Button tamanho="sm" icone={Undo2} onClick={() => setOrdemLocal(null)}>Descartar</Button>
-              <Button tamanho="sm" variante="primario" icone={Save} carregando={salvar.isPending} onClick={() => salvar.mutate(undefined, { onError: () => qc.invalidateQueries({ queryKey: ['planejamento'] }) })} disabled={!podeMexer}>Gravar a fila</Button>
+              <Button icone={Undo2} onClick={() => setOrdemLocal(null)}>Descartar</Button>
+              <Button variante="primario" icone={Save} carregando={salvar.isPending} onClick={() => salvar.mutate(undefined, { onError: () => qc.invalidateQueries({ queryKey: ['planejamento'] }) })} disabled={!podeMexer}>Gravar a fila</Button>
             </div>
           )}
           <div className="flex flex-wrap gap-3 text-caption text-ink-2">
             {centrosVista.map((c) => <span key={c.id} className="inline-flex items-center gap-1.5"><span className="w-4 h-2 rounded" style={{ background: corCentro.get(c.id) }} />{c.nome}</span>)}
-            <span className="text-ink-3">· barras: próximos {DIAS_GANTT} dias</span>
+            <span>· barras: próximos {DIAS_GANTT} dias</span>
           </div>
         </div>
         {fila.length === 0 ? (
-          <p className="m-0 px-5 pb-5 text-ink-2">Nada na fila. Quando um orçamento for aprovado, ele já reserva espaço aqui.</p>
+          <EmptyState titulo="Nada na fila" texto="Quando um orçamento for aprovado, ele já reserva espaço aqui." />
         ) : (
           <ol className="m-0 p-0 list-none" aria-label="Fila de produção">
             {fila.map((o) => {
@@ -261,33 +263,33 @@ export default function Planejamento() {
                     {os && podeMexer ? (
                       <span className="flex items-center gap-0.5">
                         <GripVertical className="size-5 text-ink-3 cursor-grab hidden sm:block" aria-hidden />
-                        <IconButton icone={ArrowUp} rotulo={`Subir ${o.ref.numero}`} onClick={() => mover(o.id, -1)} disabled={i <= 0} className="size-9" />
-                        <IconButton icone={ArrowDown} rotulo={`Descer ${o.ref.numero}`} onClick={() => mover(o.id, 1)} disabled={i === ordemOS.length - 1} className="size-9" />
+                        <IconButton icone={ArrowUp} rotulo={`Subir ${o.ref.numero}`} onClick={() => mover(o.id, -1)} disabled={i <= 0} />
+                        <IconButton icone={ArrowDown} rotulo={`Descer ${o.ref.numero}`} onClick={() => mover(o.id, 1)} disabled={i === ordemOS.length - 1} />
                       </span>
                     ) : (
-                      <span className="w-[76px] hidden sm:block" />
+                      <span className="w-[112px] hidden sm:block" />
                     )}
-                    <span className="mono text-[13px] text-ink-3 w-6 pt-1">{o.posicao}</span>
+                    <span className="tnum text-[13px] text-ink-2 w-6 pt-1">{o.posicao}</span>
                     <span className="flex-[1_1_220px] min-w-0 flex flex-col">
                       <Link to={href} className="font-semibold text-ink-1 no-underline hover:underline">
-                        <span className="mono text-[13px] text-ink-3">{o.ref.numero}</span> {o.ref.titulo}
+                        <span className="tnum text-[13px] text-ink-2">{o.ref.numero}</span> {o.ref.titulo}
                       </Link>
                       <span className="text-caption text-ink-2">{nomeCliente(o.ref.cliente)}</span>
                     </span>
                     <span className="flex flex-wrap gap-1.5 items-center">
-                      {o.provisoria && <Pill tom="steel">reserva</Pill>}
+                      {o.provisoria && <Pill>reserva</Pill>}
                       {(o.prioridade ?? o.ref.prioridade) && (o.prioridade ?? o.ref.prioridade) !== 'NORMAL' && (
                         <Pill tom={(o.prioridade ?? o.ref.prioridade) === 'URGENTE' ? 'bad' : (o.prioridade ?? o.ref.prioridade) === 'ALTA' ? 'warn' : 'neutral'}>{(o.prioridade ?? o.ref.prioridade)!.toLowerCase()}</Pill>
                       )}
                     </span>
                     <span className="flex flex-col text-right min-w-[150px]">
-                      <span className="mono text-[13px]">
-                        <span className="text-ink-3">prazo {o.prazo ? data(o.prazo) : '—'}</span> · <strong className={o.atrasada ? 'text-bad' : ''}>{o.fim ? data(o.fim) : 'não cabe'}</strong>
+                      <span className="tnum text-[13px]">
+                        <span className="text-ink-2">prazo {o.prazo ? data(o.prazo) : '—'}</span> · <strong className={o.atrasada ? 'text-bad' : ''}>{o.fim ? data(o.fim) : 'não cabe'}</strong>
                       </span>
                       {o.atrasada && <span className="text-caption font-semibold text-bad">{o.atrasoDias ? `${o.atrasoDias} ${o.atrasoDias === 1 ? 'dia' : 'dias'} de atraso` : 'sem capacidade no horizonte'}</span>}
                     </span>
                   </div>
-                  <div className="relative h-4 rounded bg-surface-3 sm:ml-[110px]" role="img" aria-label={`${o.ref.numero}: ${o.operacoes.map((op) => `${op.descricao} no ${op.centroNome}${op.inicio ? ` de ${data(op.inicio)} a ${data(op.fim)}` : ''}`).join('; ')}`}>
+                  <div className="relative h-4 rounded bg-surface-3 sm:ml-[160px]" role="img" aria-label={`${o.ref.numero}: ${o.operacoes.map((op) => `${op.descricao} no ${op.centroNome}${op.inicio ? ` de ${data(op.inicio)} a ${data(op.fim)}` : ''}`).join('; ')}`}>
                     {o.prazo && diasEntre(plano.hoje, o.prazo) >= 0 && diasEntre(plano.hoje, o.prazo) < DIAS_GANTT && (
                       <span className="absolute -top-1 -bottom-1 w-0.5 bg-ink-1" style={{ left: `${((diasEntre(plano.hoje, o.prazo) + 1) / DIAS_GANTT) * 100}%` }} title="prazo" />
                     )}
@@ -306,16 +308,18 @@ export default function Planejamento() {
             })}
           </ol>
         )}
-        {plano.semDestino.length > 0 && <p className="m-0 px-5 py-3 text-caption text-bad border-t border-border">{plano.semDestino.length} operação(ões) sem centro ou sem capacidade no horizonte.</p>}
+        {plano.semDestino.length > 0 && <p className="m-0 px-5 py-3 text-caption text-bad border-t border-border">{plano.semDestino.length === 1 ? '1 operação está' : `${plano.semDestino.length} operações estão`} sem centro ou sem capacidade nos próximos 60 dias.</p>}
       </Card>
 
-      <Paradas centros={centrosVista.map((c) => ({ id: c.id, nome: c.nome }))} paradas={paradas} />
-      <Feriados aberto={feriadosAberto} onFechar={() => setFeriadosAberto(false)} feriados={feriados} />
+      <Paradas centros={centrosVista.map((c) => ({ id: c.id, nome: c.nome }))} paradas={paradas} carregando={paradasQ.some((p) => p.isLoading)} erro={paradasQ.find((p) => p.isError)?.error} tentar={() => paradasQ.forEach((p) => p.refetch())} />
+      <Feriados aberto={feriadosAberto} onFechar={() => setFeriadosAberto(false)} feriados={feriados} carregando={feriadosQ.isLoading} erro={feriadosQ.error} tentar={() => feriadosQ.refetch()} />
     </>
   );
 }
 
-function Paradas({ centros, paradas }: { centros: { id: string; nome: string }[]; paradas: Map<string, Parada[]> }) {
+type Estado = { carregando: boolean; erro: unknown; tentar: () => void };
+
+function Paradas({ centros, paradas, carregando, erro, tentar }: Estado & { centros: { id: string; nome: string }[]; paradas: Map<string, Parada[]> }) {
   const [n, setN] = useState({ centroId: '', inicio: '', fim: '', motivo: '' });
   const [tentou, setTentou] = useState(false);
   const inval = [['paradas'], ['planejamento'], ['painel']];
@@ -333,14 +337,14 @@ function Paradas({ centros, paradas }: { centros: { id: string; nome: string }[]
   return (
     <Card className="p-5 flex flex-col gap-4" aria-labelledby="h-paradas">
       <CardHeader id="h-paradas" titulo="Paradas programadas" sub="Manutenção, reforma ou férias: o centro fica sem capacidade nesses dias." />
-      {lista.length === 0 ? <p className="m-0 text-ink-2 text-[14px]">Nenhuma parada marcada.</p> : (
+      {carregando ? <Carregando linhas={2} /> : erro ? <ErroEstado erro={erro} tentar={tentar} /> : lista.length === 0 ? <p className="m-0 text-ink-2 text-[14px]">Nenhuma parada marcada.</p> : (
         <ul className="m-0 p-0 list-none flex flex-col">
           {lista.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-3 py-2 border-t border-border first:border-0">
               <span className="w-5 h-5 rounded flex-none" style={{ backgroundImage: HACHURA }} aria-hidden />
               <span className="flex-1 min-w-[180px]"><strong>{p.centroNome}</strong> · {p.motivo}</span>
-              <span className="mono text-[13px]">{data(p.inicio)}{p.fim.slice(0, 10) !== p.inicio.slice(0, 10) ? ` a ${data(p.fim)}` : ''}</span>
-              <IconButton icone={Trash2} rotulo={`Remover parada de ${p.centroNome}`} onClick={() => del.mutate({ c: p.centroId, p: p.id })} className="size-9 hover:text-bad" />
+              <span className="tnum text-[13px]">{data(p.inicio)}{p.fim.slice(0, 10) !== p.inicio.slice(0, 10) ? ` a ${data(p.fim)}` : ''}</span>
+              <IconButton icone={Trash2} rotulo={`Remover parada de ${p.centroNome}`} onClick={() => del.mutate({ c: p.centroId, p: p.id })} className="hover:text-bad" />
             </li>
           ))}
         </ul>
@@ -359,7 +363,7 @@ function Paradas({ centros, paradas }: { centros: { id: string; nome: string }[]
   );
 }
 
-function Feriados({ aberto, onFechar, feriados }: { aberto: boolean; onFechar: () => void; feriados: Feriado[] }) {
+function Feriados({ aberto, onFechar, feriados, carregando, erro, tentar }: Estado & { aberto: boolean; onFechar: () => void; feriados: Feriado[] }) {
   const [n, setN] = useState({ data: '', descricao: '' });
   const inval = [['feriados'], ['planejamento'], ['painel']];
   const add = useAcao(() => api('/feriados', { method: 'POST', body: { data: n.data, descricao: n.descricao.trim() } }), { invalida: inval, sucesso: 'Feriado incluído. Ninguém produz nesse dia.', onSuccess: () => setN({ data: '', descricao: '' }) });
@@ -370,12 +374,12 @@ function Feriados({ aberto, onFechar, feriados }: { aberto: boolean; onFechar: (
       <ul className="m-0 p-0 list-none flex flex-col">
         {[...feriados].sort((a, b) => a.data.localeCompare(b.data)).map((f) => (
           <li key={f.id} className="flex items-center gap-3 py-2 border-t border-border first:border-0">
-            <span className="mono text-[14px] w-[96px]">{data(f.data)}</span>
+            <span className="tnum text-[14px] w-[96px]">{data(f.data)}</span>
             <span className="flex-1">{f.descricao}</span>
-            <IconButton icone={Trash2} rotulo={`Remover ${f.descricao}`} onClick={() => del.mutate(f.id)} className="size-9 hover:text-bad" />
+            <IconButton icone={Trash2} rotulo={`Remover ${f.descricao}`} onClick={() => del.mutate(f.id)} className="hover:text-bad" />
           </li>
         ))}
-        {feriados.length === 0 && <li className="text-ink-2">Nenhum feriado cadastrado.</li>}
+        {carregando ? <li><Carregando linhas={2} /></li> : erro ? <li><ErroEstado erro={erro} tentar={tentar} /></li> : feriados.length === 0 && <li className="text-ink-2">Nenhum feriado cadastrado.</li>}
       </ul>
       <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.6fr_auto] gap-3 items-end">
         <TextField label="Data" type="date" mono value={n.data} onChange={(v) => setN({ ...n, data: v })} />

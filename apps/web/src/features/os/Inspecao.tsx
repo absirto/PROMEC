@@ -10,6 +10,7 @@ import { Button, IconButton } from '../../components/Button';
 import { DecimalInput, Segmented, Select, TextArea, TextField } from '../../components/Field';
 import { BarraMedicao } from '../../components/BarraMedicao';
 import { Pill } from '../../components/Pill';
+import { Carregando, ErroEstado } from '../../components/EmptyState';
 import { useAuth } from '../../lib/auth';
 
 interface Linha { planoItemId?: string; item?: ItemPlano; descricao: string; medido: string; conforme: boolean }
@@ -70,7 +71,7 @@ export function InspecaoDialog({ o, aberto, onFechar, onEnviar, enviando, padrao
           disabled={linhas.length === 0 || pendentes > 0 || !inspetor.trim()} onClick={enviar}>
           {pendentes > 0 ? `Faltam ${pendentes} ${pendentes === 1 ? 'medida' : 'medidas'}` : reprovando ? 'Reprovar e abrir retrabalho' : 'Aprovar e concluir'}
         </Button></>}>
-      {plano.data ? <p className="m-0 text-[14px] text-ink-2">Plano <strong>{plano.data.nome}</strong> · versão {plano.data.versao ?? o.planoVersao}. As medidas dimensionais se julgam sozinhas pela tolerância.</p>
+      {buscado.isLoading ? <Carregando linhas={2} rotulo="Buscando o plano de inspeção" /> : buscado.isError ? <ErroEstado erro={buscado.error} tentar={() => buscado.refetch()} /> : plano.data ? <p className="m-0 text-[14px] text-ink-2">Plano <strong>{plano.data.nome}</strong> · versão {plano.data.versao ?? o.planoVersao}. As medidas dimensionais se julgam sozinhas pela tolerância.</p>
         : <p className="m-0 text-[14px] text-ink-2">Esta OS não tem plano de inspeção. Use os itens abaixo ou ajuste à mão.</p>}
       <ul className="m-0 p-0 list-none flex flex-col gap-2" aria-label="Itens da inspeção">
         {linhas.map((l, i) => {
@@ -81,7 +82,7 @@ export function InspecaoDialog({ o, aberto, onFechar, onEnviar, enviando, padrao
               {l.item ? (
                 <span className="flex-[2_1_200px] min-w-0 flex flex-col">
                   <span className="font-medium">{l.descricao}</span>
-                  <span className="text-caption text-ink-3">
+                  <span className="text-caption text-ink-2">
                     {l.item.tipo.toLowerCase()}
                     {dim && ` · ${num(l.item.nominal, 3)} ${l.item.tolInferior && toNum(l.item.tolInferior) !== 0 ? num(l.item.tolInferior, 3) : '0'}/+${num(l.item.tolSuperior, 3)} ${l.item.unidade ?? 'mm'}`}
                     {l.item.instrumento ? ` · ${l.item.instrumento}` : ''}
@@ -93,8 +94,8 @@ export function InspecaoDialog({ o, aberto, onFechar, onEnviar, enviando, padrao
               {dim ? (
                 <>
                   <label className="flex flex-col gap-1 w-[130px]">
-                    <span className="text-[12.5px] font-medium text-ink-2">Medido</span>
-                    <span className="campo !min-h-[40px] !px-3 !rounded-control"><DecimalInput value={l.medido} onChange={(v) => set(i, { medido: v })} className="text-right !h-9" aria-label={`Medido em ${l.descricao}`} /><span className="un">{l.item?.unidade ?? 'mm'}</span></span>
+                    <span className="text-caption font-medium text-ink-2">Medido</span>
+                    <span className="campo !px-3"><DecimalInput value={l.medido} onChange={(v) => set(i, { medido: v })} className="text-right" aria-label={`Medido em ${l.descricao}`} /><span className="un">{l.item?.unidade ?? 'mm'}</span></span>
                   </label>
                   <div className="flex-[2_1_200px]"><BarraMedicao nominal={l.item!.nominal ?? '0'} tolInferior={l.item!.tolInferior ?? '0'} tolSuperior={l.item!.tolSuperior ?? '0'} medido={l.medido} unidade={l.item!.unidade ?? 'mm'} /></div>
                   <span aria-live="polite">{c === null ? <Pill>a medir</Pill> : c ? <Pill tom="ok">Conforme</Pill> : <Pill tom="bad">Fora da tolerância</Pill>}</span>
@@ -109,7 +110,7 @@ export function InspecaoDialog({ o, aberto, onFechar, onEnviar, enviando, padrao
       </ul>
       {!plano.data && <Button tamanho="sm" variante="terciario" icone={ListChecks} className="self-start" onClick={() => setLinhas((ls) => [...ls, { descricao: '', medido: '', conforme: true }])}>Adicionar item</Button>}
       <div className={`p-3 rounded-field text-[14px] font-semibold ${pendentes ? 'bg-surface-2' : aprovada ? 'bg-ok-soft text-ok' : 'bg-bad-soft text-bad'}`} aria-live="polite">
-        {pendentes ? 'Preencha as medidas para o resultado aparecer.' : aprovada ? 'Tudo conforme: a OS vai para concluída.' : 'Há item fora: a OS volta para retrabalho e abre uma não-conformidade.'}
+        {pendentes ? 'Preencha as medidas para o resultado aparecer.' : aprovada ? 'Tudo conforme: a OS vai para concluída.' : 'Há item fora: a OS volta para retrabalho e abre uma não conformidade.'}
       </div>
       <TextField label="Inspetor" value={inspetor} onChange={setInspetor} />
       {reprovando && (

@@ -1,7 +1,7 @@
 import { useAuth } from '../lib/auth';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Boxes, Plus, Wallet } from 'lucide-react';
+import { AlertTriangle, Boxes, CheckCircle2, Plus, Wallet, XCircle } from 'lucide-react';
 import type { Item, TipoItem } from '../lib/types';
 import { brl, num, toNum } from '../lib/format';
 import { HeroBand } from '../components/HeroBand';
@@ -19,7 +19,7 @@ type Filtro = 'todos' | 'baixo' | TipoItem;
 export const situacaoItem = (i: Pick<Item, 'saldo' | 'estoqueMinimo'>) =>
   toNum(i.saldo?.disponivel) <= 0 ? 'zerado' : toNum(i.saldo?.disponivel) < toNum(i.estoqueMinimo) ? 'baixo' : 'ok';
 export function SituacaoPill({ s }: { s: 'ok' | 'baixo' | 'zerado' }) {
-  return s === 'ok' ? <Pill tom="ok">ok</Pill> : s === 'baixo' ? <Pill tom="warn" icone={AlertTriangle}>abaixo do mínimo</Pill> : <Pill tom="bad">zerado</Pill>;
+  return s === 'ok' ? <Pill tom="ok" icone={CheckCircle2}>em dia</Pill> : s === 'baixo' ? <Pill tom="warn" icone={AlertTriangle}>abaixo do mínimo</Pill> : <Pill tom="bad" icone={XCircle}>zerado</Pill>;
 }
 
 export default function ItensLista() {
@@ -39,13 +39,12 @@ export default function ItensLista() {
   return (
     <>
       <HeroBand
-        ilustracao="prancheta"
-        titulo={<>Itens <span className="mono text-[22px] font-medium opacity-80">{todos.length || ''}</span></>}
+        titulo={<>Itens <span className="tnum text-[22px] font-medium text-ink-2">{todos.length || ''}</span></>}
         texto="Matéria-prima, peças, insumos e ferramentas. O custo médio daqui é o que vai para o orçamento."
         acoes={podeGerir && <Button variante="primario" icone={Plus} to="/itens/novo">Novo item</Button>}
       />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
-        <Kpi tom="steel" icone={<Boxes className="size-5" aria-hidden />} valor={todos.length} rotulo="itens ativos" />
+        <Kpi icone={<Boxes className="size-5" aria-hidden />} valor={todos.length} rotulo="itens ativos" />
         <Kpi tom="primary" icone={<Wallet className="size-5" aria-hidden />} valor={brl(valor)} rotulo="valor em estoque" />
         <Kpi tom={baixos.length ? 'warn' : 'ok'} icone={<AlertTriangle className="size-5" aria-hidden />} valor={baixos.length} rotulo="abaixo do mínimo" />
       </div>
@@ -76,15 +75,15 @@ export default function ItensLista() {
               { chave: 'd', titulo: 'Item', principal: true, render: (i) => (
                 <span className="flex flex-col min-w-0">
                   <Link to={`/itens/${i.id}`} className="font-semibold text-ink-1 no-underline hover:underline">{i.descricao}</Link>
-                  <span className="mono text-caption text-ink-3">{i.codigo}{i.rastreavel ? ' · rastreável' : ''}</span>
+                  <span className="tnum text-caption text-ink-2">{i.codigo}{i.rastreavel ? ' · rastreável' : ''}</span>
                 </span>
               ) },
               { chave: 't', titulo: 'Tipo', render: (i) => TIPO_ITEM[i.tipo] ?? i.tipo },
-              { chave: 's', titulo: 'Disponível', alinhar: 'right', mono: true, render: (i) => `${num(i.saldo?.disponivel ?? 0, 2)} ${i.unidadeConsumo}` },
-              { chave: 'm', titulo: 'Mín · máx', alinhar: 'right', mono: true, render: (i) => `${num(i.estoqueMinimo, 0)} · ${num(i.estoqueMaximo, 0)}` },
-              { chave: 'c', titulo: 'Custo médio', alinhar: 'right', mono: true, render: (i) => <strong>{brl(i.custoMedio)}<span className="text-ink-3 text-[12px] font-normal">/{i.unidadeConsumo}</span></strong> },
-              { chave: 'a', titulo: 'ABC', render: (i) => (i.classeABC ? <Pill tom={i.classeABC === 'A' ? 'primary' : i.classeABC === 'B' ? 'info' : 'neutral'}>{i.classeABC}</Pill> : <span className="text-ink-3">—</span>) },
-              { chave: 'x', titulo: 'Situação', render: (i) => (i.tipo === 'SERVICO_EXTERNO' ? <span className="text-ink-3">—</span> : <SituacaoPill s={situacaoItem(i)} />) }
+              { chave: 's', titulo: 'Disponível', alinhar: 'right', className: 'tnum', render: (i) => `${num(i.saldo?.disponivel ?? 0, 2)} ${i.unidadeConsumo}` },
+              { chave: 'm', titulo: 'Mín · máx', alinhar: 'right', className: 'tnum', render: (i) => `${num(i.estoqueMinimo, 0)} · ${num(i.estoqueMaximo, 0)}` },
+              { chave: 'c', titulo: 'Custo médio', alinhar: 'right', className: 'tnum', render: (i) => <strong>{brl(i.custoMedio)}<span className="text-ink-2 text-[13px] font-normal">/{i.unidadeConsumo}</span></strong> },
+              { chave: 'a', titulo: 'ABC', render: (i) => (i.classeABC ? <Pill tom={i.classeABC === 'A' ? 'primary' : 'neutral'}>{i.classeABC}</Pill> : <span className="text-ink-2">—</span>) },
+              { chave: 'x', titulo: 'Situação', render: (i) => (i.tipo === 'SERVICO_EXTERNO' ? <span className="text-ink-2">—</span> : <SituacaoPill s={situacaoItem(i)} />) }
             ]}
           />
         )}

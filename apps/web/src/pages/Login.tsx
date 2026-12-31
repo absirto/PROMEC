@@ -1,12 +1,15 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type AnimationEvent, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Eye, EyeOff, Lock, Mail, TriangleAlert } from 'lucide-react';
+import { ArrowRight, Lock, Mail, TriangleAlert } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { ApiError, msgErro } from '../lib/api';
-import { Button } from '../components/Button';
-import { gearPath, Illustration, LogoProMEC } from '../components/Illustrations';
+import { saudacaoAgora } from '../lib/saudacao';
+import { pintarBarraDoNavegador } from '../lib/theme';
+import { useLenteLiquida } from '../components/useLenteLiquida';
+import { BotaoLiquido } from '../features/login/BotaoLiquido';
+import '../features/login/login.css';
 
-export const saudacaoAgora = (d = new Date()) => (d.getHours() < 12 ? 'Bom dia' : d.getHours() < 18 ? 'Boa tarde' : 'Boa noite');
+const TornoAnimado = lazy(() => import('../features/login/TornoAnimado'));
 
 export function Login() {
   const { entrar, logado, motivoSaida } = useAuth();
@@ -17,17 +20,29 @@ export function Login() {
   const [ver, setVer] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
-  const [tremer, setTremer] = useState(0);
+  const [tremendo, setTremendo] = useState(false);
+  const palco = useRef<HTMLDivElement>(null);
+  const vidro = useRef<HTMLFormElement>(null);
+  useLenteLiquida(vidro);
   useEffect(() => { document.title = 'Entrar · ProMEC'; }, []);
+  // O login é preto em qualquer tema: a barra do navegador acompanha e volta ao normal na saída.
+  useEffect(() => {
+    pintarBarraDoNavegador('--pm-menu');
+    return () => pintarBarraDoNavegador();
+  }, []);
   const destino = (loc.state as { de?: string } | null)?.de ?? '/';
 
   if (logado && !enviando) return <Navigate to={destino} replace />;
 
+  const falhar = (mensagem: string) => {
+    setErro(mensagem);
+    setTremendo(true);
+  };
+
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !senha) {
-      setErro('Preencha o e-mail e a senha para entrar.');
-      setTremer((n) => n + 1);
+      falhar('Preencha o e-mail e a senha para entrar.');
       return;
     }
     setEnviando(true);
@@ -36,81 +51,90 @@ export function Login() {
       await entrar(email.trim(), senha);
       navigate(destino, { replace: true });
     } catch (err) {
-      setErro(err instanceof ApiError && err.status === 401 ? 'E-mail ou senha não conferem. Confira o Caps Lock e tente de novo.' : msgErro(err));
-      setTremer((n) => n + 1);
+      falhar(err instanceof ApiError && err.status === 401 ? 'E-mail ou senha não conferem. Confira o Caps Lock e tente de novo.' : msgErro(err));
     } finally {
       setEnviando(false);
     }
   };
 
-  return (
-    <div className="relative min-h-screen overflow-hidden flex flex-col text-white" style={{ background: 'radial-gradient(1200px 700px at 75% 20%, #2A6AA3 0%, #15395A 45%, #0B1D2E 100%)' }}>
-      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden className="absolute inset-0 size-full">
-        <defs>
-          <pattern id="lg-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-            <path d="M40 0H0v40" fill="none" stroke="rgba(255,255,255,.05)" />
-          </pattern>
-        </defs>
-        <rect width="1440" height="900" fill="url(#lg-grid)" />
-        <g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}>
-          <path className="anim-girar" d={gearPath(1180, 240, 96, 18, 14)} stroke="rgba(255,255,255,.22)" />
-          <circle cx="1180" cy="240" r="22" stroke="rgba(255,192,143,.5)" />
-          <path className="anim-girar" style={{ animationDirection: 'reverse' }} d={gearPath(1335, 360, 56, 12, 10)} stroke="rgba(255,255,255,.18)" />
-          <g stroke="rgba(255,255,255,.26)">
-            <path d="M140 640h210l4 4v117l-4 4H140l-4-4V644zM136 652.5h218M136 752.5h218" />
-            <path d="M110 702.5h270" stroke="rgba(255,192,143,.55)" strokeDasharray="14 4 3 4" />
-            <text x="245" y="800" textAnchor="middle" fontFamily="IBM Plex Mono" fontSize="14" fill="rgba(255,192,143,.7)" stroke="none">Ø20 H7 · 42</text>
-          </g>
-        </g>
-      </svg>
-      <Illustration tipo="torno" className="absolute right-[-40px] bottom-6 w-[560px] max-w-[70%] opacity-80" />
+  const aviso = erro ?? motivoSaida;
+  // O tremor fica na moldura do formulário, e não no vidro, para não reiniciar a entrada dele.
+  const fimDoTremor = (e: AnimationEvent) => e.animationName === 'lg-tremer' && setTremendo(false);
 
-      <header className="relative flex items-center gap-3 px-[clamp(16px,4vw,48px)] py-6">
-        <LogoProMEC className="size-11" />
-        <span className="font-display text-[26px] font-bold">ProMEC</span>
+  return (
+    <div className="lg-fundo">
+      <div aria-hidden className="lg-brilho lg-brilho-a" />
+      <div aria-hidden className="lg-brilho lg-brilho-b" />
+      <Suspense fallback={null}>
+        <TornoAnimado palco={palco} />
+      </Suspense>
+
+      <header className="lg-marca">
+        <div className="lg-logo lg-in-scale">
+          <span className="lg-selo">
+            <svg aria-hidden width="27" height="27" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round">
+              <circle cx="16" cy="16" r="8" />
+              <circle cx="16" cy="16" r="3" />
+              <path d="M16 4v4M16 24v4M4 16h4M24 16h4M7.5 7.5l2.8 2.8M21.7 21.7l2.8 2.8M7.5 24.5l2.8-2.8M21.7 10.3l2.8-2.8" />
+            </svg>
+          </span>
+          <span className="lg-nome">ProMEC</span>
+        </div>
+        <div ref={palco} aria-hidden className="lg-palco" />
       </header>
 
-      <main className="relative flex-1 flex flex-wrap items-center justify-center gap-[clamp(24px,6vw,96px)] px-[clamp(16px,4vw,48px)] pt-5 pb-16">
-        <div className="flex-[1_1_380px] max-w-[520px] flex flex-col gap-3.5">
-          <h1 className="m-0 font-display font-bold text-[clamp(40px,5.4vw,72px)] leading-[.95]">Cada hora da sua máquina tem um preço justo.</h1>
-          <p className="m-0 text-[18px] text-[#D3E0EE]">Orçamento, ordem de serviço e custo real no mesmo lugar, para oficina, usinagem e caldeiraria.</p>
-        </div>
-
-        <section key={tremer} aria-labelledby="h-login" className={`glass text-ink-1 flex-[0_1_440px] w-full rounded-[32px] p-[clamp(24px,3vw,36px)] ${tremer ? 'anim-tremer' : 'anim-subir'}`}>
-          <form onSubmit={enviar} noValidate className="relative flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <h2 id="h-login" className="m-0 text-[34px] font-bold leading-none">{saudacaoAgora()}! Vamos entrar?</h2>
-              <span className="text-[14.5px] text-ink-2">Use o e-mail da empresa.</span>
+      <main className={`lg-principal ${tremendo ? 'lg-tremer' : ''}`} onAnimationEnd={fimDoTremor}>
+        <form ref={vidro} onSubmit={enviar} noValidate aria-labelledby="h-login" className="lg-vidro lg-in-focus">
+          <div className="lg-topo">
+            <h1 id="h-login" className="lg-titulo lg-in-mask">{saudacaoAgora()}! Vamos entrar?</h1>
+            <p className="lg-sub">Use o e-mail e a senha da empresa.</p>
+          </div>
+          {aviso && (
+            <div id="lg-aviso" role="alert" className={`lg-aviso ${erro ? 'lg-aviso-erro' : 'lg-aviso-nota'}`}>
+              <TriangleAlert size={18} aria-hidden />
+              <span>{aviso}</span>
             </div>
-            {(erro || motivoSaida) && (
-              <div role="alert" className={`flex gap-2.5 items-start px-3.5 py-3 rounded-field text-[14px] ${erro ? 'bg-bad-soft' : 'bg-warn-soft'}`}>
-                <TriangleAlert className={`size-[18px] mt-0.5 flex-none ${erro ? 'text-bad' : 'text-warn'}`} aria-hidden />
-                <span>{erro ?? motivoSaida}</span>
-              </div>
-            )}
-            <label className="flex flex-col gap-1.5">
-              <span className="text-[13.5px] font-medium text-ink-2">E-mail</span>
-              <span className="campo" data-erro={!!erro}>
-                <Mail className="size-[18px] text-ink-3" aria-hidden />
-                <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!erro || undefined} autoFocus />
-              </span>
+          )}
+          <label className="lg-campo">
+            <input
+              className="lg-linha"
+              type="email"
+              placeholder=" "
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              aria-invalid={erro ? true : undefined}
+              aria-describedby={erro ? 'lg-aviso' : undefined}
+              autoFocus
+            />
+            <Mail size={18} strokeWidth={1.75} aria-hidden />
+            <span>E-mail</span>
+          </label>
+          <div className="lg-senha">
+            <label className="lg-campo">
+              <input
+                className="lg-linha"
+                type={ver ? 'text' : 'password'}
+                placeholder=" "
+                autoComplete="current-password"
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                aria-invalid={erro ? true : undefined}
+                aria-describedby={erro ? 'lg-aviso' : undefined}
+              />
+              <Lock size={18} strokeWidth={1.75} aria-hidden />
+              <span>Senha</span>
             </label>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-[13.5px] font-medium text-ink-2">Senha</span>
-              <span className="campo" data-erro={!!erro}>
-                <Lock className="size-[18px] text-ink-3" aria-hidden />
-                <input type={ver ? 'text' : 'password'} autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} aria-invalid={!!erro || undefined} />
-                <button type="button" onClick={() => setVer(!ver)} aria-label={ver ? 'Esconder senha' : 'Mostrar senha'} className="size-8 grid place-items-center rounded-md text-ink-3 hover:text-ink-1">
-                  {ver ? <EyeOff className="size-[18px]" aria-hidden /> : <Eye className="size-[18px]" aria-hidden />}
-                </button>
-              </span>
-            </label>
-            <Button type="submit" variante="primario" tamanho="lg" carregando={enviando} className="w-full mt-1">
-              Entrar {!enviando && <ArrowRight className="size-[18px]" aria-hidden />}
-            </Button>
-            <span className="text-caption text-ink-3 text-center">Esqueceu a senha? Peça para quem administra o ProMEC na sua empresa.</span>
-          </form>
-        </section>
+            <BotaoLiquido className="lg-ver" onClick={() => setVer(!ver)} aria-label={ver ? 'Esconder senha' : 'Mostrar senha'}>
+              {ver ? 'Esconder' : 'Mostrar'}
+            </BotaoLiquido>
+          </div>
+          <BotaoLiquido type="submit" cor className="lg-entrar" disabled={enviando} aria-busy={enviando || undefined}>
+            {enviando ? 'Entrando…' : <>Entrar <ArrowRight size={20} strokeWidth={2.6} aria-hidden /></>}
+          </BotaoLiquido>
+        </form>
       </main>
     </div>
   );

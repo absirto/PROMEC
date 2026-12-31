@@ -9,7 +9,8 @@ import { useColaboradores } from '../lib/queries';
 import { gravar, ler } from '../lib/storage';
 import { useToast } from '../components/Toast';
 import { LogoProMEC } from '../components/Illustrations';
-import { Carregando } from '../components/EmptyState';
+import { Carregando, ErroEstado } from '../components/EmptyState';
+import { Button, classeBotao } from '../components/Button';
 import { cronometro, MOTIVOS_PAUSA, normalizarFila, segundosDesde, useAgora } from '../features/os/os';
 import { StatusOSPill } from '../features/os/componentes';
 
@@ -28,19 +29,20 @@ const mensagemOperador = (e: unknown) => {
   return msgErro(e);
 };
 
-const grande = 'min-h-[56px] rounded-[20px] font-bold text-[18px] inline-flex items-center justify-center gap-2.5 px-5 transition active:scale-[.97] disabled:opacity-50';
+/** Botão grande do chão de fábrica: o rótulo quebra de linha em vez de vazar. */
+const grande = '!h-auto min-h-14 !whitespace-normal !text-[18px] py-3';
 
 function Contador({ rotulo, valor, onChange, tom, de }: { rotulo: string; valor: number; onChange: (n: number) => void; tom: 'ok' | 'neutral'; de?: number }) {
   return (
-    <div className={`flex items-center gap-3 p-3 rounded-[20px] border border-border ${tom === 'ok' ? 'bg-ok-soft' : 'bg-surface-2'}`}>
-      <button type="button" onClick={() => onChange(Math.max(0, valor - 1))} aria-label={`Menos uma: ${rotulo}`} className="size-14 rounded-[16px] grid place-items-center bg-surface-1 border border-border-strong">
+    <div className={`flex items-center gap-3 p-3 rounded-card border border-border ${tom === 'ok' ? 'bg-ok-soft' : 'bg-surface-2'}`}>
+      <button type="button" onClick={() => onChange(Math.max(0, valor - 1))} aria-label={`Menos uma: ${rotulo}`} className="size-14 flex-none rounded-button grid place-items-center bg-surface-1 border border-border-strong">
         <Minus className="size-7" aria-hidden />
       </button>
       <span className="flex-1 flex flex-col items-center" aria-live="polite">
-        <span className={`mono text-[44px] font-bold leading-none ${tom === 'ok' ? 'text-ok' : valor > 0 ? 'text-bad' : ''}`}>{valor}</span>
+        <span className={`font-display tnum text-[56px] font-bold leading-none ${tom === 'ok' ? 'text-primary-text' : valor > 0 ? 'text-bad' : ''}`}>{valor}</span>
         <span className="text-[14px] font-semibold text-ink-2">{rotulo}{de ? ` de ${de}` : ''}</span>
       </span>
-      <button type="button" onClick={() => onChange(valor + 1)} aria-label={`Mais uma: ${rotulo}`} className={`size-14 rounded-[16px] grid place-items-center ${tom === 'ok' ? 'bg-ok text-surface-1' : 'bg-surface-1 border border-border-strong'}`}>
+      <button type="button" onClick={() => onChange(valor + 1)} aria-label={`Mais uma: ${rotulo}`} className={`size-14 flex-none rounded-button grid place-items-center ${tom === 'ok' ? 'bg-ok text-surface-1' : 'bg-surface-1 border border-border-strong'}`}>
         <Plus className="size-7" aria-hidden />
       </button>
     </div>
@@ -53,13 +55,15 @@ function EscolherOperador({ onEscolher }: { onEscolher: (id: string) => void }) 
     <section className="flex flex-col gap-5 max-w-[900px] w-full mx-auto" aria-labelledby="h-quem">
       <h1 id="h-quem" className="m-0 text-[clamp(36px,5vw,52px)] font-bold leading-none">Quem está na máquina?</h1>
       <p className="m-0 text-[18px] text-ink-2">Toque no seu nome. O tablet lembra de você até alguém trocar.</p>
-      {q.isLoading ? <Carregando /> : (
+      {q.isLoading ? <Carregando /> : q.isError ? <ErroEstado erro={q.error} tentar={() => q.refetch()} /> : !q.data?.itens.some((c) => c.ativo) ? (
+        <p className="m-0 p-5 card text-[18px] text-ink-2">Ninguém cadastrado ainda. Peça ao líder para cadastrar a equipe.</p>
+      ) : (
         <ul className="m-0 p-0 list-none grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-3">
           {(q.data?.itens ?? []).filter((c) => c.ativo).map((c) => (
             <li key={c.id}>
-              <button type="button" onClick={() => onEscolher(c.id)} className="w-full min-h-[88px] card p-4 flex items-center gap-4 text-left hover:-translate-y-0.5 transition">
-                <span className="size-14 rounded-full grid place-items-center bg-steel-2 text-white font-bold text-[20px] flex-none">{iniciais(c.nome)}</span>
-                <span className="flex flex-col"><span className="font-bold text-[19px]">{c.nome}</span><span className="text-[15px] text-ink-2">{c.funcao}</span></span>
+              <button type="button" onClick={() => onEscolher(c.id)} className="w-full h-full min-h-[104px] card !border-border-strong p-4 flex items-center gap-4 text-left hover:bg-surface-3 transition">
+                <span className="size-16 rounded-full grid place-items-center bg-surface-3 border border-border-strong font-display text-[24px] font-bold text-primary-text flex-none">{iniciais(c.nome)}</span>
+                <span className="flex flex-col"><span className="font-bold text-[21px]">{c.nome}</span><span className="text-[16px] text-ink-2">{c.funcao}</span></span>
               </button>
             </li>
           ))}
@@ -149,17 +153,19 @@ export default function ModoOperador() {
   const seg = aberto ? segundosDesde(aberto.inicio, agora) : 0;
 
   return (
-    <div className="min-h-screen flex flex-col gap-4 p-3 sm:p-4">
-      <header className="glass rounded-full pl-3 pr-2 py-2 flex items-center gap-3">
-        <LogoProMEC className="size-11" />
-        <span className="font-display text-[22px] font-bold flex-1 truncate">Modo Operador</span>
+    <div data-theme="alto-contraste" data-density="operador" className="min-h-screen bg-canvas text-ink-1 flex flex-col gap-4 p-3 sm:p-4">
+      <header className="card px-2 sm:px-3 py-2 flex items-center gap-2 sm:gap-3">
+        <LogoProMEC className="size-11 !hidden xs:!grid" />
+        {operadorId
+          ? <h1 className="m-0 font-display text-[22px] font-bold leading-tight flex-1 min-w-0">Modo Operador</h1>
+          : <span className="font-display text-[22px] font-bold leading-tight flex-1 min-w-0">Modo Operador</span>}
         {operador && (
           <span className="hidden sm:inline-flex items-center gap-2 text-[16px] font-semibold"><UserRound className="size-5" aria-hidden />{operador.nome}</span>
         )}
         {operadorId && (
-          <button type="button" onClick={() => trocar(null)} className={`${grande} !text-[16px] !min-h-[48px] !rounded-full bg-surface-1 border border-border-strong`}>Trocar</button>
+          <Button tamanho="lg" onClick={() => trocar(null)} className="!px-4">Trocar</Button>
         )}
-        <Link to="/ordens-servico" aria-label="Sair do Modo Operador" className={`${grande} !min-h-[48px] !rounded-full !px-4 bg-surface-3 no-underline text-ink-1`}><ArrowLeft className="size-5" aria-hidden /><span className="hidden md:inline text-[16px]">Sair</span></Link>
+        <Link to="/ordens-servico" aria-label="Sair do Modo Operador" className={classeBotao('secundario', 'lg', 'min-w-14 !px-4')}><ArrowLeft className="size-5" aria-hidden /><span className="hidden md:inline">Sair</span></Link>
       </header>
 
       {!operadorId ? (
@@ -169,10 +175,10 @@ export default function ModoOperador() {
           <section aria-labelledby="h-fila" className="flex flex-col gap-3 order-2 lg:order-1">
             <div className="flex items-center justify-between">
               <h2 id="h-fila" className="m-0 text-[24px] font-bold">Sua fila</h2>
-              <button type="button" onClick={() => { fila.refetch(); abertosQ.refetch(); }} aria-label="Atualizar a fila" className="size-12 rounded-full grid place-items-center hover:bg-surface-3"><RefreshCw className="size-5" aria-hidden /></button>
+              <button type="button" onClick={() => { fila.refetch(); abertosQ.refetch(); }} aria-label="Atualizar a fila" className="size-14 rounded-button grid place-items-center border border-border-strong hover:bg-surface-3"><RefreshCw className="size-5" aria-hidden /></button>
             </div>
-            {fila.isLoading ? <Carregando linhas={3} /> : fila.isError ? (
-              <p role="alert" className="m-0 p-4 rounded-[20px] bg-bad-soft text-[16px]">{msgErro(fila.error)}</p>
+            {fila.isLoading ? <Carregando linhas={3} /> : fila.isError || abertosQ.isError ? (
+              <div className="card"><ErroEstado erro={fila.error ?? abertosQ.error} tentar={() => { fila.refetch(); abertosQ.refetch(); }} /></div>
             ) : itens.length === 0 ? (
               <p className="m-0 p-5 card text-[17px] text-ink-2">Nada na sua fila agora. Fale com o líder ou aproveite para organizar a bancada.</p>
             ) : (
@@ -181,15 +187,15 @@ export default function ModoOperador() {
                   const on = it.operacao.id === op?.id;
                   return (
                     <li key={it.operacao.id}>
-                      <button type="button" onClick={() => !aberto && setSelecionada(it.operacao.id)} aria-pressed={on} aria-label={`${it.os.numero}, operação ${it.operacao.sequencia}: ${it.os.titulo}`} disabled={!!aberto && !on}
-                        className={`w-full text-left card p-4 flex flex-col gap-1.5 border-2 transition ${on ? '!border-primary' : ''} disabled:opacity-60`}>
+                      <button type="button" onClick={() => !aberto && setSelecionada(it.operacao.id)} aria-pressed={on} disabled={!!aberto && !on}
+                        className={`w-full min-h-[112px] text-left card p-4 flex flex-col gap-1.5 !border-2 transition ${on ? '!border-primary' : ''} disabled:opacity-60`}>
                         <span className="flex justify-between gap-2 items-center">
-                          <span className="mono text-[14px] text-ink-3">{it.os.numero} · Op {it.operacao.sequencia}</span>
-                          {it.os.prioridade === 'URGENTE' || it.os.prioridade === 'ALTA' ? <span className="text-[13px] font-bold text-bad">{it.os.prioridade === 'URGENTE' ? 'Urgente' : 'Alta'}</span> : null}
+                          <span className="tnum text-[15px] text-ink-2">{it.os.numero} · Op {it.operacao.sequencia}</span>
+                          {it.os.prioridade === 'URGENTE' || it.os.prioridade === 'ALTA' ? <span className="text-[15px] font-bold text-bad inline-flex items-center gap-1"><TriangleAlert className="size-4" aria-hidden />{it.os.prioridade === 'URGENTE' ? 'Urgente' : 'Alta'}</span> : null}
                         </span>
                         <span className="font-bold text-[18px] leading-tight">{it.os.titulo}</span>
                         <span className="text-[15px] text-ink-2">{it.operacao.descricao} · {it.operacao.centroNome}</span>
-                        <span className={`text-[14px] ${it.os.atrasada ? 'text-bad font-semibold' : 'text-ink-3'}`}>{it.os.prazo ? `prazo ${data(it.os.prazo)}` : ''}{it.apontamentoAberto ? ' · rodando' : ''}</span>
+                        <span className={`text-[15px] ${it.os.atrasada ? 'text-bad font-semibold' : 'text-ink-2'}`}>{it.os.prazo ? `${it.os.atrasada ? 'atrasada · ' : ''}prazo ${data(it.os.prazo)}` : ''}{it.apontamentoAberto ? ' · rodando' : ''}</span>
                       </button>
                     </li>
                   );
@@ -198,21 +204,21 @@ export default function ModoOperador() {
             )}
           </section>
 
-          <main className="order-1 lg:order-2 flex flex-col gap-4" aria-live="polite">
+          <main className="order-1 lg:order-2 flex flex-col gap-4 min-w-0" aria-live="polite">
             {erro && (
-              <div role="alert" className="flex items-start gap-3 p-4 rounded-[20px] bg-bad-soft text-[17px]">
+              <div role="alert" className="flex items-start gap-3 p-4 rounded-card border-2 border-bad bg-bad-soft text-[18px]">
                 <TriangleAlert className="size-6 text-bad flex-none mt-0.5" aria-hidden />
                 <span className="flex-1">{erro}</span>
-                <button type="button" onClick={() => setErro(null)} aria-label="Fechar aviso" className="size-10 grid place-items-center rounded-full hover:bg-surface-1"><X className="size-5" aria-hidden /></button>
+                <button type="button" onClick={() => setErro(null)} aria-label="Fechar aviso" className="size-14 flex-none grid place-items-center rounded-button hover:bg-surface-1"><X className="size-5" aria-hidden /></button>
               </div>
             )}
             {!atual || !op ? (
-              <section className="card p-8 text-center text-[18px] text-ink-2">{fila.isLoading ? 'Buscando a sua fila…' : 'Escolha uma operação na fila para começar.'}</section>
+              <section className="card p-8 text-center text-[18px] text-ink-2">{fila.isLoading ? 'Buscando a sua fila…' : itens.length === 0 ? 'Nenhuma operação para apontar agora.' : 'Escolha uma operação na fila para começar.'}</section>
             ) : (
-              <section className="card !rounded-[26px] p-5 sm:p-6 flex flex-col gap-4" aria-label="Operação">
+              <section className="card !rounded-panel p-4 sm:p-6 flex flex-col gap-4" aria-label="Operação">
                 <div className="flex flex-wrap justify-between items-start gap-3">
                   <span className="flex flex-col min-w-0">
-                    <span className="mono text-[15px] text-ink-3">{atual.os.numero} · Op {op.sequencia}</span>
+                    <span className="tnum text-[16px] text-ink-2">{atual.os.numero} · Op {op.sequencia}</span>
                     <span className="font-display text-[clamp(28px,4vw,36px)] font-bold leading-tight">{atual.os.titulo}</span>
                     <span className="text-[17px] text-ink-2">
                       {op.descricao} · meta {num(op.cicloOrcadoHorasPorPeca)} h por peça ({hhmm(op.cicloOrcadoHorasPorPeca)}) · setup {num(op.setupOrcadoHoras)} h
@@ -221,13 +227,13 @@ export default function ModoOperador() {
                   <StatusOSPill status={atual.os.status} />
                 </div>
 
-                <div role="tablist" aria-label="Tipo de apontamento" className="grid grid-cols-2 gap-2 p-1.5 rounded-[22px] bg-surface-3">
+                <div role="tablist" aria-label="Tipo de apontamento" className="grid grid-cols-2 gap-2 p-1.5 rounded-card bg-surface-3">
                   {(['SETUP', 'PRODUCAO'] as TipoApontamento[]).map((t) => {
                     const ativo = aberto ? aberto.tipo === t : t === (op.setupConcluido ? 'PRODUCAO' : 'SETUP');
                     return (
                       <button key={t} type="button" role="tab" aria-selected={ativo} disabled={ocupado || (!aberto) || (t === 'SETUP' && op.setupConcluido)}
                         onClick={() => aberto && aberto.tipo !== t && trocarPara(atual, t)}
-                        className={`${grande} !rounded-[18px] ${ativo ? (t === 'SETUP' ? 'bg-signal text-[#1E1B16]' : 'bg-steel text-surface-1') : 'text-ink-2'} disabled:opacity-100`}>
+                        className={`min-h-14 rounded-button font-bold text-[18px] inline-flex flex-wrap items-center justify-center gap-2 px-2 ${ativo ? 'bg-ink-1 text-surface-1' : 'text-ink-2'}`}>
                         {t === 'SETUP' ? <Wrench className="size-6" aria-hidden /> : <Play className="size-6" aria-hidden />}
                         {t === 'SETUP' ? 'Setup' : 'Produção'}
                         {t === 'SETUP' && op.setupConcluido && <CheckCheck className="size-5" aria-label="encerrado" />}
@@ -239,10 +245,10 @@ export default function ModoOperador() {
                 {aberto ? (
                   <>
                     <div className="flex items-baseline gap-4 flex-wrap">
-                      <span className="mono text-[clamp(64px,11vw,96px)] font-bold tracking-[-.04em] leading-none" role="timer" aria-label={`Tempo de ${aberto.tipo === 'SETUP' ? 'setup' : 'produção'}`}>{cronometro(seg)}</span>
-                      <span className="mono text-[22px] text-ink-2">{num(seg / 3600)} h</span>
+                      <span className="font-display tnum text-kpi-num text-[clamp(72px,17vw,136px)] font-bold leading-none" role="timer" aria-label={`Tempo de ${aberto.tipo === 'SETUP' ? 'setup' : 'produção'}`}>{cronometro(seg)}</span>
+                      <span className="tnum text-[24px] text-ink-2">{num(seg / 3600)} h</span>
                     </div>
-                    <span className="text-[16px] text-ink-2">
+                    <span className="text-[17px] text-ink-2">
                       {aberto.tipo === 'SETUP' ? `Orçado ${num(op.setupOrcadoHoras)} h de setup. Já foi ${num(op.setupRealHoras)} h antes desta rodada.` : `Já são ${op.quantidadeBoa} peças boas de ${atual.os.lote}. Conte as desta rodada:`}
                     </span>
                     {aberto.tipo === 'PRODUCAO' && (
@@ -252,46 +258,46 @@ export default function ModoOperador() {
                       </div>
                     )}
                     {painel === 'parar' ? (
-                      <div className="flex flex-col gap-2.5 p-4 rounded-[22px] bg-surface-2 border border-border">
-                        <span className="text-[18px] font-bold">Como fica?</span>
-                        <button type="button" disabled={ocupado} onClick={() => parar(atual, {}, 'Parado. O tempo ficou registrado.')} className={`${grande} bg-surface-1 border-2 border-border-strong`}><Square className="size-6" aria-hidden />Só parar por agora</button>
+                      <div className="flex flex-col gap-3 p-4 rounded-card bg-surface-2 border border-border">
+                        <span className="text-[20px] font-bold">Como fica?</span>
+                        <Button tamanho="lg" disabled={ocupado} onClick={() => parar(atual, {}, 'Parado. O tempo ficou registrado.')} className={grande}><Square className="size-6 flex-none" aria-hidden />Só parar por agora</Button>
                         {aberto.tipo === 'SETUP' && (
-                          <button type="button" disabled={ocupado} onClick={() => parar(atual, { encerrarSetup: true }, 'Setup encerrado. Agora é produção.')} className={`${grande} bg-signal text-[#1E1B16]`}><Wrench className="size-6" aria-hidden />Encerrar setup</button>
+                          <Button variante="primario" tamanho="lg" disabled={ocupado} onClick={() => parar(atual, { encerrarSetup: true }, 'Setup encerrado. Agora é produção.')} className={grande}><Wrench className="size-6 flex-none" aria-hidden />Encerrar setup</Button>
                         )}
-                        <button type="button" disabled={ocupado} onClick={() => parar(atual, { encerrarSetup: true, encerrarOperacao: true }, `Operação ${op.sequencia} encerrada. Boa!`)} className={`${grande} bg-primary-fill text-primary-on`}><CheckCheck className="size-6" aria-hidden />Encerrar a operação {op.sequencia}</button>
-                        <button type="button" onClick={() => setPainel(null)} className={`${grande} text-ink-2`}>Continuar trabalhando</button>
+                        <Button variante={aberto.tipo === 'SETUP' ? 'secundario' : 'primario'} tamanho="lg" disabled={ocupado} onClick={() => parar(atual, { encerrarSetup: true, encerrarOperacao: true }, `Operação ${op.sequencia} encerrada. Boa!`)} className={grande}><CheckCheck className="size-6 flex-none" aria-hidden />Encerrar a operação {op.sequencia}</Button>
+                        <Button variante="terciario" tamanho="lg" onClick={() => setPainel(null)} className={grande}>Continuar trabalhando</Button>
                       </div>
                     ) : painel === 'pausa' ? (
-                      <div className="flex flex-col gap-2.5 p-4 rounded-[22px] bg-warn-soft">
-                        <span className="text-[20px] font-bold">Por que parou?</span>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div className="flex flex-col gap-3 p-4 rounded-card border-2 border-warn">
+                        <span className="text-[22px] font-bold text-warn">Por que parou?</span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           {(Object.keys(MOTIVOS_PAUSA) as MotivoPausa[]).map((m) => (
-                            <button key={m} type="button" disabled={ocupado} onClick={() => pausar(atual, m)} className={`${grande} !min-h-[72px] bg-surface-1 border-2 border-border-strong`}>{MOTIVOS_PAUSA[m]}</button>
+                            <Button key={m} tamanho="lg" disabled={ocupado} onClick={() => pausar(atual, m)} className={`${grande} !min-h-[72px]`}>{MOTIVOS_PAUSA[m]}</Button>
                           ))}
                         </div>
-                        <button type="button" onClick={() => setPainel(null)} className={`${grande} text-ink-2`}>Voltar ao trabalho</button>
+                        <Button variante="terciario" tamanho="lg" onClick={() => setPainel(null)} className={grande}>Voltar ao trabalho</Button>
                       </div>
                     ) : (
                       <nav aria-label="Ações" className="grid grid-cols-2 gap-3">
-                        <button type="button" onClick={() => setPainel('pausa')} className={`${grande} !min-h-[96px] bg-warn-soft text-warn border-2 border-signal`}><Pause className="size-7" aria-hidden />Pausar</button>
-                        <button type="button" onClick={() => setPainel('parar')} className={`${grande} !min-h-[96px] bg-primary-fill text-primary-on shadow-[0_8px_20px_rgba(227,93,20,.35)]`}><Square className="size-7" aria-hidden />Parar</button>
+                        <Button tamanho="lg" onClick={() => setPainel('pausa')} className={`${grande} !min-h-[96px] !text-[22px]`}><Pause className="size-7 flex-none" aria-hidden />Pausar</Button>
+                        <Button variante="primario" tamanho="lg" onClick={() => setPainel('parar')} className={`${grande} !min-h-[96px] !text-[22px]`}><Square className="size-7 flex-none" aria-hidden />Parar</Button>
                       </nav>
                     )}
                   </>
                 ) : atual.os.status === 'PAUSADA' ? (
-                  <div className="flex flex-col gap-3 p-4 rounded-[22px] bg-warn-soft">
+                  <div className="flex flex-col gap-3 p-4 rounded-card border-2 border-warn">
                     <span className="text-[18px] font-semibold">Esta OS está pausada. Resolvido o motivo, é só voltar.</span>
-                    <button type="button" disabled={ocupado} onClick={() => retomar(atual)} className={`${grande} !min-h-[88px] bg-primary-fill text-primary-on`}><Play className="size-7" aria-hidden />Retomar a OS</button>
+                    <Button variante="primario" tamanho="lg" disabled={ocupado} onClick={() => retomar(atual)} className={`${grande} !min-h-[96px] !text-[22px]`}><Play className="size-7 flex-none" aria-hidden />Retomar a OS</Button>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button type="button" disabled={ocupado || op.setupConcluido} onClick={() => iniciar(atual, 'SETUP')} className={`${grande} !min-h-[112px] bg-signal text-[#1E1B16] text-[22px]`}>
-                      <Wrench className="size-8" aria-hidden />{op.setupConcluido ? 'Setup já encerrado' : 'Iniciar setup'}
-                    </button>
-                    <button type="button" disabled={ocupado} onClick={() => iniciar(atual, 'PRODUCAO')} className={`${grande} !min-h-[112px] bg-primary-fill text-primary-on text-[22px] shadow-[0_8px_20px_rgba(227,93,20,.35)]`}>
-                      <Play className="size-8" aria-hidden />Iniciar produção
-                    </button>
-                    <span className="sm:col-span-2 text-[15px] text-ink-2">{op.quantidadeBoa} de {atual.os.lote} peças boas até agora · setup real {num(op.setupRealHoras)} h</span>
+                    <Button variante={op.setupConcluido ? 'secundario' : 'primario'} tamanho="lg" disabled={ocupado || op.setupConcluido} onClick={() => iniciar(atual, 'SETUP')} className={`${grande} !min-h-[112px] !text-[22px]`}>
+                      <Wrench className="size-8 flex-none" aria-hidden />{op.setupConcluido ? 'Setup já encerrado' : 'Iniciar setup'}
+                    </Button>
+                    <Button variante={op.setupConcluido ? 'primario' : 'secundario'} tamanho="lg" disabled={ocupado} onClick={() => iniciar(atual, 'PRODUCAO')} className={`${grande} !min-h-[112px] !text-[22px]`}>
+                      <Play className="size-8 flex-none" aria-hidden />Iniciar produção
+                    </Button>
+                    <span className="sm:col-span-2 text-[16px] text-ink-2">{op.quantidadeBoa} de {atual.os.lote} peças boas até agora · setup real {num(op.setupRealHoras)} h</span>
                   </div>
                 )}
               </section>

@@ -34,7 +34,7 @@ export default function ClientesLista() {
     <>
       <HeroBand
         ilustracao="prancheta"
-        titulo={<>Clientes <span className="mono text-[22px] font-medium opacity-80">{q.data?.total ?? ''}</span></>}
+        titulo={<>Clientes <span className="tnum text-[22px] font-medium text-ink-2">{q.data?.total ?? ''}</span></>}
         texto="Quem confia o serviço à oficina. Cada cliente guarda os orçamentos, o que foi aprovado e quanto isso rendeu."
         acoes={podeGerir && <Button variante="primario" icone={Plus} to="/clientes/novo">Novo cliente</Button>}
       />
@@ -65,7 +65,7 @@ export default function ClientesLista() {
               ilustracao="prancheta"
               titulo="Nenhum cliente por aqui"
               texto="Cadastre quem mais pede serviço. Com o CNPJ em mãos, leva um minuto."
-              acao={podeGerir && <Button variante="primario" icone={Plus} to="/clientes/novo">Novo cliente</Button>}
+              acao={podeGerir && <Button variante="secundario" icone={Plus} to="/clientes/novo">Novo cliente</Button>}
             />
           ) : null
         }
@@ -87,21 +87,21 @@ export default function ClientesLista() {
                 principal: true,
                 render: (c) => (
                   <span className="flex items-center gap-3">
-                    <span className={`size-[38px] rounded-control grid place-items-center text-white font-bold text-[13px] flex-none ${c.tipo === 'PJ' ? 'bg-steel' : 'bg-[#7C5CC4]'}`}>
+                    <span className={`size-[38px] rounded-control grid place-items-center font-bold text-[13px] flex-none ${c.tipo === 'PJ' ? 'bg-ink-1 text-surface-1' : 'bg-neutral-soft text-neutral'}`}>
                       {c.tipo === 'PJ' ? iniciais(c.fantasia || c.nome) : <UserRound className="size-[18px]" aria-label="Pessoa física" />}
                     </span>
                     <span className="flex flex-col min-w-0">
                       <Link to={`/clientes/${c.id}`} className="font-semibold text-ink-1 no-underline hover:underline">{c.fantasia || c.nome}</Link>
-                      {c.fantasia && <span className="text-caption text-ink-3 truncate">{c.nome}</span>}
+                      {c.fantasia && <span className="text-caption text-ink-2 break-words">{c.nome}</span>}
                     </span>
                   </span>
                 )
               },
-              { chave: 'doc', titulo: 'CPF ou CNPJ', mono: true, render: (c) => mascaraDocumento(c.tipo, c.documento) },
+              { chave: 'doc', titulo: 'CPF ou CNPJ', className: 'tnum whitespace-nowrap', render: (c) => mascaraDocumento(c.tipo, c.documento) },
               { chave: 'cid', titulo: 'Cidade', render: (c) => (c.cidade ? `${c.cidade}${c.uf ? `/${c.uf}` : ''}` : '—') },
-              { chave: 'ct', titulo: 'Contato', render: (c) => <span className="flex flex-col"><span className="truncate max-w-[220px]">{c.email || '—'}</span><span className="mono text-caption text-ink-3">{c.telefone ? mascaraTelefone(c.telefone) : ''}</span></span> },
-              { chave: 'orc', titulo: 'Orçamentos', alinhar: 'right', mono: true, render: (c) => (c.resumo ? `${c.resumo.orcamentos} · ${c.resumo.aprovados} aprov.` : '—') },
-              { chave: 'v', titulo: 'Aprovado', alinhar: 'right', mono: true, render: (c) => (c.resumo ? brl(c.resumo.valorAprovado) : '—') },
+              { chave: 'ct', titulo: 'Contato', render: (c) => <span className="flex flex-col"><span>{c.email ? <>{c.email.split('@')[0]}@<wbr />{c.email.split('@')[1]}</> : '—'}</span><span className="tnum text-caption text-ink-2">{c.telefone ? mascaraTelefone(c.telefone) : ''}</span></span> },
+              { chave: 'orc', titulo: 'Orçamentos', alinhar: 'right', className: 'tnum whitespace-nowrap', render: (c) => (c.resumo ? `${c.resumo.orcamentos} · ${c.resumo.aprovados} aprov.` : '—') },
+              { chave: 'v', titulo: 'Aprovado', alinhar: 'right', className: 'tnum whitespace-nowrap', render: (c) => (c.resumo ? brl(c.resumo.valorAprovado) : '—') },
               { chave: 's', titulo: 'Situação', render: (c) => <StatusClientePill status={c.status} /> }
             ]}
           />

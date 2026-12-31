@@ -6,19 +6,21 @@ export type Variante = 'primario' | 'secundario' | 'terciario' | 'perigo' | 'vid
 type Tamanho = 'sm' | 'md' | 'lg';
 
 const base =
-  'relative inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap select-none transition duration-micro ease-promec active:scale-[.97] disabled:opacity-50 disabled:pointer-events-none no-underline';
+  'relative inline-flex items-center justify-center gap-2 rounded-button font-bold whitespace-nowrap select-none transition duration-micro ease-promec active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none no-underline';
+const contorno = 'bg-surface-1 text-ink-1 border border-ink-1 hover:bg-surface-3';
 const variantes: Record<Variante, string> = {
-  primario:
-    'bg-primary-fill text-primary-on shadow-[inset_0_1px_0_rgba(255,255,255,.3),0_6px_16px_rgba(227,93,20,.35)] hover:-translate-y-px hover:shadow-[inset_0_1px_0_rgba(255,255,255,.3),0_10px_22px_rgba(227,93,20,.4)]',
-  secundario: 'bg-surface-1 text-ink-1 border border-border-strong hover:shadow-1 hover:-translate-y-px',
+  // Uma ação laranja por tela, sempre com texto preto.
+  primario: 'bg-primary-fill text-primary-on hover:brightness-105',
+  secundario: contorno,
   terciario: 'bg-transparent text-ink-1 hover:bg-surface-3',
   perigo: 'bg-surface-1 text-bad border border-bad hover:bg-bad-soft',
-  vidro: 'glass-dark text-white hover:bg-white/20'
+  // Era o botão de vidro da faixa azul. Fica igual ao secundário até as telas deixarem de usá-lo.
+  vidro: contorno
 };
 const tamanhos: Record<Tamanho, string> = {
   sm: 'h-9 px-3.5 text-[13px]',
-  md: 'h-11 px-[18px] text-sm min-h-target',
-  lg: 'h-[52px] px-6 text-[15px]'
+  md: 'h-12 px-5 text-[15px]',
+  lg: 'h-14 px-6 text-[16px]'
 };
 
 export const classeBotao = (v: Variante = 'secundario', t: Tamanho = 'md', extra = '') => `${base} ${variantes[v]} ${tamanhos[t]} ${extra}`;

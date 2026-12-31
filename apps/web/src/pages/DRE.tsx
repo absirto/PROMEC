@@ -30,14 +30,15 @@ function valorAnterior(comparativo: Resultado['comparativo'], chave: string): nu
 
 function corBarra(l: LinhaDRE, custo: boolean) {
   if (custo) return 'var(--pm-bad)';
-  if (l.chave === 'margemContribuicao') return 'var(--pm-steel)';
-  return toNum(l.valor) < 0 ? 'var(--pm-bad)' : 'var(--pm-ok)';
+  if (toNum(l.valor) < 0) return 'var(--pm-bad)';
+  if (l.chave === 'resultado') return 'var(--pm-chart-margem)';
+  return l.chave === 'margemContribuicao' ? 'var(--pm-chart-real)' : 'var(--pm-ok)';
 }
 
 function Variacao({ atual, anterior, custo }: { atual: number; anterior: number | null; custo: boolean }) {
-  if (anterior === null || anterior === 0) return <span className="text-ink-3">—</span>;
+  if (anterior === null || anterior === 0) return <span className="text-ink-2">—</span>;
   const v = (atual - anterior) / Math.abs(anterior);
-  if (Math.abs(v) < 0.0005) return <span className="text-ink-3">igual</span>;
+  if (Math.abs(v) < 0.0005) return <span className="text-ink-2">igual</span>;
   const bom = custo ? v < 0 : v > 0;
   return <span className={bom ? 'text-ok' : 'text-bad'}>{`${v > 0 ? '+' : '−'}${pct(Math.abs(v))}`}</span>;
 }
@@ -49,7 +50,7 @@ function Demonstrativo({ d, comp }: { d: Resultado; comp: string }) {
   return (
     <table className="w-full border-collapse text-[14px]" aria-label={`DRE de ${competenciaLonga(comp)}`}>
       <thead>
-        <tr className="text-left text-caption text-ink-3">
+        <tr className="text-left text-caption text-ink-2">
           <th scope="col" className="font-medium py-2 pr-3">Linha</th>
           <th scope="col" className="font-medium py-2 px-2 text-right">Valor</th>
           <th scope="col" className="font-medium py-2 px-2 text-right">% receita</th>
@@ -70,14 +71,14 @@ function Demonstrativo({ d, comp }: { d: Resultado; comp: string }) {
                 <span className="mt-1.5 block h-1.5 max-w-[320px] rounded-full bg-surface-3 overflow-hidden" aria-hidden>
                   <span className="anim-crescer block h-full rounded-full" style={{ width: `${largura}%`, background: corBarra(l, f.custo) }} />
                 </span>
-                <span className="md:hidden mt-1 block text-caption text-ink-3 font-normal">
-                  {a === null ? `sem dado de ${ant}` : <>em {ant}: <span className="mono">{f.custo && a ? `− ${brl(Math.abs(a))}` : brl(a)}</span> · <Variacao atual={v} anterior={a} custo={f.custo} /></>}
+                <span className="md:hidden mt-1 block text-caption text-ink-2 font-normal">
+                  {a === null ? `sem dado de ${ant}` : <>em {ant}: <span className="tnum">{f.custo && a ? `− ${brl(Math.abs(a))}` : brl(a)}</span> · <Variacao atual={v} anterior={a} custo={f.custo} /></>}
                 </span>
               </th>
-              <td className={`mono align-top text-right py-2.5 px-2 whitespace-nowrap ${f.total ? 'font-bold' : ''} ${f.negativo ? 'text-bad' : ''}`}>{f.valor}</td>
-              <td className="mono align-top text-right py-2.5 px-2 text-ink-3">{receita ? f.pct : '—'}</td>
-              <td className="mono align-top text-right py-2.5 px-2 text-ink-2 whitespace-nowrap hidden md:table-cell">{a === null ? '—' : f.custo && a ? `− ${brl(Math.abs(a))}` : brl(a)}</td>
-              <td className="mono align-top text-right py-2.5 pl-2 hidden md:table-cell"><Variacao atual={v} anterior={a} custo={f.custo} /></td>
+              <td className={`tnum align-top text-right py-2.5 px-2 whitespace-nowrap ${f.total ? 'font-bold' : ''} ${f.negativo ? 'text-bad' : ''}`}>{f.valor}</td>
+              <td className="tnum align-top text-right py-2.5 px-2 text-ink-2">{receita ? f.pct : '—'}</td>
+              <td className="tnum align-top text-right py-2.5 px-2 text-ink-2 whitespace-nowrap hidden md:table-cell">{a === null ? '—' : f.custo && a ? `− ${brl(Math.abs(a))}` : brl(a)}</td>
+              <td className="tnum align-top text-right py-2.5 pl-2 hidden md:table-cell"><Variacao atual={v} anterior={a} custo={f.custo} /></td>
             </tr>
           );
         })}
@@ -106,8 +107,8 @@ function Equilibrio({ d, comp }: { d: Resultado; comp: string }) {
     corpo = (
       <>
         <div className="flex flex-wrap gap-x-8 gap-y-2">
-          <span className="flex flex-col"><span className="text-[13px] text-ink-2">Ponto de equilíbrio</span><span className="mono text-[24px] font-bold">{brl(pe)}</span></span>
-          <span className="flex flex-col"><span className="text-[13px] text-ink-2">Receita do mês</span><span className="mono text-[24px] font-bold">{brl(receita)}</span></span>
+          <span className="flex flex-col"><span className="text-[13px] text-ink-2">Ponto de equilíbrio</span><span className="tnum text-[24px] font-bold">{brl(pe)}</span></span>
+          <span className="flex flex-col"><span className="text-[13px] text-ink-2">Receita do mês</span><span className="tnum text-[24px] font-bold">{brl(receita)}</span></span>
         </div>
         <div
           className="relative h-4 rounded-full bg-surface-3"
@@ -123,8 +124,8 @@ function Equilibrio({ d, comp }: { d: Resultado; comp: string }) {
         </div>
         <p className="m-0 text-ink-2">
           {passou
-            ? <>A receita passou o ponto de equilíbrio em <strong className="mono text-ink-1">{brl(dif)}</strong>. O custo fixo de {mes} está pago; daqui em diante, cada real faturado deixa <span className="mono">{pct(d.margemContribuicaoPct)}</span> de margem.</>
-            : <>Faltam <strong className="mono text-ink-1">{brl(dif)}</strong> de receita para cobrir o custo fixo de {mes}. Priorize entregar e faturar as OS que estão prontas.</>}
+            ? <>A receita passou o ponto de equilíbrio em <strong className="tnum text-ink-1">{brl(dif)}</strong>. O custo fixo de {mes} está pago; daqui em diante, cada real faturado deixa <span className="tnum">{pct(d.margemContribuicaoPct)}</span> de margem.</>
+            : <>Faltam <strong className="tnum text-ink-1">{brl(dif)}</strong> de receita para cobrir o custo fixo de {mes}. Priorize entregar e faturar as OS que estão prontas.</>}
         </p>
       </>
     );
@@ -156,10 +157,9 @@ export default function DRE() {
   return (
     <>
       <HeroBand
-        ilustracao="prancheta"
         titulo="DRE gerencial"
         texto="O que o mês deixou de resultado: receita das OS, menos os custos de cada serviço, menos o custo fixo. Sem apuração fiscal."
-        acoes={<CompetenciaPicker escuro valor={comp} onChange={(c) => mudar({ competencia: c })} />}
+        acoes={<CompetenciaPicker valor={comp} onChange={(c) => mudar({ competencia: c })} />}
       >
         <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
           <HeroKpi destaque rotulo={`Resultado de ${competenciaLonga(comp)}`} valor={d ? brl(d.resultado) : '—'} sub={d && toNum(d.receitaBruta) ? `${pct(d.resultadoPct)} da receita` : 'sem receita no mês'} />

@@ -43,7 +43,7 @@ export function DataTable<T>({ colunas, linhas, chave, href, rotulo, rotuloLinha
               ))}
               {href && (
                 <td data-abrir>
-                  <a href={href(l)} onClick={(e) => { e.preventDefault(); navigate(href(l)); }} aria-label={`Abrir ${rotuloLinha?.(l) ?? ''}`} className="size-8 grid place-items-center rounded-control text-ink-3 hover:bg-surface-3">
+                  <a href={href(l)} onClick={(e) => { e.preventDefault(); navigate(href(l)); }} aria-label={`Abrir ${rotuloLinha?.(l) ?? ''}`} className="size-11 grid place-items-center rounded-control text-ink-2 hover:bg-surface-3">
                     <ChevronRight className="size-4" aria-hidden />
                   </a>
                 </td>
@@ -67,10 +67,10 @@ export function FiltroChips<T extends string>({ opcoes, valor, onChange, rotulo 
             type="button"
             aria-pressed={on}
             onClick={() => onChange(o.valor)}
-            className={`h-9 px-3.5 rounded-full text-[13px] font-medium border transition duration-micro ${on ? 'bg-ink-1 text-surface-1 border-ink-1' : 'bg-surface-1 text-ink-2 border-border-strong hover:border-ink-3'}`}
+            className={`h-11 px-4 rounded-full text-[14px] font-medium border transition duration-micro ${on ? 'bg-ink-1 text-surface-1 border-ink-1' : 'bg-surface-1 text-ink-2 border-border-strong hover:border-ink-3'}`}
           >
             {o.rotulo}
-            {o.n !== undefined && <span className="mono ml-1.5 text-[12px] opacity-80">{o.n}</span>}
+            {o.n !== undefined && <span className="tnum ml-1.5 text-[13px] opacity-80">{o.n}</span>}
           </button>
         );
       })}
@@ -80,10 +80,10 @@ export function FiltroChips<T extends string>({ opcoes, valor, onChange, rotulo 
 
 export function Busca({ valor, onChange, placeholder, rotulo = 'Buscar' }: { valor: string; onChange: (v: string) => void; placeholder: string; rotulo?: string }) {
   return (
-    <label className="campo flex-[1_1_260px] max-w-[420px] !min-h-[42px] !rounded-full">
+    <label className="campo flex-[1_1_260px] max-w-[420px]">
       <Search className="size-[18px] text-ink-3" aria-hidden />
       <span className="sr-only">{rotulo}</span>
-      <input type="search" value={valor} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="!h-[38px]" />
+      <input type="search" value={valor} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
     </label>
   );
 }

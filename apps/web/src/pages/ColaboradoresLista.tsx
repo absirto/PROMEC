@@ -39,15 +39,14 @@ export default function ColaboradoresLista() {
   return (
     <>
       <HeroBand
-        ilustracao="equipe"
-        titulo={<>Funcionários <span className="mono text-[22px] font-medium opacity-80">{todos.length || ''}</span></>}
+        titulo={<>Funcionários <span className="tnum text-[22px] font-medium text-ink-2">{todos.length || ''}</span></>}
         texto="Quem faz a oficina rodar. O custo de cada pessoa entra no custo-hora dos centros em que ela trabalha."
         acoes={podeGerir && <Button variante="primario" icone={Plus} to="/colaboradores/novo">Novo funcionário</Button>}
       />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
         <Kpi tom="ok" icone={<UserCheck className="size-5" aria-hidden />} valor={ativos.length} rotulo="pessoas ativas" />
         <Kpi tom="primary" icone={<Wallet className="size-5" aria-hidden />} valor={oculto ? <Mascara /> : brl(folha)} rotulo="custo mensal com encargos" />
-        <Kpi tom="steel" icone={<Clock className="size-5" aria-hidden />} valor={oculto ? <Mascara /> : brl(horaMedia)} rotulo="custo-hora médio" />
+        <Kpi icone={<Clock className="size-5" aria-hidden />} valor={oculto ? <Mascara /> : brl(horaMedia)} rotulo="custo-hora médio" />
         <Kpi tom="warn" icone={<UserCheck className="size-5" aria-hidden />} valor={semCentro} rotulo="sem centro de trabalho" />
       </div>
       <Listagem<Filtro>
@@ -93,10 +92,10 @@ export default function ColaboradoresLista() {
                 principal: true,
                 render: (c) => (
                   <span className="flex items-center gap-3">
-                    <span className="size-[38px] rounded-full grid place-items-center text-white font-bold text-[13px] flex-none bg-steel-2">{iniciais(c.nome)}</span>
+                    <span className="size-[38px] rounded-full grid place-items-center bg-ink-1 text-surface-1 font-bold text-[13px] flex-none" aria-hidden>{iniciais(c.nome)}</span>
                     <span className="flex flex-col min-w-0">
                       <Link to={`/colaboradores/${c.id}`} className="font-semibold text-ink-1 no-underline hover:underline">{c.nome}</Link>
-                      <span className="text-caption text-ink-3">{c.funcao}</span>
+                      <span className="text-caption text-ink-2">{c.funcao}</span>
                     </span>
                   </span>
                 )
@@ -105,10 +104,10 @@ export default function ColaboradoresLista() {
               {
                 chave: 'cen',
                 titulo: 'Centros',
-                render: (c) => (c.alocacoes.length ? c.alocacoes.map((a) => `${a.centroNome} (${pct(a.alocacao, 0)})`).join(', ') : <span className="text-ink-3">nenhum</span>)
+                render: (c) => (c.alocacoes.length ? c.alocacoes.map((a) => `${a.centroNome} (${pct(a.alocacao, 0)})`).join(', ') : <span className="text-ink-2">nenhum</span>)
               },
-              { chave: 'cm', titulo: 'Custo mensal', alinhar: 'right', mono: true, render: (c) => (c.custoMensal == null ? <Mascara /> : brl(c.custoMensal)) },
-              { chave: 'ch', titulo: 'Custo-hora', alinhar: 'right', mono: true, render: (c) => (c.custoHora == null ? <Mascara /> : <strong>{brl(c.custoHora)}</strong>) },
+              { chave: 'cm', titulo: 'Custo mensal', alinhar: 'right', className: 'tnum', render: (c) => (c.custoMensal == null ? <Mascara /> : brl(c.custoMensal)) },
+              { chave: 'ch', titulo: 'Custo-hora', alinhar: 'right', className: 'tnum', render: (c) => (c.custoHora == null ? <Mascara /> : <strong>{brl(c.custoHora)}</strong>) },
               { chave: 's', titulo: 'Situação', render: (c) => (c.ativo ? <Pill tom="ok">Ativo</Pill> : <Pill tom="neutral">Inativo</Pill>) }
             ]}
           />

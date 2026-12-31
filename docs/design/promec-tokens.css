@@ -1,91 +1,118 @@
-/* ProMEC · Aço & Fagulha — tokens de design
-   Fonte: canvas de design (Fundamentos). Temas: claro (padrão), escuro, alto contraste. */
+/* ProMEC · tokens de design: laranja, preto e branco.
+   Regras em docs/design/redesenho/2026-12-31-especificacao.md.
+   Temas: claro (padrão), escuro e alto contraste. Os pares de texto e fundo são conferidos por
+   apps/web/src/test/tokens.test.ts; cor nova entra aqui e no teste. */
 
 :root,
 [data-theme="claro"] {
   /* superfícies */
-  --pm-canvas: #F2EEE7;
-  --pm-base: #EAE4DA;
+  --pm-canvas: #F4F4F4;
+  --pm-base: #EDEDED;
   --pm-surface-1: #FFFFFF;
-  --pm-surface-2: #FBF8F3;
-  --pm-surface-3: #F1ECE4;
-  --pm-border: #E2DACD;
-  --pm-border-strong: #CFC4B3;
-  --pm-grid: rgba(60, 45, 25, .06);
+  --pm-surface-2: #F7F7F7;
+  --pm-surface-3: #EFEFEF;
+  --pm-border: #DCDCDC;
+  --pm-border-strong: #8A8A8A;
+  --pm-grid: transparent;
 
   /* texto */
-  --pm-text-1: #1E1B16;
-  --pm-text-2: #4E473D;
-  --pm-text-3: #6E6557;
+  --pm-text-1: #0A0A0A;
+  --pm-text-2: #454545;
+  --pm-text-3: #636363;
 
-  /* marca */
-  --pm-primary: #E35D14;        /* laranja fagulha: ícones, linhas, destaques */
-  --pm-primary-fill: #B8460A;   /* botão primário (texto branco 5,4:1) */
-  --pm-primary-on: #FFFFFF;
-  --pm-primary-soft: #FDE8DA;
-  --pm-primary-text: #9A3A06;
-  --pm-steel: #1D4E7A;          /* azul-aço: estrutura, sidebar, faixas */
-  --pm-steel-2: #2A6AA3;
-  --pm-steel-3: #15395A;
-  --pm-steel-soft: #E3EDF7;
-  --pm-signal: #E0A100;         /* amarelo de sinalização */
+  /* marca: laranja é ação e leva sempre texto preto por cima */
+  --pm-primary: #FF6A00;
+  --pm-primary-fill: #FF6A00;
+  --pm-primary-on: #0A0A0A;
+  --pm-primary-soft: #FFE8D6;
+  --pm-primary-text: #A84300;
+  --pm-focus: #0A0A0A;
 
-  /* semânticas (cor + ícone + texto, nunca só cor) */
-  --pm-ok: #0F7A55;   --pm-ok-soft: #DDF3E9;
-  --pm-warn: #8A5300; --pm-warn-soft: #FCEFC7;
-  --pm-bad: #C0352B;  --pm-bad-soft: #FBE2DF;
-  --pm-info: #1A64A8; --pm-info-soft: #E0EDFA;
-  --pm-run: #5B3FB5;  --pm-run-soft: #ECE6FB;
-  --pm-neutral: #6B6458; --pm-neutral-soft: #ECE7DF;
+  /* menu e cartão de destaque */
+  --pm-menu: #0A0A0A;
+  --pm-menu-border: #0A0A0A;
+  --pm-menu-text: #EDEDED;
+  --pm-menu-label: #A3A3A3;
+  --pm-kpi-bg: #0A0A0A;
+  --pm-kpi-text: #FFFFFF;
+  --pm-kpi-num: #FF6A00;
+  --pm-kpi-sub: #D4D4D4;
 
-  /* gráficos e composição de custo (ordem fixa) */
-  --pm-chart-material: #1D6FB8;
-  --pm-chart-hora: #0F9D76;
-  --pm-chart-setup: #E0A100;
-  --pm-chart-rateio: #7C5CC4;
-  --pm-chart-impostos: #8C8476;
-  --pm-chart-margem: #E35D14;
-  --pm-chart-orcado: #A3AEC0;   /* orçado sempre neutro */
-  --pm-chart-real: #1D4E7A;     /* real sempre azul-aço */
+  /* estados: sempre com ícone e palavra junto */
+  --pm-ok: #0B6B38;   --pm-ok-soft: #E2F3E9;
+  --pm-warn: #6B4300; --pm-warn-soft: #FFEFC2;
+  --pm-bad: #A8221B;  --pm-bad-soft: #FCE6E4;
+  --pm-neutral: #333333; --pm-neutral-soft: #EBEBEB;
 
-  /* liquid glass */
-  --pm-glass-bg: rgba(255, 255, 255, .62);
-  --pm-glass-border: rgba(255, 255, 255, .85);
-  --pm-glass-blur: 24px;
-  --pm-glass-saturate: 1.8;
-  --pm-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(255, 255, 255, .4);
-  --pm-glass-shadow: 0 14px 36px rgba(40, 30, 15, .14);
-  --pm-glass-dark-bg: rgba(255, 255, 255, .14);
-  --pm-glass-dark-border: rgba(255, 255, 255, .3);
-  --pm-sidebar: linear-gradient(180deg, rgba(35, 92, 143, .9), rgba(21, 57, 90, .94));
-  --pm-hero: linear-gradient(135deg, #2A6AA3 0%, #1D4E7A 45%, #15395A 100%);
-  --pm-hazard: repeating-linear-gradient(-45deg, #E0A100 0 10px, #1E1B16 10px 20px);
+  /* nomes antigos, apontando para as cores novas até as telas serem migradas (etapas 1 a 5) */
+  --pm-steel: var(--pm-text-1);
+  --pm-steel-2: #454545;
+  --pm-steel-3: var(--pm-text-1);
+  --pm-steel-soft: var(--pm-neutral-soft);
+  --pm-info: var(--pm-neutral);
+  --pm-info-soft: var(--pm-neutral-soft);
+  --pm-run: var(--pm-primary-on);
+  --pm-run-soft: var(--pm-primary);
+  --pm-signal: var(--pm-primary);
+  --pm-hero: #0A0A0A;
+  --pm-hazard: var(--pm-bad);
+
+  /* gráficos: orçado em cinza, realizado em preto e margem em laranja.
+     Séries de composição: custos em tons de preto a cinza (1 a 8), o que sai para fora (impostos, comissão)
+     em laranja escurecido (9 e 10) e a margem no laranja da marca. A legenda sempre traz nome e valor. */
+  --pm-chart-1: #0A0A0A;
+  --pm-chart-2: #2E2E2E;
+  --pm-chart-3: #525252;
+  --pm-chart-4: #757575;
+  --pm-chart-5: #969696;
+  --pm-chart-6: #B5B5B5;
+  --pm-chart-7: #CFCFCF;
+  --pm-chart-8: #E3E3E3;
+  --pm-chart-9: #7A4A1E;
+  --pm-chart-10: #C4915E;
+  --pm-chart-material: var(--pm-chart-1);
+  --pm-chart-hora: var(--pm-chart-3);
+  --pm-chart-setup: var(--pm-chart-4);
+  --pm-chart-rateio: var(--pm-chart-6);
+  --pm-chart-impostos: var(--pm-chart-9);
+  --pm-chart-margem: var(--pm-primary);
+  --pm-chart-orcado: #B5B5B5;
+  --pm-chart-real: var(--pm-text-1);
+
+  /* vidro: só em menus suspensos, avisos e janelas */
+  --pm-glass-bg: rgba(255, 255, 255, .82);
+  --pm-glass-border: rgba(255, 255, 255, .9);
+  --pm-glass-blur: 20px;
+  --pm-glass-saturate: 1.7;
+  --pm-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, .95);
+  --pm-glass-shadow: 0 14px 36px rgba(0, 0, 0, .16);
 
   /* sombras */
-  --pm-shadow-1: 0 1px 2px rgba(40, 30, 15, .06), 0 4px 14px rgba(40, 30, 15, .06);
-  --pm-shadow-2: 0 2px 6px rgba(40, 30, 15, .06), 0 24px 48px rgba(40, 30, 15, .10);
-  --pm-shadow-3: 0 4px 12px rgba(40, 30, 15, .08), 0 40px 80px rgba(40, 30, 15, .14);
+  --pm-shadow-1: 0 1px 2px rgba(0, 0, 0, .05);
+  --pm-shadow-2: 0 2px 6px rgba(0, 0, 0, .06), 0 24px 48px rgba(0, 0, 0, .12);
+  --pm-shadow-3: 0 4px 12px rgba(0, 0, 0, .1), 0 40px 80px rgba(0, 0, 0, .2);
 
   /* raios */
   --pm-radius-control: 12px;
-  --pm-radius-field: 14px;
-  --pm-radius-card: 22px;
-  --pm-radius-panel: 30px;
-  --pm-radius-sheet: 28px;
+  --pm-radius-field: 12px;
+  --pm-radius-button: 14px;
+  --pm-radius-card: 20px;
+  --pm-radius-panel: 24px;
+  --pm-radius-sheet: 24px;
   --pm-radius-pill: 999px;
 
-  /* tipografia */
+  /* tipografia: Barlow em títulos e números grandes, IBM Plex Sans no resto */
   --pm-font-display: 'Barlow Semi Condensed', 'IBM Plex Sans', sans-serif;
   --pm-font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-  --pm-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --pm-size-display: clamp(40px, 5vw, 62px);
+  --pm-font-mono: 'IBM Plex Sans', system-ui, sans-serif;
+  --pm-size-display: clamp(32px, 4.2vw, 46px);
   --pm-size-title-1: 46px;
-  --pm-size-title-2: 26px;
+  --pm-size-title-2: 23px;
   --pm-size-headline: 17px;
-  --pm-size-body: 15px;
+  --pm-size-body: 16px;
   --pm-size-callout: 14px;
-  --pm-size-caption: 12.5px;
-  --pm-size-kpi: 52px;
+  --pm-size-caption: 13px;
+  --pm-size-kpi: 36px;
 
   /* movimento */
   --pm-ease: cubic-bezier(.2, .8, .2, 1);
@@ -98,37 +125,76 @@
   --pm-target-operador: 56px;
 }
 
+/* Tokens que apontam para outros tokens, repetidos em todo elemento com tema: assim eles acompanham
+   um tema posto só num pedaço da tela (o Modo Operador é sempre alto contraste). Fica antes dos
+   temas escuros, que podem trocar qualquer um deles por um valor próprio. */
+[data-theme] {
+  --pm-steel: var(--pm-text-1);
+  --pm-steel-3: var(--pm-text-1);
+  --pm-steel-soft: var(--pm-neutral-soft);
+  --pm-info: var(--pm-neutral);
+  --pm-info-soft: var(--pm-neutral-soft);
+  --pm-run: var(--pm-primary-on);
+  --pm-run-soft: var(--pm-primary);
+  --pm-signal: var(--pm-primary);
+  --pm-hazard: var(--pm-bad);
+  --pm-chart-material: var(--pm-chart-1);
+  --pm-chart-hora: var(--pm-chart-3);
+  --pm-chart-setup: var(--pm-chart-4);
+  --pm-chart-rateio: var(--pm-chart-6);
+  --pm-chart-impostos: var(--pm-chart-9);
+  --pm-chart-margem: var(--pm-primary);
+  --pm-chart-real: var(--pm-text-1);
+}
+
 [data-theme="escuro"] {
-  --pm-canvas: #13161B; --pm-base: #181C22;
-  --pm-surface-1: #1F242C; --pm-surface-2: #252B34; --pm-surface-3: #2D343F;
-  --pm-border: rgba(255, 255, 255, .08); --pm-border-strong: rgba(255, 255, 255, .16);
-  --pm-grid: rgba(255, 255, 255, .035);
-  --pm-text-1: #F4F1EC; --pm-text-2: #C3BCB0; --pm-text-3: #9A9387;
-  --pm-primary: #FF7A2E; --pm-primary-fill: #FF7A2E; --pm-primary-on: #1A0E05;
-  --pm-primary-soft: rgba(255, 122, 46, .16); --pm-primary-text: #FFB07F;
-  --pm-steel: #6FA8DC; --pm-steel-soft: rgba(111, 168, 220, .14); --pm-signal: #F5B83D;
-  --pm-ok: #3DD598; --pm-ok-soft: rgba(61, 213, 152, .14);
-  --pm-warn: #F5B83D; --pm-warn-soft: rgba(245, 184, 61, .14);
-  --pm-bad: #FF6B5E; --pm-bad-soft: rgba(255, 107, 94, .14);
-  --pm-info: #5AB0F0; --pm-info-soft: rgba(90, 176, 240, .14);
-  --pm-run: #A891FF; --pm-run-soft: rgba(168, 145, 255, .16);
-  --pm-neutral: #ABA396; --pm-neutral-soft: rgba(171, 163, 150, .14);
-  --pm-glass-bg: rgba(44, 50, 60, .55); --pm-glass-border: rgba(255, 255, 255, .14);
+  --pm-canvas: #050505; --pm-base: #0A0A0A;
+  --pm-surface-1: #141414; --pm-surface-2: #1A1A1A; --pm-surface-3: #202020;
+  --pm-border: #2E2E2E; --pm-border-strong: #8A8A8A;
+  --pm-text-1: #FFFFFF; --pm-text-2: #CFCFCF; --pm-text-3: #A6A6A6;
+  --pm-primary-soft: #3A1D08; --pm-primary-text: #FF7A1A; --pm-focus: #FFFFFF;
+  --pm-menu: #0D0D0D; --pm-menu-border: #2E2E2E;
+  --pm-kpi-bg: #FF6A00; --pm-kpi-text: #0A0A0A; --pm-kpi-num: #0A0A0A; --pm-kpi-sub: #1F1F1F;
+  --pm-ok: #6FDB9C; --pm-ok-soft: #11301F;
+  --pm-warn: #FFD166; --pm-warn-soft: #3A2C08;
+  --pm-bad: #FF9A91; --pm-bad-soft: #3B1512;
+  --pm-neutral: #D9D9D9; --pm-neutral-soft: #262626;
+  --pm-hero: #141414;
+  --pm-chart-1: #FFFFFF; --pm-chart-2: #E0E0E0; --pm-chart-3: #C2C2C2; --pm-chart-4: #A3A3A3;
+  --pm-chart-5: #858585; --pm-chart-6: #6B6B6B; --pm-chart-7: #525252; --pm-chart-8: #3D3D3D;
+  --pm-chart-9: #E0A56B; --pm-chart-10: #8F5A2B;
+  --pm-chart-orcado: #6E6E6E;
+  --pm-glass-bg: rgba(20, 20, 20, .78); --pm-glass-border: rgba(255, 255, 255, .16);
   --pm-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, .2);
-  --pm-glass-shadow: 0 14px 36px rgba(0, 0, 0, .45);
-  --pm-sidebar: linear-gradient(180deg, rgba(28, 62, 96, .82), rgba(15, 34, 54, .9));
-  --pm-hero: linear-gradient(135deg, #21476E 0%, #173452 50%, #0F2236 100%);
+  --pm-glass-shadow: 0 14px 36px rgba(0, 0, 0, .6);
+  --pm-shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
+  --pm-shadow-2: 0 24px 48px rgba(0, 0, 0, .5);
+  --pm-shadow-3: 0 40px 80px rgba(0, 0, 0, .6);
 }
 
 [data-theme="alto-contraste"] {
-  --pm-canvas: #000; --pm-base: #000;
+  --pm-canvas: #000000; --pm-base: #000000;
   --pm-surface-1: #0A0A0A; --pm-surface-2: #141414; --pm-surface-3: #1F1F1F;
-  --pm-border: #9A9A9A; --pm-border-strong: #FFFFFF; --pm-grid: transparent;
+  --pm-border: #9A9A9A; --pm-border-strong: #FFFFFF;
   --pm-text-1: #FFFFFF; --pm-text-2: #EDEDED; --pm-text-3: #D4D4D4;
-  --pm-primary: #FF9A4D; --pm-primary-fill: #FF9A4D; --pm-primary-on: #000;
-  --pm-ok: #5EEA9C; --pm-warn: #FFD400; --pm-bad: #FF9B9B; --pm-info: #8BDCFF; --pm-run: #C9CEFF; --pm-neutral: #E0E0E0;
+  --pm-primary-on: #000000; --pm-primary-soft: #1F1F1F; --pm-primary-text: #FF8A33; --pm-focus: #FFD400;
+  --pm-menu: #000000; --pm-menu-border: #FFFFFF; --pm-menu-text: #FFFFFF; --pm-menu-label: #D4D4D4;
+  --pm-kpi-bg: #000000; --pm-kpi-text: #FFFFFF; --pm-kpi-num: #FF6A00; --pm-kpi-sub: #D4D4D4;
+  --pm-ok: #5EEA9C; --pm-ok-soft: #1F1F1F;
+  --pm-warn: #FFD400; --pm-warn-soft: #1F1F1F;
+  --pm-bad: #FF9B9B; --pm-bad-soft: #1F1F1F;
+  --pm-neutral: #E0E0E0; --pm-neutral-soft: #1F1F1F;
+  --pm-signal: #FFD400;
+  --pm-hero: #000000;
+  --pm-chart-1: #FFFFFF; --pm-chart-2: #E0E0E0; --pm-chart-3: #C2C2C2; --pm-chart-4: #A3A3A3;
+  --pm-chart-5: #858585; --pm-chart-6: #6B6B6B; --pm-chart-7: #525252; --pm-chart-8: #3D3D3D;
+  --pm-chart-9: #E0A56B; --pm-chart-10: #8F5A2B;
+  --pm-chart-orcado: #9A9A9A;
   --pm-glass-bg: #0A0A0A; --pm-glass-border: #FFFFFF; --pm-glass-blur: 0px;
   --pm-glass-highlight: none; --pm-glass-shadow: none;
+  --pm-shadow-1: none; --pm-shadow-2: none; --pm-shadow-3: none;
+  --pm-size-body: 17px; --pm-size-callout: 16px;
+  --pm-target: 56px;
 }
 
 /* Modo Operador: aplicável sobre qualquer tema */

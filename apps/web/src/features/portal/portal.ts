@@ -71,7 +71,7 @@ export interface Grupo { chave: ChaveGrupo; rotulo: string; valor: number; pct: 
 export const GRUPOS: Record<ChaveGrupo, [string, string]> = {
   material: ['Material e peças', 'var(--pm-chart-material)'],
   maoDeObra: ['Mão de obra e máquina', 'var(--pm-chart-hora)'],
-  terceiros: ['Serviços de terceiros e frete', '#0E7C86']
+  terceiros: ['Serviços de terceiros e frete', 'var(--pm-chart-rateio)']
 };
 const ORDEM: ChaveGrupo[] = ['material', 'maoDeObra', 'terceiros'];
 
@@ -98,6 +98,9 @@ export function percentuais(valores: number[]): number[] {
     });
   return base;
 }
+
+/** Só a primeira letra: o resto pode ter sigla (H7, CNC). */
+export const inicialMinuscula = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** Normaliza a composição de venda nos 3 grupos visíveis ao cliente, na ordem fixa, sem grupos zerados. */
 export function gruposComposicao(r: Solto | null | undefined): Grupo[] {

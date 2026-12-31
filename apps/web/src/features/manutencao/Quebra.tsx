@@ -37,11 +37,11 @@ export function RegistrarQuebra({ centroId, onFechar, onAbrirOrdem }: { centroId
     const afetadas = Array.isArray(criada.osAfetadas) ? criada.osAfetadas : [];
     return (
       <Modal aberto onFechar={onFechar} titulo="Quebra registrada" rodape={<><Button onClick={onFechar}>Fechar</Button><Button variante="primario" onClick={() => onAbrirOrdem(criada.id)}>Abrir {criada.numero}</Button></>}>
-        <p className="m-0 text-ink-2">A corretiva <strong className="mono text-ink-1">{criada.numero}</strong> já está em execução no {criada.centroNome ?? 'centro'}, e a parada vale desde o início informado. Ao concluir a ordem, a parada fecha e as horas paradas são gravadas.</p>
+        <p className="m-0 text-ink-2">A corretiva <strong className="tnum text-ink-1">{criada.numero}</strong> já está em execução no {criada.centroNome ?? 'centro'}, e a parada vale desde o início informado. Ao concluir a ordem, a parada fecha e as horas paradas são gravadas.</p>
         {afetadas.length ? (
           <div className="p-3 rounded-field bg-warn-soft flex flex-col gap-1.5">
             <strong className="text-[14px]">OS pausadas por quebra</strong>
-            <ul className="m-0 p-0 list-none flex flex-wrap gap-3">{afetadas.map((a) => <li key={a.id}><Link to={`/ordens-servico/${a.id}`} className="mono font-medium">{a.numero}</Link></li>)}</ul>
+            <ul className="m-0 p-0 list-none flex flex-wrap gap-3">{afetadas.map((a) => <li key={a.id}><Link to={`/ordens-servico/${a.id}`} className="inline-flex items-center min-h-11 min-w-11 tnum font-medium">{a.numero}</Link></li>)}</ul>
           </div>
         ) : <p className="m-0 text-[14px] text-ink-2">Nenhuma OS estava rodando no centro.</p>}
       </Modal>
@@ -54,13 +54,13 @@ export function RegistrarQuebra({ centroId, onFechar, onAbrirOrdem }: { centroId
     return (
       <Modal aberto onFechar={onFechar} faixa titulo={`Parar o ${centro?.nome ?? 'centro'}?`}
         rodape={<><Button icone={ArrowLeft} onClick={() => setPasso('dados')}>Voltar</Button><Button variante="primario" icone={Siren} carregando={registrar.isPending} onClick={() => registrar.mutate(undefined)}>Registrar quebra</Button></>}>
-        <p className="m-0 text-ink-2">Abre uma corretiva já em execução e marca o centro como parado desde <span className="mono">{f.inicio.replace('T', ' ').split(' ').map((x, i) => (i === 0 ? x.split('-').reverse().join('/') : x)).join(' ')}</span>. O planejamento deixa de contar com ele até a ordem ser concluída.</p>
+        <p className="m-0 text-ink-2">Abre uma corretiva já em execução e marca o centro como parado desde <span className="tnum">{f.inicio.replace('T', ' ').split(' ').map((x, i) => (i === 0 ? x.split('-').reverse().join('/') : x)).join(' ')}</span>. O planejamento deixa de contar com ele até a ordem ser concluída.</p>
         {carregando ? <Carregando linhas={2} rotulo="Conferindo OS em andamento" /> : semConferir ? (
           <p className="m-0 p-3 rounded-field bg-surface-2 text-[14px]">Não deu para conferir as OS em andamento agora. As que estiverem rodando neste centro serão pausadas com motivo quebra.</p>
         ) : previstas.length ? (
           <div className="p-3 rounded-field bg-warn-soft flex flex-col gap-1.5">
             <strong className="text-[14px] flex items-center gap-2"><TriangleAlert className="size-4 text-warn" aria-hidden />{previstas.length === 1 ? 'Esta OS vai ser pausada' : `Estas ${previstas.length} OS vão ser pausadas`}</strong>
-            <ul className="m-0 pl-5 text-[14px]">{previstas.map((o) => <li key={o.id}><span className="mono font-medium">{o.numero}</span>{o.titulo && ` · ${o.titulo}`}</li>)}</ul>
+            <ul className="m-0 pl-5 text-[14px]">{previstas.map((o) => <li key={o.id}><span className="tnum font-medium">{o.numero}</span>{o.titulo && ` · ${o.titulo}`}</li>)}</ul>
             <span className="text-caption text-ink-2">Quem acompanha as OS recebe o aviso.</span>
           </div>
         ) : <p className="m-0 p-3 rounded-field bg-surface-2 text-[14px]">Nenhuma OS rodando neste centro agora. Nada vai ser pausado.</p>}

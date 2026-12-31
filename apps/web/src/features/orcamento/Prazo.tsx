@@ -62,16 +62,16 @@ export function CartaoPrazo({ linhas, lote, promessaSalva, usarSalva, prazo, onP
         <div className="flex flex-wrap items-end gap-x-6 gap-y-3" aria-live="polite" aria-busy={calculando}>
           <div className="flex flex-col">
             <span className="text-[13px] text-ink-2">Dá para entregar em</span>
-            <span className={`mono text-[30px] font-bold leading-tight ${calculando ? 'opacity-50' : ''}`}>{p.fim ? data(p.fim) : 'não cabe no horizonte'}</span>
+            <span className={`font-display tnum text-[32px] font-bold leading-tight ${calculando ? 'opacity-50' : ''}`}>{p.fim ? data(p.fim) : 'não cabe no horizonte'}</span>
           </div>
           <div className="flex flex-col">
             <span className="text-[13px] text-ink-2">Ocupação no período</span>
-            <span className={`mono text-[18px] font-bold ${tom === 'bad' ? 'text-bad' : tom === 'warn' ? 'text-warn' : 'text-ok'}`}>{pct(p.ocupacaoMaxima, 0)}</span>
+            <span className={`tnum text-[18px] font-bold ${tom === 'bad' ? 'text-bad' : tom === 'warn' ? 'text-warn' : 'text-ok'}`}>{pct(p.ocupacaoMaxima, 0)}</span>
           </div>
-          {editavel && p.fim && prazo !== p.fim && <Button tamanho="sm" icone={CalendarCheck2} onClick={() => onPrazo(p.fim!)}>Usar esta data</Button>}
+          {editavel && p.fim && prazo !== p.fim && <Button icone={CalendarCheck2} onClick={() => onPrazo(p.fim!)}>Usar esta data</Button>}
         </div>
       ) : (
-        <p className="m-0 text-[14px] text-ink-3">Calculando…</p>
+        <p className="m-0 text-[14px] text-ink-2">Calculando…</p>
       )}
       {p?.sobrecarga && (
         <p className="m-0 flex gap-2 items-start p-3 rounded-field bg-warn-soft text-[14px]">

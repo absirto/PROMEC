@@ -41,10 +41,10 @@ function Linha({ l, competencia }: { l: Lancamento; competencia: string }) {
     );
   return (
     <li className="flex items-center gap-3 px-5 py-2.5">
-      <span className="flex-1 min-w-0 truncate text-[14.5px]">{l.descricao || CATEGORIA[l.categoria]}</span>
-      <span className="mono text-[14.5px] font-medium">{brl(l.valor)}</span>
-      <IconButton icone={Pencil} rotulo={`Editar ${l.descricao}`} onClick={() => setEditando(true)} className="size-9" />
-      <IconButton icone={Trash2} rotulo={`Remover ${l.descricao}`} onClick={() => del.mutate(undefined)} className="size-9 hover:text-bad" />
+      <span className="flex-1 min-w-0 break-words text-[15px]">{l.descricao || CATEGORIA[l.categoria]}</span>
+      <span className="tnum text-[15px] font-medium whitespace-nowrap">{brl(l.valor)}</span>
+      <IconButton icone={Pencil} rotulo={`Editar ${l.descricao}`} onClick={() => setEditando(true)} />
+      <IconButton icone={Trash2} rotulo={`Remover ${l.descricao}`} onClick={() => del.mutate(undefined)} className="hover:text-bad" />
     </li>
   );
 }
@@ -90,13 +90,12 @@ export default function CustoFixo() {
   return (
     <>
       <HeroBand
-        ilustracao="cofre"
         titulo="Custo fixo"
         texto="O que a empresa gasta para abrir as portas no mês, faça chuva ou faça sol. Ele é dividido entre as horas das máquinas no rateio."
         acoes={
           <>
-            <CompetenciaPicker escuro valor={comp} onChange={setComp} />
-            <Button variante="vidro" icone={Copy} carregando={copiar.isPending} onClick={() => copiar.mutate(undefined)}>Copiar de {mesNome(anterior)}</Button>
+            <CompetenciaPicker valor={comp} onChange={setComp} />
+            <Button icone={Copy} carregando={copiar.isPending} onClick={() => copiar.mutate(undefined)}>Copiar de {mesNome(anterior)}</Button>
           </>
         }
       >
@@ -139,11 +138,11 @@ export default function CustoFixo() {
             <section key={g.valor} aria-label={g.rotulo} className="border-b border-border last:border-0">
               <div className="flex items-center gap-3 px-5 pt-3.5 pb-1">
                 <h2 className="m-0 flex-1 font-sans text-[15px] font-semibold">{g.rotulo}</h2>
-                <span className="mono text-[13px] text-ink-3">{total ? pct(sub / total) : ''}</span>
-                <span className="mono font-semibold">{brl(sub)}</span>
+                <span className="tnum text-[13px] text-ink-2">{total ? pct(sub / total) : ''}</span>
+                <span className="tnum font-semibold">{brl(sub)}</span>
               </div>
               <div className="mx-5 h-1.5 rounded-full bg-surface-3 overflow-hidden" aria-hidden>
-                <span className="anim-crescer block h-full bg-steel rounded-full" style={{ width: `${total ? (sub / total) * 100 : 0}%` }} />
+                <span className="anim-crescer block h-full bg-ink-1 rounded-full" style={{ width: `${total ? (sub / total) * 100 : 0}%` }} />
               </div>
               <ul className="list-none m-0 p-0 pb-2">
                 {g.itens.map((l) => <Linha key={`${l.id}-${l.valor}-${l.descricao}`} l={l} competencia={comp} />)}
@@ -154,7 +153,7 @@ export default function CustoFixo() {
         {lanc.length > 0 && (
           <div className="flex items-center justify-between px-5 py-4 border-t-2 border-ink-1 bg-surface-1">
             <span className="text-ink-2">Total do mês</span>
-            <span className="mono text-[22px] font-bold">{brl(total)}</span>
+            <span className="font-display tnum text-[26px] font-bold">{brl(total)}</span>
           </div>
         )}
       </Card>

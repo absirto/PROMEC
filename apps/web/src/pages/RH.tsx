@@ -49,7 +49,7 @@ export default function RH() {
         titulo="Quem está na fábrica"
         texto="Férias, habilitações e horas reais de cada pessoa. O que acontece aqui muda a capacidade do planejamento e o custo-hora dos centros."
       >
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <HeroKpi rotulo="Ausentes hoje" valor={kpi(ausHoje, () => nHoje)} sub={nHoje ? nomesHoje.slice(0, 3).join(', ') + (nomesHoje.length > 3 ? '…' : '') : 'equipe completa'} />
           <HeroKpi rotulo="Habilitações" valor={kpi(venc, () => cont.vencendo + cont.vencidas)} sub={venc.data ? `${cont.vencendo} vencendo em 30 dias · ${cont.vencidas} ${cont.vencidas === 1 ? 'vencida' : 'vencidas'}` : 'vencendo ou vencidas'} />
           <HeroKpi
@@ -119,29 +119,29 @@ function AbaAusencias() {
       ) : q.isError || colabs.isError ? (
         <ErroEstado erro={q.error ?? colabs.error} tentar={() => { q.refetch(); colabs.refetch(); }} />
       ) : pessoas.length === 0 ? (
-        <EmptyState titulo="Ninguém cadastrado ainda" texto="Cadastre os funcionários para registrar férias, folgas e treinamentos." acao={<Button to="/colaboradores/novo" variante="primario">Cadastrar funcionário</Button>} />
+        <EmptyState titulo="Ninguém cadastrado ainda" texto="Cadastre os funcionários para registrar férias, folgas e treinamentos." acao={<Button to="/colaboradores/novo">Cadastrar funcionário</Button>} />
       ) : (
         <>
           {itens.length === 0 && <p className="m-0 px-5 pt-4 text-[14px] text-ink-2">Ninguém fora em {competenciaLonga(comp)}. Toda a equipe conta na capacidade.</p>}
           {/* Grade do mês (tablet e desktop) */}
           <div className="hidden md:block relative overflow-x-auto p-4">
-            <div className="grid text-[12px]" style={{ gridTemplateColumns: `minmax(150px, 190px) ${colunas}`, minWidth: 190 + N * 26 }} role="group" aria-label={`Calendário de ausências de ${competenciaLonga(comp)}`}>
+            <div className="grid text-[13px]" style={{ gridTemplateColumns: `minmax(150px, 190px) ${colunas}`, minWidth: 190 + N * 26 }} role="group" aria-label={`Calendário de ausências de ${competenciaLonga(comp)}`}>
               <div className="contents" aria-hidden>
-                <span className="sticky left-0 z-20 bg-surface-1 px-2 py-1.5 text-ink-3 font-semibold">Pessoa</span>
+                <span className="sticky left-0 z-20 bg-surface-1 px-2 py-1.5 text-ink-2 font-semibold">Pessoa</span>
                 {dias.map((d) => (
                   <span
                     key={d.data}
-                    className={`text-center py-1 flex flex-col leading-tight ${d.fimDeSemana ? 'bg-surface-3 text-ink-3' : 'text-ink-2'} ${d.data === hoje ? 'text-primary-text font-bold' : ''}`}
+                    className={`text-center py-1 flex flex-col leading-tight ${d.fimDeSemana ? 'bg-surface-3 text-ink-2' : 'text-ink-2'} ${d.data === hoje ? 'text-primary-text font-bold' : ''}`}
                   >
                     <span aria-hidden>{DIAS_SEMANA[d.semana]!.curto}</span>
-                    <span className="mono" aria-hidden>{d.dia}</span>
+                    <span className="tnum" aria-hidden>{d.dia}</span>
                   </span>
                 ))}
               </div>
               {pessoas.map((p) => (
                 <div key={p.id} className="contents">
-                  <Link to={`/colaboradores/${p.id}`} className="sticky left-0 z-20 bg-surface-1 border-t border-border px-2 h-11 flex items-center text-[13.5px] font-medium text-ink-1 no-underline truncate hover:underline">
-                    <span className="truncate">{p.nome}</span>
+                  <Link to={`/colaboradores/${p.id}`} className="sticky left-0 z-20 bg-surface-1 border-t border-border px-2 min-h-11 flex items-center text-[13.5px] leading-tight font-medium text-ink-1 no-underline hover:underline">
+                    <span className="min-w-0 break-words">{p.nome}</span>
                   </Link>
                   <div className="relative grid border-t border-border h-11" style={{ gridColumn: '2 / -1', gridTemplateColumns: colunas }}>
                     {dias.map((d) => (
@@ -159,15 +159,15 @@ function AbaAusencias() {
                       if (!fx) return null;
                       const t = TIPO_AUSENCIA[a.tipo];
                       const texto = `${p.nome.split(' ')[0]} ${t?.estado ?? 'ausente'} ${periodo(a)}${a.observacao ? ` · ${a.observacao}` : ''}`;
-                      const cls = `relative z-10 my-1.5 mx-px min-w-0 px-1.5 flex items-center border-l-4 ${t?.barra ?? 'bg-surface-3 border-neutral'} ${fx.continuaAntes ? 'rounded-l-none' : 'rounded-l-[6px]'} ${fx.continuaDepois ? 'rounded-r-none' : 'rounded-r-[6px]'} text-[11.5px] font-semibold text-ink-1 overflow-hidden whitespace-nowrap text-left`;
+                      const cls = `relative z-10 my-1.5 mx-px min-w-0 px-1.5 flex items-center border-l-4 ${t?.barra ?? 'bg-surface-3 border-neutral'} ${fx.continuaAntes ? 'rounded-l-none' : 'rounded-l-md'} ${fx.continuaDepois ? 'rounded-r-none' : 'rounded-r-md'} text-[13px] font-semibold text-ink-1 overflow-hidden whitespace-nowrap text-left`;
                       const estilo = { gridRow: 1, gridColumn: `${fx.coluna} / span ${fx.dias}` };
                       return podeGerir ? (
                         <button key={a.id} type="button" className={`${cls} hover:shadow-1`} style={estilo} title={texto} aria-label={`Editar: ${texto}`} onClick={() => setModal({ ausencia: a })}>
-                          <span className="truncate">{fx.dias >= 3 ? t?.rotulo : ''}</span>
+                          <span>{fx.dias >= 4 ? t?.rotulo : ''}</span>
                         </button>
                       ) : (
                         <span key={a.id} className={cls} style={estilo} title={texto} role="note" aria-label={texto}>
-                          <span className="truncate" aria-hidden>{fx.dias >= 3 ? t?.rotulo : ''}</span>
+                          <span aria-hidden>{fx.dias >= 4 ? t?.rotulo : ''}</span>
                         </span>
                       );
                     })}
@@ -180,13 +180,14 @@ function AbaAusencias() {
           <ul className="md:hidden m-0 p-0 list-none">
             {pessoas.filter((p) => porPessoa(p.id).length > 0).map((p) => (
               <li key={p.id} className="px-5 py-3 border-t border-border flex flex-col gap-2">
-                <Link to={`/colaboradores/${p.id}`} className="font-semibold text-ink-1 no-underline">{p.nome}</Link>
+                <Link to={`/colaboradores/${p.id}`} className="inline-flex items-center min-h-11 self-start font-semibold text-ink-1 no-underline">{p.nome}</Link>
                 <ul className="m-0 p-0 list-none flex flex-col gap-1.5">
                   {porPessoa(p.id).map((a) => (
                     <li key={a.id}>
-                      <button type="button" disabled={!podeGerir} onClick={() => setModal({ ausencia: a })} className={`w-full flex flex-wrap items-center gap-2 p-2.5 rounded-[12px] border-l-4 text-left ${TIPO_AUSENCIA[a.tipo]?.barra ?? ''} disabled:cursor-default`} aria-label={`${TIPO_AUSENCIA[a.tipo]?.rotulo} de ${data(a.inicio)} a ${data(a.fim)}${podeGerir ? ', editar' : ''}`}>
+                      <button type="button" disabled={!podeGerir} onClick={() => setModal({ ausencia: a })} className={`w-full flex flex-wrap items-center gap-2 p-2.5 rounded-control border-l-4 text-left ${TIPO_AUSENCIA[a.tipo]?.barra ?? ''} disabled:cursor-default`}>
+                        {podeGerir && <span className="sr-only">Editar </span>}
                         <span className="font-medium">{TIPO_AUSENCIA[a.tipo]?.rotulo ?? a.tipo}</span>
-                        <span className="mono text-[13px] text-ink-2">{periodo(a)}</span>
+                        <span className="tnum text-[13px] text-ink-2">{periodo(a)}</span>
                         {a.observacao && <span className="basis-full text-caption text-ink-2 break-words">{a.observacao}</span>}
                       </button>
                     </li>
@@ -195,7 +196,7 @@ function AbaAusencias() {
               </li>
             ))}
             {semAusencia.length > 0 && itens.length > 0 && (
-              <li className="px-5 py-3 border-t border-border text-caption text-ink-3">Sem ausência no mês: {semAusencia.map((p) => p.nome.split(' ')[0]).join(', ')}.</li>
+              <li className="px-5 py-3 border-t border-border text-caption text-ink-2">Sem ausência no mês: {semAusencia.map((p) => p.nome.split(' ')[0]).join(', ')}.</li>
             )}
           </ul>
         </>
@@ -249,11 +250,11 @@ function AbaHabilitacoes() {
               <caption className="sr-only">Habilitação e alocação de cada colaborador em cada centro</caption>
               <thead>
                 <tr>
-                  <th scope="col" className="sticky left-0 z-10 bg-surface-1 text-left text-ink-3 font-semibold px-2 min-w-[140px]">Pessoa</th>
+                  <th scope="col" className="sticky left-0 z-10 bg-surface-1 text-left text-ink-2 font-semibold px-2 min-w-[140px]">Pessoa</th>
                   {centros.map((c) => (
                     <th key={c.id} scope="col" className="px-1 text-center font-semibold text-ink-2 min-w-[76px] max-w-[110px]" title={c.nome}>
-                      <span className="mono block text-[12px]">{c.codigo}</span>
-                      <span className="block truncate text-[11.5px] font-normal text-ink-3 max-w-[110px]">{c.nome}</span>
+                      <span className="tnum block text-[13px]">{c.codigo}</span>
+                      <span className="block break-words text-[13px] font-normal text-ink-2 max-w-[110px]">{c.nome}</span>
                     </th>
                   ))}
                 </tr>
@@ -262,16 +263,16 @@ function AbaHabilitacoes() {
                 {colaboradores.map((p) => (
                   <tr key={p.id}>
                     <th scope="row" className="sticky left-0 z-10 bg-surface-1 text-left font-medium px-2 max-w-[180px]">
-                      <span className="block truncate">{p.nome}</span>
-                      {p.funcao && <span className="block truncate text-caption font-normal text-ink-3">{p.funcao}</span>}
+                      <span className="block break-words">{p.nome}</span>
+                      {p.funcao && <span className="block break-words text-caption font-normal text-ink-2">{p.funcao}</span>}
                     </th>
                     {centros.map((ct) => {
                       const c = celula(p.id, ct.id);
                       const { estado, alocado, atencao: at } = estadoCelula(c);
                       const e = ESTADO_CELULA[estado];
                       const rot = `${p.nome} no ${ct.nome}: ${e.rotulo}${alocado ? `, alocado ${pct(c?.alocacao, 0)}` : ''}${c?.habilitacao ? `, validade ${data(c.habilitacao.validade)}` : ''}`;
-                      const conteudo = alocado ? <span className="mono font-semibold">{pct(c?.alocacao, 0)}</span> : c?.habilitacao ? <span aria-hidden>{c.habilitacao.situacao === 'ok' ? '✓' : c.habilitacao.situacao === 'vencendo' ? '!' : '×'}</span> : <span aria-hidden>·</span>;
-                      const cls = `w-full h-10 rounded-[10px] border ${at && estado !== 'vencendo' ? 'border-2' : ''} ${e.classe} grid place-items-center`;
+                      const conteudo = alocado ? <span className="tnum font-semibold">{pct(c?.alocacao, 0)}</span> : c?.habilitacao ? <span aria-hidden>{c.habilitacao.situacao === 'ok' ? '✓' : c.habilitacao.situacao === 'vencendo' ? '!' : '×'}</span> : <span aria-hidden>·</span>;
+                      const cls = `w-full h-11 rounded-control border ${at && estado !== 'vencendo' ? 'border-2' : ''} ${e.classe} grid place-items-center`;
                       return (
                         <td key={ct.id} className="p-0">
                           {c || podeGerir ? (
@@ -306,7 +307,7 @@ function AbaHabilitacoes() {
               <li key={hb.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 border-t border-border first:border-t-0">
                 <span className="flex-[1_1_220px] min-w-0 flex flex-col">
                   <span className="font-medium break-words">{hb.colaborador?.nome ?? 'Colaborador'} · {hb.descricao}</span>
-                  <span className="text-caption text-ink-3">{hb.centroNome ?? 'Centro'} · {hb.situacao === 'vencida' ? 'venceu em' : 'vence em'} <span className="mono">{data(hb.validade)}</span></span>
+                  <span className="text-caption text-ink-2">{hb.centroNome ?? 'Centro'} · {hb.situacao === 'vencida' ? 'venceu em' : 'vence em'} <span className="tnum">{data(hb.validade)}</span></span>
                 </span>
                 <SituacaoHabPill situacao={hb.situacao} />
                 {podeGerir && <Button tamanho="sm" icone={RefreshCw} onClick={() => setModal({ tipo: 'renovar', hab: hb })}>Renovar</Button>}
@@ -356,8 +357,8 @@ function AbaDisponibilidade() {
   const linha = 'flex flex-wrap items-center gap-x-4 gap-y-1.5 px-5 py-3 border-t border-border first:border-t-0';
   const Num = ({ rotulo, valor }: { rotulo: string; valor: ReactNode }) => (
     <span className="flex flex-col items-end min-w-[64px]">
-      <span className="mono text-[14px] font-semibold">{valor}</span>
-      <span className="text-[11.5px] text-ink-3">{rotulo}</span>
+      <span className="tnum text-[14px] font-semibold">{valor}</span>
+      <span className="text-[13px] text-ink-2">{rotulo}</span>
     </span>
   );
   return (
@@ -383,10 +384,10 @@ function AbaDisponibilidade() {
                 {q.data.colaboradores.map((c) => (
                   <li key={c.colaborador.id} className={linha}>
                     <span className="flex-[1_1_240px] min-w-0 flex flex-col">
-                      <Link to={`/colaboradores/${c.colaborador.id}`} className="font-medium text-ink-1 no-underline hover:underline truncate">{c.colaborador.nome}</Link>
-                      <span className={`text-[13px] ${c.diasAusente ? 'text-ink-1' : 'text-ink-3'}`}>{fraseDisponibilidade({ nome: c.colaborador.nome, jornada: c.jornada, diasUteis: c.diasUteis, diasAusente: c.diasAusente, horasDisponiveis: c.horasDisponiveis })}</span>
+                      <Link to={`/colaboradores/${c.colaborador.id}`} className="inline-flex items-center min-h-11 self-start break-words font-medium text-ink-1 no-underline hover:underline">{c.colaborador.nome}</Link>
+                      <span className={`text-[13px] ${c.diasAusente ? 'text-ink-1' : 'text-ink-2'}`}>{fraseDisponibilidade({ nome: c.colaborador.nome, jornada: c.jornada, diasUteis: c.diasUteis, diasAusente: c.diasAusente, horasDisponiveis: c.horasDisponiveis })}</span>
                       {c.ausencias.length > 0 && (
-                        <span className="flex flex-wrap gap-1.5 mt-1">{c.ausencias.map((a) => <span key={a.id} className="inline-flex items-center gap-1"><TipoAusenciaPill tipo={a.tipo} /><span className="mono text-caption text-ink-3">{periodo(a)}</span></span>)}</span>
+                        <span className="flex flex-wrap gap-1.5 mt-1">{c.ausencias.map((a) => <span key={a.id} className="inline-flex items-center gap-1"><TipoAusenciaPill tipo={a.tipo} /><span className="tnum text-caption text-ink-2">{periodo(a)}</span></span>)}</span>
                       )}
                     </span>
                     <span className="flex gap-3 flex-wrap">
@@ -413,13 +414,13 @@ function AbaDisponibilidade() {
                   return (
                     <li key={c.centroId} className={linha}>
                       <span className="flex-[1_1_240px] min-w-0 flex flex-col">
-                        <Link to={`/centros-trabalho/${c.centroId}`} className="font-medium text-ink-1 no-underline hover:underline truncate">{c.nome}</Link>
+                        <Link to={`/centros-trabalho/${c.centroId}`} className="inline-flex items-center min-h-11 self-start break-words font-medium text-ink-1 no-underline hover:underline">{c.nome}</Link>
                         <span className="text-[13px] text-ink-2">{fraseCentro({ nome: c.nome, cadastro: c.horasExpedienteCadastro, reais: c.horasDisponiveisReais })}</span>
                       </span>
                       <span className="flex gap-3 items-center flex-wrap">
                         <Num rotulo="cadastro" valor={h(c.horasExpedienteCadastro)} />
                         <Num rotulo="real" valor={h(c.horasDisponiveisReais)} />
-                        <Pill tom={Math.abs(dif) < 0.05 ? 'ok' : dif < 0 ? 'warn' : 'info'}>{Math.abs(dif) < 0.05 ? 'igual' : `${dif < 0 ? '−' : '+'}${h(Math.abs(dif))}`}</Pill>
+                        <Pill tom={Math.abs(dif) < 0.05 ? 'ok' : dif < 0 ? 'warn' : 'neutral'}>{Math.abs(dif) < 0.05 ? 'igual' : `${dif < 0 ? '−' : '+'}${h(Math.abs(dif))}`}</Pill>
                       </span>
                     </li>
                   );
@@ -485,16 +486,16 @@ function LinhaProd({ item, nome, link, eficiencia }: { item: ProdCentro | ProdCo
   return (
     <li className="flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-3 border-t border-border first:border-t-0">
       <span className="flex-[1_1_200px] min-w-0 flex flex-col">
-        <Link to={link} className="font-medium text-ink-1 no-underline hover:underline truncate">{nome}</Link>
-        <span className="text-caption text-ink-3">
+        <Link to={link} className="inline-flex items-center min-h-11 self-start break-words font-medium text-ink-1 no-underline hover:underline">{nome}</Link>
+        <span className="text-caption text-ink-2">
           {ultimo ? `${num(ultimo.horasApontadas, 1)} h apontadas de ${num(ultimo.horasDisponiveis, 1)} h no último mês` : 'Sem dados'}
           {eficiencia && ` · tabela ${pct(eficiencia, 0)}`}
         </span>
       </span>
       <BarrasMeses meses={item.meses} eficiencia={eficiencia} rotulo={`Produtividade de ${nome} por mês`} />
       <span className="flex flex-col items-end min-w-[64px]">
-        <span className="mono text-[18px] font-bold"><Pill tom={tomProdutividade(item.atual, eficiencia)} icone={Gauge}>{pct(item.atual, 0)}</Pill></span>
-        <span className="text-[11.5px] text-ink-3">atual</span>
+        <span className="tnum text-[18px] font-bold"><Pill tom={tomProdutividade(item.atual, eficiencia)} icone={Gauge}>{pct(item.atual, 0)}</Pill></span>
+        <span className="text-[13px] text-ink-2">atual</span>
       </span>
       <span className="flex flex-wrap gap-2">
         <Pill tom={item.refugo ? 'bad' : 'neutral'} icone={Recycle} titulo="Peças refugadas no período">{item.refugo} refugo</Pill>

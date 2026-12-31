@@ -129,7 +129,7 @@ export function AusenciaModal({ ausencia, inicial, colaboradores, onFechar }: { 
           <TextField label="Fim" type="date" required value={f.fim} min={f.inicio} onChange={(v) => setF({ ...f, fim: v })} erro={tentou ? erroDatas : null} hint={dias ? `${dias} ${dias === 1 ? 'dia' : 'dias'} corridos` : undefined} />
         </div>
         <TextArea label="Observação" value={f.observacao} onChange={(v) => setF({ ...f, observacao: v })} rows={2} hint="Opcional. Ex.: curso de NR-12 no SENAI." />
-        <p className="m-0 text-caption text-ink-3">Nos dias úteis fora, os centros onde a pessoa trabalha perdem capacidade, e a agenda e o apontamento recusam a escala.</p>
+        <p className="m-0 text-caption text-ink-2">Nos dias úteis fora, os centros onde a pessoa trabalha perdem capacidade, e a agenda e o apontamento recusam a escala.</p>
         <ErroForm erro={salvar.error ?? del.error} />
         <button type="submit" hidden />
       </form>
@@ -155,9 +155,9 @@ export function LegendaMatriz() {
     <ul className="m-0 p-0 list-none flex flex-wrap gap-x-4 gap-y-1.5 text-caption text-ink-2" aria-label="Legenda da matriz">
       {estados.map((e) => (
         <li key={e} className="inline-flex items-center gap-1.5">
-          <span className={`size-3.5 rounded-[5px] border ${ESTADO_CELULA[e].classe}`} aria-hidden />
+          <span className={`size-3.5 rounded border ${ESTADO_CELULA[e].classe}`} aria-hidden />
           {ESTADO_CELULA[e].rotulo}
-          {e === 'sem_habilitacao' && <span className="text-ink-3">(alocado)</span>}
+          {e === 'sem_habilitacao' && <span className="text-ink-2">(alocado)</span>}
         </li>
       ))}
     </ul>
@@ -254,7 +254,7 @@ export function HabilitacaoModal({
           <TextField label="Validade" type="date" required value={f.validade} min={f.emissao} onChange={(v) => setF({ ...f, validade: v })} erro={e('validade')} />
         </div>
         <TextField label="Documento" value={f.documento} onChange={(v) => setF({ ...f, documento: v })} placeholder="Nº do certificado ou link" hint="Opcional." />
-        {renovar && habilitacao && <p className="m-0 text-caption text-ink-3">A validade anterior era {data(habilitacao.validade)}. Ao renovar, a pessoa volta a poder ser escalada.</p>}
+        {renovar && habilitacao && <p className="m-0 text-caption text-ink-2">A validade anterior era {data(habilitacao.validade)}. Ao renovar, a pessoa volta a poder ser escalada.</p>}
         <ErroForm erro={salvar.error ?? del.error} />
         <button type="submit" hidden />
       </form>
@@ -282,7 +282,7 @@ export function CelulaModal({
     <Modal aberto onFechar={onFechar} titulo={`${colaborador.nome.split(' ')[0]} no ${centro.nome}`} rodape={<><Button onClick={onFechar}>Fechar</Button>{podeGerir && <Button variante="primario" icone={ShieldPlus} onClick={onNova}>Adicionar habilitação</Button>}</>}>
       <div className="flex flex-wrap items-center gap-2">
         <EstadoCelulaPill estado={estado} />
-        <Pill tom={alocado ? 'steel' : 'neutral'}>{alocado ? `Alocado ${pct(celula?.alocacao, 0)}` : 'Não alocado'}</Pill>
+        <Pill tom="neutral">{alocado ? `Alocado ${pct(celula?.alocacao, 0)}` : 'Não alocado'}</Pill>
       </div>
       {estado === 'sem_habilitacao' && <Aviso tom="bad" titulo="Alocado sem habilitação">{colaborador.nome.split(' ')[0]} está alocado aqui, mas não tem habilitação cadastrada. A agenda e o apontamento vão recusar a escala.</Aviso>}
       {estado === 'vencida' && alocado && <Aviso tom="bad" titulo="Habilitação vencida">Renove para a pessoa voltar a ser escalada nesse centro.</Aviso>}
@@ -293,10 +293,10 @@ export function CelulaModal({
       ) : (
         <ul className="m-0 p-0 list-none flex flex-col gap-2">
           {habilitacoes.map((h) => (
-            <li key={h.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3 rounded-[14px] bg-surface-2">
+            <li key={h.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3 rounded-button bg-surface-2">
               <span className="flex-[1_1_180px] min-w-0 flex flex-col">
                 <span className="font-medium break-words">{h.descricao}</span>
-                <span className="text-caption text-ink-3">emitida <span className="mono">{data(h.emissao)}</span> · vale até <span className="mono">{data(h.validade)}</span></span>
+                <span className="text-caption text-ink-2">emitida <span className="tnum">{data(h.emissao)}</span> · vale até <span className="tnum">{data(h.validade)}</span></span>
               </span>
               <SituacaoHabPill situacao={h.situacao} />
               {podeGerir && (

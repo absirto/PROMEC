@@ -12,16 +12,15 @@ import { VINCULO } from '../lib/rotulos';
 import { FormHeader, NavSecoes, Secao, span } from '../components/Form';
 import { NumberField, Segmented, TextField, Toggle } from '../components/Field';
 import { Button } from '../components/Button';
-import { GlassPanel } from '../components/GlassPanel';
 import { CompositionBar } from '../components/CompositionBar';
 import { Card } from '../components/Card';
-import { Carregando, ErroEstado } from '../components/EmptyState';
+import { Aviso, Carregando, ErroEstado } from '../components/EmptyState';
 import { Pill } from '../components/Pill';
 import { Modal } from '../components/Modal';
 import { useTitulo } from '../layout/titulo';
 import { Mascara } from '../components/Mascara';
 import {
-  DIAS_SEMANA, TIPO_AUSENCIA, custoAoVivo, encargosDoVinculo, h, hojeISO, horasNoMes, periodo, previaEncargos, somarDias,
+  DIAS_SEMANA, custoAoVivo, encargosDoVinculo, h, hojeISO, horasNoMes, periodo, previaEncargos, somarDias,
   type Ausencia, type ColaboradorRH, type Habilitacao, type ParametrosRH
 } from '../features/rh/rh';
 import { useAusencias, useHabilitacoes } from '../features/rh/queries';
@@ -139,10 +138,9 @@ export default function ColaboradorForm() {
       <FormHeader
         voltar={{ to: '/colaboradores', rotulo: 'Funcionários' }}
         iniciais={iniciais(f.nome || 'Novo')}
-        cor="linear-gradient(135deg, #2A6AA3, #15395A)"
         titulo={novo ? 'Novo funcionário' : f.nome}
         lead="Salário, encargos e benefícios viram custo-hora na hora. O valor entra nos centros onde a pessoa trabalha."
-        pills={!novo && <>{f.ativo ? <Pill tom="ok">Ativo</Pill> : <Pill tom="neutral">Inativo</Pill>}<Pill tom="neutral">{VINCULO[f.vinculo]}</Pill>{f.turno && <Pill tom="steel">{f.turno}</Pill>}</>}
+        pills={!novo && <>{f.ativo ? <Pill tom="ok">Ativo</Pill> : <Pill tom="neutral">Inativo</Pill>}<Pill tom="neutral">{VINCULO[f.vinculo]}</Pill>{f.turno && <Pill tom="neutral">{f.turno}</Pill>}</>}
         acoes={
           <>
             {!novo && f.ativo && <Button variante="perigo" icone={UserX} onClick={() => setInativar(true)}>Inativar</Button>}
@@ -169,8 +167,8 @@ export default function ColaboradorForm() {
               <TextField className={span(2)} label="Turno" value={f.turno} onChange={(v) => set('turno', v)} placeholder="Manhã, 7h às 16h" />
               <div className={`${span(2)} flex flex-col gap-1.5 min-w-0`}>
                 <span className="text-[13.5px] font-medium text-ink-2">Horas disponíveis em {mesNome(mes)}</span>
-                <span className="mono h-11 flex items-center text-[18px] font-bold text-primary-text" aria-live="polite">{h(horasDisp)}</span>
-                <span className="text-caption text-ink-3">
+                <span className="tnum h-11 flex items-center text-[18px] font-bold text-primary-text" aria-live="polite">{h(horasDisp)}</span>
+                <span className="text-caption text-ink-2">
                   {disp.diasAusente ? `${disp.diasAusente} ${disp.diasAusente === 1 ? 'dia' : 'dias'} fora de ${disp.diasUteis} úteis` : `${disp.diasUteis} dias úteis`}
                   {!salvoIgual && ' · prévia sem feriados'}
                 </span>
@@ -198,7 +196,7 @@ export default function ColaboradorForm() {
                 <NumberField className={span(3)} label={f.vinculo === 'PJ' || f.vinculo === 'SOCIO' ? 'Valor mensal' : 'Salário'} prefixo="R$" value={f.salario} onChange={(v) => set('salario', v)} />
                 <NumberField className={span(3)} label="Benefícios" prefixo="R$" value={f.beneficios} onChange={(v) => set('beneficios', v)} hint="Vale-refeição, transporte, plano de saúde" />
                 <div className={span(6)}>
-                  <Segmented<ModoEncargos> label="Encargos" tamanho="sm" value={f.modoEncargos} onChange={(v) => set('modoEncargos', v)} opcoes={[{ valor: 'percentual', rotulo: '% do salário' }, { valor: 'valor', rotulo: 'Valor em R$' }]} />
+                  <Segmented<ModoEncargos> label="Encargos" value={f.modoEncargos} onChange={(v) => set('modoEncargos', v)} opcoes={[{ valor: 'percentual', rotulo: '% do salário' }, { valor: 'valor', rotulo: 'Valor em R$' }]} />
                 </div>
                 {f.modoEncargos === 'percentual' ? (
                   <>
@@ -206,9 +204,9 @@ export default function ColaboradorForm() {
                       hint={f.encargosPercentual === '' ? `Vazio usa o padrão do vínculo (${pct(padrao, 0)}).` : 'INSS, FGTS, férias e 13º provisionados'} />
                     <div className={`${span(3)} flex flex-col gap-1.5 justify-center`}>
                       <span className="text-[13.5px] font-medium text-ink-2">Prévia</span>
-                      <span className="mono text-[15px] font-semibold" aria-live="polite">{previa.texto}</span>
+                      <span className="tnum text-[15px] font-semibold" aria-live="polite">{previa.texto}</span>
                       {f.encargosPercentual !== '' && Number(f.encargosPercentual) !== Number(padrao) && (
-                        <button type="button" className="self-start text-caption font-semibold text-primary-text hover:underline" onClick={() => set('encargosPercentual', '')}>Voltar ao padrão {VINCULO[f.vinculo]} ({pct(padrao, 0)})</button>
+                        <button type="button" className="self-start inline-flex items-center min-h-11 text-left text-caption font-semibold text-primary-text hover:underline" onClick={() => set('encargosPercentual', '')}>Voltar ao padrão {VINCULO[f.vinculo]} ({pct(padrao, 0)})</button>
                       )}
                     </div>
                   </>
@@ -220,10 +218,10 @@ export default function ColaboradorForm() {
           </form>
 
           {!novo && verRh && (
-            <SecaoHabilitacoes colaboradorId={id} nome={f.nome} habs={(habs.data?.itens ?? []).filter((x) => x.colaboradorId === id)} carregando={habs.isLoading} erro={habs.isError}
+            <SecaoHabilitacoes colaboradorId={id} nome={f.nome} habs={(habs.data?.itens ?? []).filter((x) => x.colaboradorId === id)} carregando={habs.isLoading} erro={habs.isError} tentar={() => { habs.refetch(); centros.refetch(); }}
               centros={(centros.data?.itens ?? []).map((c) => ({ id: c.id, nome: c.nome }))} podeGerir={podeRh} />
           )}
-          {!novo && verRh && <SecaoAusencias colaboradorId={id} nome={f.nome} ausencias={minhasAus} carregando={aus.isLoading} erro={aus.isError} podeGerir={podeRh} />}
+          {!novo && verRh && <SecaoAusencias colaboradorId={id} nome={f.nome} ausencias={minhasAus} carregando={aus.isLoading} erro={aus.isError} tentar={() => aus.refetch()} podeGerir={podeRh} />}
           {!novo && q.data?.usuario && (
             <Secao id="comissoes" titulo="Comissões" descricao={`Comissões de venda de ${q.data.usuario.nome}, vindas do Financeiro. Somente leitura.`}>
               {!q.data.comissoes?.length ? (
@@ -231,9 +229,9 @@ export default function ColaboradorForm() {
               ) : (
                 <ul className={`${span(6)} m-0 p-0 list-none flex flex-col gap-1.5`}>
                   {q.data.comissoes.map((c) => (
-                    <li key={c.competencia} className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-[14px] bg-surface-2">
+                    <li key={c.competencia} className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-button bg-surface-2">
                       <span className="text-[14px] capitalize">{competenciaLonga(c.competencia)}</span>
-                      <span className="mono text-[14px] font-semibold">{brl(c.valor)}</span>
+                      <span className="tnum text-[14px] font-semibold">{brl(c.valor)}</span>
                     </li>
                   ))}
                 </ul>
@@ -241,17 +239,17 @@ export default function ColaboradorForm() {
             </Secao>
           )}
         </div>
-        {!salarioOculto && <GlassPanel placa="aco" className="flex-[1_1_320px] max-w-full lg:max-w-[380px] lg:sticky lg:top-24" aria-label="Custo ao vivo">
+        {!salarioOculto && <aside className="card p-5 flex flex-col gap-4 flex-[1_1_320px] max-w-full min-w-0 lg:max-w-[380px] lg:sticky lg:top-24" aria-label="Custo ao vivo">
           <h2 className="m-0 text-[24px] font-bold">Quanto essa pessoa custa</h2>
-          <div className="grid grid-cols-2 gap-2" aria-live="polite">
-            <div className="p-3 rounded-[16px] bg-surface-1">
-              <span className="block text-caption text-ink-3">Custo mensal</span>
-              <span className="mono text-[20px] font-bold">{brl(custo.custoMensal)}</span>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2" aria-live="polite">
+            <div className="min-w-0 p-3 rounded-button bg-surface-2">
+              <span className="block text-caption text-ink-2">Custo mensal</span>
+              <span className="tnum text-[20px] font-bold">{brl(custo.custoMensal)}</span>
             </div>
-            <div className="p-3 rounded-[16px] bg-surface-1">
-              <span className="block text-caption text-ink-3">Custo-hora</span>
-              <span className="mono text-[20px] font-bold text-primary-text">{custo.custoHora ? brl(custo.custoHora) : '—'}</span>
-              <span className="block text-[12px] text-ink-2">mensal ÷ {h(horasDisp)} de {mesNome(mes)}</span>
+            <div className="min-w-0 p-3 rounded-button bg-surface-2">
+              <span className="block text-caption text-ink-2">Custo-hora</span>
+              <span className="tnum text-[20px] font-bold text-primary-text">{custo.custoHora ? brl(custo.custoHora) : '—'}</span>
+              <span className="block text-[13px] text-ink-2">mensal ÷ {h(horasDisp)} de {mesNome(mes)}</span>
             </div>
           </div>
           <CompositionBar
@@ -269,15 +267,15 @@ export default function ColaboradorForm() {
                 <span className="text-[13.5px] text-ink-2">Ainda não está em nenhum centro. Aloque pela ficha do centro de trabalho.</span>
               ) : (
                 q.data.alocacoes.map((a) => (
-                  <Link key={a.centroId} to={`/centros-trabalho/${a.centroId}`} className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-[14px] bg-surface-1 no-underline text-ink-1">
-                    <span className="truncate text-[14px] font-medium">{a.centroNome}</span>
-                    <span className="mono text-[13px]">{pct(a.alocacao, 0)} · {brl(mensal.times(z(a.alocacao)).toString())}</span>
+                  <Link key={a.centroId} to={`/centros-trabalho/${a.centroId}`} className="flex items-center justify-between gap-2 min-h-11 px-3 py-2.5 rounded-button bg-surface-2 no-underline text-ink-1">
+                    <span className="min-w-0 break-words text-[14px] font-medium">{a.centroNome}</span>
+                    <span className="tnum text-[13px] whitespace-nowrap">{pct(a.alocacao, 0)} · {brl(mensal.times(z(a.alocacao)).toString())}</span>
                   </Link>
                 ))
               )}
             </div>
           )}
-        </GlassPanel>}
+        </aside>}
       </div>
       <Modal
         aberto={inativar}
@@ -291,20 +289,20 @@ export default function ColaboradorForm() {
   );
 }
 
-function SecaoHabilitacoes({ colaboradorId, nome, habs, carregando, erro, centros, podeGerir }: { colaboradorId: string; nome: string; habs: Habilitacao[]; carregando: boolean; erro: boolean; centros: { id: string; nome: string }[]; podeGerir: boolean }) {
+function SecaoHabilitacoes({ colaboradorId, nome, habs, carregando, erro, centros, podeGerir, tentar }: { colaboradorId: string; nome: string; habs: Habilitacao[]; carregando: boolean; erro: boolean; tentar: () => void; centros: { id: string; nome: string }[]; podeGerir: boolean }) {
   const [modal, setModal] = useState<{ hab?: Habilitacao; renovar?: boolean } | null>(null);
   return (
     <Secao id="habilitacoes" titulo="Habilitações" descricao="Sem habilitação válida no centro, a alocação, a agenda e o apontamento recusam a pessoa.">
       <div className={`${span(6)} flex flex-col gap-2`}>
-        {carregando ? <p className="m-0 text-ink-2">Carregando habilitações…</p> : erro ? <p className="m-0 text-bad">Não deu para carregar as habilitações agora.</p> : habs.length === 0 ? (
+        {carregando ? <Carregando linhas={2} rotulo="Carregando habilitações" /> : erro ? <Aviso tom="bad" titulo="Não deu para carregar as habilitações agora." acao={<Button onClick={tentar}>Tentar de novo</Button>} /> : habs.length === 0 ? (
           <p className="m-0 text-[14px] text-ink-2">{nome.split(' ')[0] || 'Essa pessoa'} ainda não tem habilitações cadastradas.</p>
         ) : (
           <ul className="m-0 p-0 list-none flex flex-col gap-1.5">
             {habs.map((x) => (
-              <li key={x.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 rounded-[14px] bg-surface-2">
+              <li key={x.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 rounded-button bg-surface-2">
                 <span className="flex-[1_1_200px] min-w-0 flex flex-col">
                   <span className="font-medium break-words">{x.descricao}</span>
-                  <span className="text-caption text-ink-3">{x.centroNome ?? 'Centro'} · vale até <span className="mono">{data(x.validade)}</span></span>
+                  <span className="text-caption text-ink-2">{x.centroNome ?? 'Centro'} · vale até <span className="tnum">{data(x.validade)}</span></span>
                 </span>
                 <SituacaoHabPill situacao={x.situacao} />
                 {podeGerir && <Button tamanho="sm" icone={RefreshCw} onClick={() => setModal({ hab: x, renovar: true })}>Renovar</Button>}
@@ -313,8 +311,8 @@ function SecaoHabilitacoes({ colaboradorId, nome, habs, carregando, erro, centro
           </ul>
         )}
         <div className="flex flex-wrap gap-2">
-          {podeGerir && <Button tamanho="sm" icone={ShieldPlus} onClick={() => setModal({})}>Adicionar habilitação</Button>}
-          <Button tamanho="sm" variante="terciario" to="/rh?aba=habilitacoes">Ver matriz completa</Button>
+          {podeGerir && <Button icone={ShieldPlus} onClick={() => setModal({})}>Adicionar habilitação</Button>}
+          <Button variante="terciario" to="/rh?aba=habilitacoes">Ver matriz completa</Button>
         </div>
       </div>
       {modal && <HabilitacaoModal habilitacao={modal.hab} renovar={modal.renovar} colaboradorId={colaboradorId} colaboradores={[{ id: colaboradorId, nome }]} centros={centros} onFechar={() => setModal(null)} />}
@@ -322,7 +320,7 @@ function SecaoHabilitacoes({ colaboradorId, nome, habs, carregando, erro, centro
   );
 }
 
-function SecaoAusencias({ colaboradorId, nome, ausencias, carregando, erro, podeGerir }: { colaboradorId: string; nome: string; ausencias: Ausencia[]; carregando: boolean; erro: boolean; podeGerir: boolean }) {
+function SecaoAusencias({ colaboradorId, nome, ausencias, carregando, erro, podeGerir, tentar }: { colaboradorId: string; nome: string; ausencias: Ausencia[]; carregando: boolean; erro: boolean; tentar: () => void; podeGerir: boolean }) {
   const [modal, setModal] = useState<{ ausencia?: Ausencia } | null>(null);
   const corte = somarDias(hojeISO(), -90);
   const recentes = ausencias.filter((a) => a.fim >= corte).sort((a, b) => b.inicio.localeCompare(a.inicio));
@@ -330,26 +328,27 @@ function SecaoAusencias({ colaboradorId, nome, ausencias, carregando, erro, pode
   return (
     <Secao id="ausencias" titulo="Ausências" descricao="Férias, afastamentos, treinamentos, faltas e folgas dos últimos 90 dias e as próximas.">
       <div className={`${span(6)} flex flex-col gap-2`}>
-        {carregando ? <p className="m-0 text-ink-2">Carregando ausências…</p> : erro ? <p className="m-0 text-bad">Não deu para carregar as ausências agora.</p> : recentes.length === 0 ? (
+        {carregando ? <Carregando linhas={2} rotulo="Carregando ausências" /> : erro ? <Aviso tom="bad" titulo="Não deu para carregar as ausências agora." acao={<Button onClick={tentar}>Tentar de novo</Button>} /> : recentes.length === 0 ? (
           <p className="m-0 text-[14px] text-ink-2">Nenhuma ausência recente ou marcada.</p>
         ) : (
           <ul className="m-0 p-0 list-none flex flex-col gap-1.5">
             {recentes.map((a) => (
               <li key={a.id}>
-                <button type="button" disabled={!podeGerir} onClick={() => setModal({ ausencia: a })} className="w-full flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 rounded-[14px] bg-surface-2 text-left enabled:hover:shadow-1 disabled:cursor-default" aria-label={`${TIPO_AUSENCIA[a.tipo]?.rotulo ?? a.tipo} ${periodo(a)}${podeGerir ? ', editar' : ''}`}>
+                <button type="button" disabled={!podeGerir} onClick={() => setModal({ ausencia: a })} className="w-full flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 min-h-11 rounded-button bg-surface-2 text-left enabled:hover:shadow-1 disabled:cursor-default">
                   <TipoAusenciaPill tipo={a.tipo} />
-                  <span className="mono text-[13.5px]">{periodo(a)}</span>
+                  <span className="tnum text-[14px]">{periodo(a)}</span>
                   {a.inicio <= hoje && a.fim >= hoje && <Pill tom="warn">Hoje</Pill>}
-                  {a.inicio > hoje && <Pill tom="info">Marcada</Pill>}
-                  {a.observacao && <span className="basis-full text-caption text-ink-3 break-words">{a.observacao}</span>}
+                  {a.inicio > hoje && <Pill tom="neutral">Marcada</Pill>}
+                  {a.observacao && <span className="basis-full text-caption text-ink-2 break-words">{a.observacao}</span>}
+                  {podeGerir && <span className="sr-only">, editar</span>}
                 </button>
               </li>
             ))}
           </ul>
         )}
         <div className="flex flex-wrap gap-2">
-          {podeGerir && <Button tamanho="sm" icone={CalendarPlus} onClick={() => setModal({})}>Registrar ausência</Button>}
-          <Button tamanho="sm" variante="terciario" to="/rh?aba=ausencias">Ver calendário da equipe</Button>
+          {podeGerir && <Button icone={CalendarPlus} onClick={() => setModal({})}>Registrar ausência</Button>}
+          <Button variante="terciario" to="/rh?aba=ausencias">Ver calendário da equipe</Button>
         </div>
       </div>
       {modal && <AusenciaModal ausencia={modal.ausencia} inicial={{ colaboradorId }} colaboradores={[{ id: colaboradorId, nome }]} onFechar={() => setModal(null)} />}

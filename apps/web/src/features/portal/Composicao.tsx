@@ -21,8 +21,8 @@ export function Composicao({ grupos }: { grupos: Grupo[] }) {
               <span className="text-ink-1">{g.rotulo}</span>
             </span>
             <span className="flex items-baseline gap-2 flex-none">
-              <span className="mono text-[12.5px] text-ink-3">{g.pct}%</span>
-              <span className="mono font-semibold">{brl(g.valor)}</span>
+              <span className="tnum text-caption text-ink-2">{g.pct}%</span>
+              <span className="tnum font-semibold">{brl(g.valor)}</span>
             </span>
           </li>
         ))}
@@ -33,7 +33,7 @@ export function Composicao({ grupos }: { grupos: Grupo[] }) {
 
 export function Avatar({ nome, className = '' }: { nome: string; className?: string }) {
   return (
-    <span className={`size-11 rounded-full grid place-items-center font-bold text-sm text-white flex-none ${className}`} style={{ background: 'linear-gradient(135deg, #F5B63D, #E35D14)' }} aria-hidden>
+    <span className={`size-11 rounded-full grid place-items-center font-bold text-sm bg-primary text-primary-on flex-none ${className}`} aria-hidden>
       {iniciais(nome)}
     </span>
   );
@@ -41,10 +41,7 @@ export function Avatar({ nome, className = '' }: { nome: string; className?: str
 
 export function FundoPortal({ children }: { children: ReactNode }) {
   return (
-    <div
-      className="min-h-screen bg-canvas text-ink-1 overflow-x-hidden"
-      style={{ backgroundImage: 'linear-gradient(rgba(60,45,25,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(60,45,25,.06) 1px, transparent 1px)', backgroundSize: '24px 24px' }}
-    >
+    <div className="min-h-screen bg-canvas text-ink-1 overflow-x-hidden">
       <div className="relative mx-auto w-full max-w-[560px] min-h-screen flex flex-col sm:shadow-2 bg-transparent">{children}</div>
     </div>
   );
@@ -83,7 +80,7 @@ export function EstadoPortal({ erro, onTentar }: { erro: unknown; onTentar?: () 
 export function CarregandoPortal() {
   return (
     <FundoPortal>
-      <div className="hero h-[220px]" aria-hidden />
+      <div className="bg-menu h-[220px]" aria-hidden />
       <main className="px-4 -mt-12 flex flex-col gap-3.5" aria-busy="true" aria-label="Carregando">
         <div className="card h-28 skeleton" />
         <div className="card h-56 skeleton" />

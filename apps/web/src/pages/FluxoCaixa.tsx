@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CircleDashed, TriangleAlert } from 'lucide-react';
 import { api } from '../lib/api';
@@ -36,7 +36,17 @@ function passo(bruto: number) {
 
 function Grafico({ pontos, ag, resumo }: { pontos: PontoCaixaApi[]; ag: Agrupamento; resumo: string }) {
   const id = useId().replace(/:/g, '');
-  const W = 900, L = 64, R = 8, T = 16, PH = 240, B = 28;
+  // O desenho usa a largura real da caixa, para a letra do eixo não encolher no celular.
+  const ref = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(900);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const obs = new ResizeObserver(() => el.clientWidth && setW(el.clientWidth));
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  const L = 56, R = 8, T = 16, PH = 240, B = 28;
   const n = pontos.length;
   const sw = (W - L - R) / n;
   const bw = Math.min(sw * 0.62, 44);
@@ -47,14 +57,15 @@ function Grafico({ pontos, ag, resumo }: { pontos: PontoCaixaApi[]; ag: Agrupame
   const ticks: number[] = [];
   for (let t = Math.ceil(esc.min / st) * st; t <= esc.max; t += st) ticks.push(t);
   const cx = (i: number) => L + sw * (i + 0.5);
-  const salto = Math.ceil(n / 8);
+  const salto = Math.ceil(n / Math.max(2, Math.floor((W - L - R) / 64)));
 
   return (
+    <div ref={ref} className="w-full">
     <svg viewBox={`0 0 ${W} ${T + PH + B}`} className="w-full h-auto" role="img" aria-label={resumo}>
       <defs>
         <pattern id={`hz${id}`} width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="12" height="12" fill="#1E1B16" />
-          <rect width="6" height="12" fill="var(--pm-signal)" />
+          <rect width="12" height="12" fill="var(--pm-bad-soft)" />
+          <rect width="6" height="12" fill="var(--pm-bad)" />
         </pattern>
       </defs>
       {pontos.map((p, i) => p.negativo && (
@@ -65,8 +76,8 @@ function Grafico({ pontos, ag, resumo }: { pontos: PontoCaixaApi[]; ag: Agrupame
       ))}
       {ticks.map((t) => (
         <g key={t}>
-          <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke={t === 0 ? 'var(--pm-text-3)' : 'var(--pm-border)'} strokeWidth={t === 0 ? 1.5 : 1} />
-          <text x={L - 8} y={y(t) + 4} textAnchor="end" fontSize="14" fill="var(--pm-text-3)" className="mono">{eixo(t)}</text>
+          <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke={t === 0 ? 'var(--pm-text-2)' : 'var(--pm-border)'} strokeWidth={t === 0 ? 1.5 : 1} />
+          <text x={L - 8} y={y(t) + 4} textAnchor="end" fontSize="13" fill="var(--pm-text-2)" className="tnum">{eixo(t)}</text>
         </g>
       ))}
       {pontos.map((p, i) => (
@@ -74,13 +85,14 @@ function Grafico({ pontos, ag, resumo }: { pontos: PontoCaixaApi[]; ag: Agrupame
           <title>{`${rotuloPeriodo(p.inicio, ag)}: entradas ${brl(p.entradas)}, saídas ${brl(p.saidas)}, saldo ${brl(p.saldoFinal)}`}</title>
           <rect x={L + sw * i} y={T} width={sw} height={PH} fill="transparent" />
           {v[i]!.e > 0 && <rect x={cx(i) - bw / 2} y={y(v[i]!.e)} width={bw} height={Math.max(esc.zero - esc.y(v[i]!.e), 1)} rx={Math.min(4, bw / 3)} fill="var(--pm-ok)" />}
-          {v[i]!.s > 0 && <rect x={cx(i) - bw / 2} y={T + esc.zero} width={bw} height={Math.max(esc.y(-v[i]!.s) - esc.zero, 1)} rx={Math.min(4, bw / 3)} fill="var(--pm-bad)" opacity=".85" />}
-          {i % salto === 0 && <text x={cx(i)} y={T + PH + 20} textAnchor="middle" fontSize="14" fill="var(--pm-text-3)" className="mono">{rotuloPeriodo(p.inicio, ag, true)}</text>}
+          {v[i]!.s > 0 && <rect x={cx(i) - bw / 2} y={T + esc.zero} width={bw} height={Math.max(esc.y(-v[i]!.s) - esc.zero, 1)} rx={Math.min(4, bw / 3)} fill="var(--pm-bad)" />}
+          {i % salto === 0 && <text x={cx(i)} y={T + PH + 20} textAnchor="middle" fontSize="13" fill="var(--pm-text-2)" className="tnum">{rotuloPeriodo(p.inicio, ag, true)}</text>}
         </g>
       ))}
-      <polyline points={v.map((x, i) => `${cx(i)},${y(x.saldo)}`).join(' ')} fill="none" stroke="var(--pm-steel)" strokeWidth="3" strokeLinejoin="round" />
-      {n <= 40 && v.map((x, i) => <circle key={i} cx={cx(i)} cy={y(x.saldo)} r="4.5" fill="var(--pm-surface-1)" stroke={pontos[i]!.negativo ? 'var(--pm-bad)' : 'var(--pm-steel)'} strokeWidth="2.5" />)}
+      <polyline points={v.map((x, i) => `${cx(i)},${y(x.saldo)}`).join(' ')} fill="none" stroke="var(--pm-chart-real)" strokeWidth="3" strokeLinejoin="round" />
+      {n <= 40 && v.map((x, i) => <circle key={i} cx={cx(i)} cy={y(x.saldo)} r="4.5" fill="var(--pm-surface-1)" stroke={pontos[i]!.negativo ? 'var(--pm-bad)' : 'var(--pm-chart-real)'} strokeWidth="2.5" />)}
     </svg>
+    </div>
   );
 }
 
@@ -90,8 +102,8 @@ function Legenda() {
     <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-caption text-ink-2" aria-hidden>
       <span className={item}><span className="size-3 rounded-[3px] bg-ok" />Entradas</span>
       <span className={item}><span className="size-3 rounded-[3px] bg-bad" />Saídas</span>
-      <span className={item}><span className="w-4 h-[3px] rounded bg-steel" />Saldo no fim do período</span>
-      <span className={item}><span className="hazard w-4 h-2 rounded-sm" />Caixa negativo</span>
+      <span className={item}><span className="w-4 h-[3px] rounded bg-chart-real" />Saldo no fim do período</span>
+      <span className={item}><span className="w-4 h-3 rounded-sm bg-bad-soft border-t-4 border-bad" />Caixa negativo</span>
     </div>
   );
 }
@@ -108,7 +120,7 @@ function Realizado({ realizado, pontos, ag }: { realizado: Fluxo['realizado']; p
         <span className="flex-1 h-2 rounded-full bg-surface-3 overflow-hidden">
           <span className="block h-full rounded-full" style={{ width: `${(valor / max) * 100}%`, background: cor }} />
         </span>
-        <span className="mono text-caption w-[104px] text-right flex-none" aria-label={`${rot} ${brl(valor)}`}>{brl(valor)}</span>
+        <span className="tnum text-caption w-[104px] text-right flex-none" ><span className="sr-only">{rot}: </span>{brl(valor)}</span>
       </span>
     );
   return (
@@ -123,12 +135,12 @@ function Realizado({ realizado, pontos, ag }: { realizado: Fluxo['realizado']; p
               <li key={l.inicio} className="grid grid-cols-1 sm:grid-cols-[140px_minmax(0,1fr)_minmax(0,1fr)] gap-x-5 gap-y-2">
                 <span className="text-[14px] font-semibold">{rotuloPeriodo(l.inicio, ag)}</span>
                 <span className="flex flex-col gap-1">
-                  <span className="text-caption text-ink-3">Entradas</span>
+                  <span className="text-caption text-ink-2">Entradas</span>
                   {barra(l.prevE, 'var(--pm-chart-orcado)', 'previsto')}
                   {barra(toNum(l.entradas), 'var(--pm-chart-real)', 'realizado')}
                 </span>
                 <span className="flex flex-col gap-1">
-                  <span className="text-caption text-ink-3">Saídas</span>
+                  <span className="text-caption text-ink-2">Saídas</span>
                   {barra(l.prevS, 'var(--pm-chart-orcado)', 'previsto')}
                   {barra(toNum(l.saidas), 'var(--pm-chart-real)', 'realizado')}
                 </span>
@@ -174,7 +186,6 @@ export default function FluxoCaixa() {
   return (
     <>
       <HeroBand
-        ilustracao="prancheta"
         titulo="Fluxo de caixa"
         texto="Quanto tem no banco hoje e como o saldo deve andar com o que vai entrar e sair: títulos em aberto, OS a entregar e contas fixas."
       >
@@ -182,14 +193,16 @@ export default function FluxoCaixa() {
           <HeroKpi destaque rotulo="Saldo nas contas hoje" valor={q.data ? brl(q.data.saldoAtual) : '—'} sub="somando bancos e caixa da oficina" />
           <HeroKpi
             rotulo="Menor saldo previsto"
-            valor={menor ? <span className={menorNeg ? 'text-[#FF9C8A]' : ''}>{brl(menor.valor)}</span> : '—'}
-            sub={menor ? `${rotuloPeriodo(menor.inicio, ag)}${menorNeg ? ' · abaixo de zero' : ''}` : `até ${data(ate)}`}
+            valor={menor ? brl(menor.valor) : '—'}
+            sub={!menor ? `até ${data(ate)}` : menorNeg ? (
+              <span className="inline-flex items-start gap-1.5"><TriangleAlert className="size-4 mt-px flex-none" aria-hidden />{rotuloPeriodo(menor.inicio, ag)} · abaixo de zero</span>
+            ) : rotuloPeriodo(menor.inicio, ag)}
           />
         </div>
       </HeroBand>
 
       <Card className="p-5 flex flex-col gap-4" aria-labelledby="h-fluxo">
-        <CardHeader id="h-fluxo" titulo="Entradas, saídas e saldo" sub={`Previsto de hoje até ${data(ate)}. Passe o mouse numa barra para ver os valores.`} />
+        <CardHeader id="h-fluxo" titulo="Entradas, saídas e saldo" sub={`Previsto de hoje até ${data(ate)}. Os valores de cada período estão na tabela abaixo.`} />
         <div className="flex flex-wrap gap-x-6 gap-y-3">
           <Segmented label="Agrupar por" tamanho="sm" value={ag} onChange={setAg} opcoes={[{ valor: 'dia', rotulo: 'Dia' }, { valor: 'semana', rotulo: 'Semana' }, { valor: 'mes', rotulo: 'Mês' }]} />
           <Segmented
@@ -210,7 +223,7 @@ export default function FluxoCaixa() {
               <Aviso
                 tom={menorNeg ? 'bad' : 'info'}
                 faixa={menorNeg}
-                titulo={<>O caixa fica mais apertado em {rotuloPeriodo(menor.inicio, ag)}: <span className="mono">{brl(menor.valor)}</span></>}
+                titulo={<>O caixa fica mais apertado em {rotuloPeriodo(menor.inicio, ag)}: <span className="tnum">{brl(menor.valor)}</span></>}
               >
                 {menorNeg
                   ? 'Dá tempo de agir: cobre os títulos vencidos, tente antecipar recebimentos, negocie o vencimento de alguma conta a pagar ou segure as compras que podem esperar.'
@@ -221,10 +234,11 @@ export default function FluxoCaixa() {
               {[30, 60, 90].map((d) => {
                 const v = caixaEm(d);
                 return (
-                  <div key={d} className={`rounded-[18px] px-4 py-3.5 ${v === null ? 'bg-surface-2' : v < 0 ? 'bg-bad-soft' : 'bg-ok-soft'}`}>
-                    <span className="text-[13px] text-ink-2">Caixa previsto em {d} dias</span>
-                    <span className={`mono block text-[22px] font-bold ${v !== null && v < 0 ? 'text-bad' : ''}`}>{v === null ? '—' : brl(v)}</span>
-                    {v === null && <span className="text-caption text-ink-3">aumente o horizonte para ver</span>}
+                  <div key={d} className={`rounded-card px-4 py-3.5 ${v === null ? 'bg-surface-2' : v < 0 ? 'bg-bad-soft' : 'bg-ok-soft'}`}>
+                    <span className="text-[14px] text-ink-2">Caixa previsto em {d} dias</span>
+                    <span className={`tnum block text-[22px] font-bold ${v !== null && v < 0 ? 'text-bad' : ''}`}>{v === null ? '—' : brl(v)}</span>
+                    {v === null && <span className="text-caption text-ink-2">aumente o horizonte para ver</span>}
+                    {v !== null && v < 0 && <span className="inline-flex items-center gap-1.5 text-caption font-semibold text-bad"><TriangleAlert className="size-4" aria-hidden />abaixo de zero</span>}
                   </div>
                 );
               })}
@@ -241,9 +255,9 @@ export default function FluxoCaixa() {
             chave={(p) => p.inicio}
             colunas={[
               { chave: 'p', titulo: 'Período', principal: true, render: (p) => <span className="font-semibold">{rotuloPeriodo(p.inicio, ag)}</span> },
-              { chave: 'e', titulo: 'Entradas', alinhar: 'right', mono: true, render: (p) => <span className="text-ok">{brl(p.entradas)}</span> },
-              { chave: 's', titulo: 'Saídas', alinhar: 'right', mono: true, render: (p) => <span className="text-bad">{toNum(p.saidas) ? `− ${brl(p.saidas)}` : brl(0)}</span> },
-              { chave: 'f', titulo: 'Saldo final', alinhar: 'right', mono: true, render: (p) => <strong className={p.negativo ? 'text-bad' : ''}>{brl(p.saldoFinal)}</strong> },
+              { chave: 'e', titulo: 'Entradas', alinhar: 'right', className: 'tnum', render: (p) => <span className="text-ok">{brl(p.entradas)}</span> },
+              { chave: 's', titulo: 'Saídas', alinhar: 'right', className: 'tnum', render: (p) => <span className="text-bad">{toNum(p.saidas) ? `− ${brl(p.saidas)}` : brl(0)}</span> },
+              { chave: 'f', titulo: 'Saldo final', alinhar: 'right', className: 'tnum', render: (p) => <strong className={p.negativo ? 'text-bad' : ''}>{brl(p.saldoFinal)}</strong> },
               {
                 chave: 'x',
                 titulo: 'Situação',

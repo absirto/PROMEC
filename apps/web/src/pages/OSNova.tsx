@@ -10,9 +10,8 @@ import { SEGMENTO } from '../lib/rotulos';
 import { FormHeader, Secao, span } from '../components/Form';
 import { NumberField, Segmented, Select, SelectField, TextArea, TextField } from '../components/Field';
 import { Button, IconButton } from '../components/Button';
-import { GlassPanel } from '../components/GlassPanel';
 import { MarginRuler } from '../components/MarginRuler';
-import { Aviso } from '../components/EmptyState';
+import { Aviso, ErroEstado } from '../components/EmptyState';
 import { useTitulo } from '../layout/titulo';
 
 interface Op { descricao: string; centroId: string; setupOrcadoHoras: string; cicloOrcadoHorasPorPeca: string }
@@ -111,11 +110,15 @@ export default function OSNova() {
       <FormHeader
         voltar={{ to: '/ordens-servico', rotulo: 'Ordens de Serviço' }}
         iniciais="OS"
-        cor="linear-gradient(135deg, #5B6B7F, #15395A)"
         titulo="Serviço rápido"
         lead={`Para o serviço pequeno, que se resolve no balcão. Até ${brl(limite)} dá para abrir a OS direto; acima disso, o caminho é um orçamento.`}
         acoes={<Button variante="primario" icone={Save} carregando={criar.isPending} onClick={enviar}>Abrir OS</Button>}
       />
+      {(clientes.isError || params.isError) && (
+        <div className="card">
+          <ErroEstado erro={clientes.error ?? params.error} tentar={() => { clientes.refetch(); params.refetch(); }} />
+        </div>
+      )}
       {exige && (
         <Aviso tom="bad" faixa titulo="Esse serviço pede um orçamento" acao={<Button icone={FilePlus2} to={`/orcamentos/novo${f.clienteId ? `?cliente=${f.clienteId}` : ''}`}>Montar um orçamento</Button>}>
           {exige}
@@ -124,7 +127,7 @@ export default function OSNova() {
       <div className="flex flex-wrap gap-5 items-start">
         <form className="flex-[999_1_480px] min-w-0 flex flex-col gap-[18px]" onSubmit={(e) => { e.preventDefault(); enviar(); }} noValidate>
           <Secao id="o-que" titulo="O que vai ser feito">
-            <SelectField className={span(3)} label="Cliente" required value={f.clienteId} onChange={(v) => setF({ ...f, clienteId: v })} vazio="Escolha o cliente" erro={erroCliente}
+            <SelectField className={span(3)} label="Cliente" required value={f.clienteId} onChange={(v) => setF({ ...f, clienteId: v })} vazio={clientes.isLoading ? 'Carregando…' : 'Escolha o cliente'} erro={erroCliente}
               opcoes={(clientes.data?.itens ?? []).filter((c) => c.status === 'ATIVO').map((c) => ({ valor: c.id, rotulo: c.fantasia || c.nome }))} />
             <TextField className={span(3)} label="Serviço" required value={f.titulo} onChange={(v) => setF({ ...f, titulo: v })} erro={erroTitulo} placeholder="Troca de pastilhas e regulagem do freio" />
             <div className={span(6)}>
@@ -169,17 +172,17 @@ export default function OSNova() {
             <TextArea className={span(6)} label="Observações" value={f.observacoes} onChange={(v) => setF({ ...f, observacoes: v })} />
           </Secao>
         </form>
-        <GlassPanel placa="aco" className="flex-[1_1_300px] max-w-full lg:max-w-[360px] lg:sticky lg:top-24" aria-label="Conta do serviço">
-          <h2 className="m-0 text-[24px] font-bold">A conta fecha?</h2>
+        <aside className="card p-5 flex flex-col gap-4 flex-[1_1_300px] max-w-full lg:max-w-[360px] lg:sticky lg:top-24" aria-label="Conta do serviço">
+          <h2 className="m-0 font-display text-title-2">A conta fecha?</h2>
           {previa ? (
             <>
               <div className="grid grid-cols-2 gap-2" aria-live="polite">
-                <div className="p-3 rounded-[16px] bg-surface-1"><span className="block text-caption text-ink-3">Custo previsto</span><span className="mono text-[20px] font-bold">{brl(previa.custoOrcado)}</span></div>
-                <div className="p-3 rounded-[16px] bg-surface-1"><span className="block text-caption text-ink-3">Horas</span><span className="mono text-[20px] font-bold">{toNum(previa.horasOrcadas).toFixed(2).replace('.', ',')} h</span></div>
+                <div className="p-3 rounded-button bg-surface-3"><span className="block text-caption text-ink-2">Custo previsto</span><span className="tnum text-[20px] font-bold">{brl(previa.custoOrcado)}</span></div>
+                <div className="p-3 rounded-button bg-surface-3"><span className="block text-caption text-ink-2">Horas</span><span className="tnum text-[20px] font-bold">{toNum(previa.horasOrcadas).toFixed(2).replace('.', ',')} h</span></div>
               </div>
               {toNum(f.precoFinalLote) > 0 && (
-                <div className="p-3.5 rounded-[18px] bg-surface-1 flex flex-col gap-2">
-                  <div className="flex justify-between items-baseline"><span className="text-[14px] font-medium">Margem que sobra</span><span className="mono text-[24px] font-bold">{pct(previa.margemOrcada)}</span></div>
+                <div className="p-3.5 rounded-button border border-border flex flex-col gap-2">
+                  <div className="flex justify-between items-baseline"><span className="text-[14px] font-medium">Margem que sobra</span><span className="tnum text-[24px] font-bold">{pct(previa.margemOrcada)}</span></div>
                   <MarginRuler efetiva={previa.margemOrcada} minima={p?.margemMinima ?? '0.15'} alvo={p?.margemAlvo ?? '0.2'} />
                 </div>
               )}
@@ -188,7 +191,7 @@ export default function OSNova() {
             <p className="m-0 text-[14px] text-ink-2">Preencha o tempo e o preço para ver a margem.</p>
           )}
           {vigente.isError && <p className="m-0 text-caption text-ink-2">Sem Tabela de Custos vigente, as horas entram sem custo.</p>}
-        </GlassPanel>
+        </aside>
       </div>
     </>
   );

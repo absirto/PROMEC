@@ -44,13 +44,12 @@ export default function Estoque() {
   return (
     <>
       <HeroBand
-        ilustracao="cofre"
         titulo="Estoque"
         texto={!tot ? 'Saldos por local, lotes com certificado e cada movimento com a origem.' : tot.itensAbaixoMinimo ? `${tot.itensAbaixoMinimo} ${tot.itensAbaixoMinimo === 1 ? 'item está' : 'itens estão'} abaixo do mínimo. O ponto de pedido em Compras já sabe quanto pedir.` : 'Tudo acima do mínimo. Cada saída ao custo médio, cada lote com o seu certificado.'}
-        acoes={<><Button variante="vidro" to="/compras">Compras</Button>{podeGerir && <Button variante="primario" icone={Plus} onClick={() => setNovo(true)}>Novo movimento</Button>}</>}
+        acoes={<><Button to="/compras">Compras</Button>{podeGerir && <Button variante="primario" icone={Plus} onClick={() => setNovo(true)}>Novo movimento</Button>}</>}
       />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
-        <Kpi tom="primary" icone={<Wallet className="size-5" aria-hidden />} valor={tot ? brl(tot.valor) : '—'} rotulo="valor em estoque" />
+        <Kpi icone={<Wallet className="size-5" aria-hidden />} valor={tot ? brl(tot.valor) : '—'} rotulo="valor em estoque" />
         <Kpi tom={tot?.itensAbaixoMinimo ? 'warn' : 'ok'} icone={<AlertTriangle className="size-5" aria-hidden />} valor={tot?.itensAbaixoMinimo ?? '—'} rotulo="itens abaixo do mínimo" />
       </div>
       <Abas<Aba> rotulo="Visões do estoque" valor={aba} onChange={setAba} abas={[
@@ -92,12 +91,12 @@ function Saldos() {
           href={(s) => `/itens/${s.item.id}`}
           rotuloLinha={(s) => s.item.descricao}
           colunas={[
-            { chave: 'i', titulo: 'Item', principal: true, render: (s) => <span className="flex flex-col"><span className="font-semibold">{s.item.descricao}</span><span className="mono text-caption text-ink-3">{s.item.codigo} · {s.localNome ?? 'sem saldo em nenhum local'}</span></span> },
-            { chave: 'f', titulo: 'Físico', alinhar: 'right', mono: true, render: (s) => num(s.fisico, 2) },
-            { chave: 'r', titulo: 'Reservado', alinhar: 'right', mono: true, render: (s) => <span className="text-ink-3">{num(s.reservado, 2)}</span> },
-            { chave: 'd', titulo: 'Disponível', alinhar: 'right', mono: true, render: (s) => <strong>{num(s.disponivel, 2)} <span className="text-ink-3 font-normal text-[12px]">{s.item.unidade}</span></strong> },
-            { chave: 'c', titulo: 'Custo médio', alinhar: 'right', mono: true, render: (s) => brl(s.custoMedio) },
-            { chave: 'v', titulo: 'Valor', alinhar: 'right', mono: true, render: (s) => brl(s.valor) },
+            { chave: 'i', titulo: 'Item', principal: true, render: (s) => <span className="flex flex-col"><span className="font-semibold">{s.item.descricao}</span><span className="tnum text-caption text-ink-2">{s.item.codigo} · {s.localNome ?? 'sem saldo em nenhum local'}</span></span> },
+            { chave: 'f', titulo: 'Físico', alinhar: 'right', className: 'tnum', render: (s) => num(s.fisico, 2) },
+            { chave: 'r', titulo: 'Reservado', alinhar: 'right', className: 'tnum', render: (s) => <span className="text-ink-2">{num(s.reservado, 2)}</span> },
+            { chave: 'd', titulo: 'Disponível', alinhar: 'right', className: 'tnum', render: (s) => <strong>{num(s.disponivel, 2)} <span className="text-ink-2 font-normal text-caption">{s.item.unidade}</span></strong> },
+            { chave: 'c', titulo: 'Custo médio', alinhar: 'right', className: 'tnum', render: (s) => brl(s.custoMedio) },
+            { chave: 'v', titulo: 'Valor', alinhar: 'right', className: 'tnum', render: (s) => brl(s.valor) },
             { chave: 's', titulo: 'Situação', render: (s) => <SituacaoPill s={s.situacao} /> }
           ]}
         />
@@ -110,9 +109,9 @@ function Origem({ m }: { m: Movimento }) {
   const o = m.origem;
   if (!o) return null;
   const rot = o.numero ?? o.tipo.toLowerCase();
-  if (o.tipo === 'OS' && o.id) return <Link to={`/ordens-servico/${o.id}`} className="mono">{rot}</Link>;
+  if (o.tipo === 'OS' && o.id) return <Link to={`/ordens-servico/${o.id}`} className="tnum">{rot}</Link>;
   if (o.tipo === 'CENTRO' && o.id) return <Link to={`/centros-trabalho/${o.id}`}>{rot}</Link>;
-  return <span className="mono">{rot}</span>;
+  return <span className="tnum">{rot}</span>;
 }
 
 function Movimentos() {
@@ -141,14 +140,14 @@ function Movimentos() {
                   {sai ? <ArrowUpRight className="size-3.5" /> : <ArrowDownLeft className="size-3.5" />}
                 </span>
                 <span className="flex-[2_1_220px] min-w-0 flex flex-col">
-                  <span className={`font-medium text-[14.5px] ${m.estornado ? 'line-through text-ink-3' : ''}`}>{ROTULO_MOV[m.tipo] ?? m.tipo} · {m.item.descricao}{m.estornado ? ' (estornado)' : ''}</span>
-                  <span className="text-caption text-ink-3">
+                  <span className={`font-medium text-[14.5px] ${m.estornado ? 'line-through text-ink-2' : ''}`}>{ROTULO_MOV[m.tipo] ?? m.tipo} · {m.item.descricao}{m.estornado ? ' (estornado)' : ''}</span>
+                  <span className="text-caption text-ink-2">
                     {nome(m.local as never)}{m.lote ? ` · lote ${typeof m.lote === 'string' ? m.lote : m.lote.codigo}` : ''}{m.origem ? ' · ' : ''}<Origem m={m} />{m.observacao ? ` · ${m.observacao}` : ''}
                   </span>
                 </span>
-                <span className={`mono text-[14px] font-semibold ${sai ? 'text-bad' : 'text-ok'}`}>{sai ? '' : '+'}{num(m.quantidade, 2)} {m.item.unidade ?? ''}</span>
-                <span className="mono text-[13px] text-ink-2 min-w-[90px] text-right">{brl(m.valor)}</span>
-                <span className="mono text-caption text-ink-3 min-w-[130px] text-right">{data(m.data)} · {nome(m.usuario as never)}</span>
+                <span className={`tnum text-[14px] font-semibold ${sai ? 'text-bad' : 'text-ok'}`}>{sai ? '' : '+'}{num(m.quantidade, 2)} {m.item.unidade ?? ''}</span>
+                <span className="tnum text-[13px] text-ink-2 min-w-[90px] text-right">{brl(m.valor)}</span>
+                <span className="tnum text-caption text-ink-2 min-w-[130px] text-right">{data(m.data)} · {nome(m.usuario as never)}</span>
               </li>
             );
           })}
@@ -168,7 +167,7 @@ function Lotes() {
     <Card className="overflow-hidden" aria-label="Lotes">
       <div className="px-4 py-3.5 border-b border-border flex flex-wrap gap-3 items-center">
         <ItemPicker value={itemId} onChange={setItem} vazio="Todos os itens" className="flex-[1_1_280px] max-w-[520px]" />
-        <span className="text-caption text-ink-3">Cada lote guarda o certificado do material. Clique para rastrear onde ele foi parar.</span>
+        <span className="text-caption text-ink-2">Cada lote guarda o certificado do material. Clique para rastrear onde ele foi parar.</span>
       </div>
       {q.isLoading ? <Carregando /> : q.isError ? <ErroEstado erro={q.error} tentar={() => q.refetch()} /> : lotes.length === 0 ? (
         <p className="m-0 p-6 text-ink-2">Nenhum lote ainda. Itens rastreáveis ganham lote no recebimento.</p>
@@ -180,11 +179,11 @@ function Lotes() {
           href={(l) => `/qualidade?aba=rastreabilidade&lote=${l.id}`}
           rotuloLinha={(l) => l.codigo}
           colunas={[
-            { chave: 'c', titulo: 'Lote', principal: true, render: (l) => <span className="flex flex-col"><span className="mono font-semibold">{l.codigo}</span><span className="text-caption text-ink-3">{desc(l.itemId)}</span></span> },
+            { chave: 'c', titulo: 'Lote', principal: true, render: (l) => <span className="flex flex-col"><span className="tnum font-semibold">{l.codigo}</span><span className="text-caption text-ink-2">{desc(l.itemId)}</span></span> },
             { chave: 'f', titulo: 'Fornecedor', render: (l) => nome(l.fornecedor as never) },
-            { chave: 'd', titulo: 'Entrada', mono: true, render: (l) => data(l.data) },
-            { chave: 's', titulo: 'Saldo', alinhar: 'right', mono: true, render: (l) => `${num(l.saldo, 2)} / ${num(l.quantidadeInicial, 2)}` },
-            { chave: 'k', titulo: 'Certificado', render: (l) => (l.certificado ? <span className="mono text-[13px]">{l.certificado.numero}{l.certificado.corrida ? ` · corrida ${l.certificado.corrida}` : ''}{l.certificado.norma ? ` · ${l.certificado.norma}` : ''}</span> : <Pill tom="warn">sem certificado</Pill>) }
+            { chave: 'd', titulo: 'Entrada', className: 'tnum', render: (l) => data(l.data) },
+            { chave: 's', titulo: 'Saldo', alinhar: 'right', className: 'tnum', render: (l) => `${num(l.saldo, 2)} / ${num(l.quantidadeInicial, 2)}` },
+            { chave: 'k', titulo: 'Certificado', render: (l) => (l.certificado ? <span className="tnum text-[13px]">{l.certificado.numero}{l.certificado.corrida ? ` · corrida ${l.certificado.corrida}` : ''}{l.certificado.norma ? ` · ${l.certificado.norma}` : ''}</span> : <Pill tom="warn">sem certificado</Pill>) }
           ]}
         />
       )}
@@ -192,7 +191,7 @@ function Lotes() {
   );
 }
 
-const COR_ABC = { A: 'var(--pm-primary)', B: 'var(--pm-steel)', C: 'var(--pm-chart-orcado)' };
+const COR_ABC = { A: 'var(--pm-chart-1)', B: 'var(--pm-chart-5)', C: 'var(--pm-chart-8)' };
 function CurvaABC() {
   const [meses, setMeses] = useState('3');
   const q = useQuery({ queryKey: ['estoque', 'abc', meses], queryFn: () => api<LinhaABC[] | Lista<LinhaABC>>('/estoque/curva-abc', { query: { meses } }) });
@@ -212,22 +211,22 @@ function CurvaABC() {
               const h = (toNum(l.participacao) / max) * H * 0.9;
               return <rect key={l.id} x={i * bw + bw * 0.15} width={bw * 0.7} y={H - h} height={h} rx="3" fill={COR_ABC[l.classe]} />;
             })}
-            <polyline points={pontos} fill="none" stroke="var(--pm-text-1)" strokeWidth="2" />
+            <polyline points={pontos} fill="none" stroke="var(--pm-chart-margem)" strokeWidth="3" />
           </svg>
           <div className="flex flex-wrap gap-4 text-caption text-ink-2">
             {(['A', 'B', 'C'] as const).map((c) => <span key={c} className="inline-flex items-center gap-1.5"><span className="size-3 rounded" style={{ background: COR_ABC[c] }} />classe {c} · {linhas.filter((l) => l.classe === c).length} itens</span>)}
-            <span className="inline-flex items-center gap-1.5"><span className="w-4 h-0.5 bg-ink-1" />acumulado</span>
+            <span className="inline-flex items-center gap-1.5"><span className="w-4 h-[3px] bg-chart-margem" />acumulado</span>
           </div>
           <DataTable<LinhaABC>
             rotulo="Itens da curva ABC"
             linhas={linhas}
             chave={(l) => l.id}
             colunas={[
-              { chave: 'i', titulo: 'Item', principal: true, render: (l) => <span className="flex flex-col"><span className="font-medium">{l.descricao ?? l.id}</span>{l.codigo && <span className="mono text-caption text-ink-3">{l.codigo}</span>}</span> },
-              { chave: 'v', titulo: 'Consumido', alinhar: 'right', mono: true, render: (l) => brl(l.valor) },
-              { chave: 'p', titulo: 'Participação', alinhar: 'right', mono: true, render: (l) => pct(l.participacao) },
-              { chave: 'a', titulo: 'Acumulado', alinhar: 'right', mono: true, render: (l) => pct(l.acumulado) },
-              { chave: 'c', titulo: 'Classe', render: (l) => <Pill tom={l.classe === 'A' ? 'primary' : l.classe === 'B' ? 'steel' : 'neutral'}>{l.classe}</Pill> }
+              { chave: 'i', titulo: 'Item', principal: true, render: (l) => <span className="flex flex-col"><span className="font-medium">{l.descricao ?? l.id}</span>{l.codigo && <span className="tnum text-caption text-ink-2">{l.codigo}</span>}</span> },
+              { chave: 'v', titulo: 'Consumido', alinhar: 'right', className: 'tnum', render: (l) => brl(l.valor) },
+              { chave: 'p', titulo: 'Participação', alinhar: 'right', className: 'tnum', render: (l) => pct(l.participacao) },
+              { chave: 'a', titulo: 'Acumulado', alinhar: 'right', className: 'tnum', render: (l) => pct(l.acumulado) },
+              { chave: 'c', titulo: 'Classe', render: (l) => <Pill tom={l.classe === 'A' ? 'primary' : 'neutral'}>{l.classe}</Pill> }
             ]}
           />
         </>
@@ -253,7 +252,7 @@ function Consumo() {
               <li key={c.centroId} className="p-3.5 rounded-field bg-surface-2 flex flex-col gap-2">
                 <div className="flex flex-wrap justify-between gap-2 items-baseline">
                   <strong className="text-[15px]">{c.nome}</strong>
-                  <span className="mono text-[13.5px]"><span className="text-ink-3">cadastro {brl(cad)}</span> · consumido <strong>{brl(cons)}</strong> {longe && <Pill tom={rel > 0 ? 'warn' : 'info'}>{rel > 0 ? '+' : ''}{pct(rel, 0)}</Pill>}</span>
+                  <span className="tnum text-[13.5px]"><span className="text-ink-2">cadastro {brl(cad)}</span> · consumido <strong>{brl(cons)}</strong> {longe && <Pill tom={rel > 0 ? 'warn' : 'neutral'}>{rel > 0 ? '+' : ''}{pct(rel, 0)}</Pill>}</span>
                 </div>
                 <div className="flex flex-col gap-1" role="img" aria-label={`Cadastro ${brl(cad)}, consumido ${brl(cons)}`}>
                   <span className="h-2 rounded-full bg-surface-3 overflow-hidden"><span className="block h-full bg-chart-orcado rounded-full" style={{ width: `${(cad / max) * 100}%` }} /></span>
@@ -295,7 +294,7 @@ function Inventario() {
     <Card className="p-5 flex flex-col gap-4" aria-labelledby="h-inv">
       <CardHeader id="h-inv" titulo="Inventário" sub="Conte o que tem na prateleira. As diferenças viram ajustes, com auditoria." />
       <SelectField label="Local" value={localId} onChange={(v) => { setLocal(v); setContado({}); }} vazio="Escolha o local" opcoes={(locais.data ?? []).map((l) => ({ valor: l.id, rotulo: l.nome }))} className="max-w-[360px]" />
-      {localId && (q.isLoading ? <Carregando /> : linhas.length === 0 ? <p className="m-0 text-ink-2">Nenhum item com saldo nesse local.</p> : (
+      {localId && (q.isLoading ? <Carregando /> : q.isError ? <ErroEstado erro={q.error} tentar={() => q.refetch()} /> : linhas.length === 0 ? <p className="m-0 text-ink-2">Nenhum item com saldo nesse local.</p> : (
         <>
           <ul className="m-0 p-0 list-none flex flex-col">
             {linhas.map((s) => {
@@ -303,13 +302,13 @@ function Inventario() {
               const d = c !== undefined && c !== '' ? toNum(c) - toNum(s.fisico) : null;
               return (
                 <li key={s.item.id} className="flex flex-wrap items-center gap-3 py-2.5 border-t border-border first:border-0">
-                  <span className="flex-[2_1_220px] min-w-0 flex flex-col"><span className="font-medium">{s.item.descricao}</span><span className="mono text-caption text-ink-3">{s.item.codigo} · sistema {num(s.fisico, 2)} {s.item.unidade}</span></span>
-                  <label className="campo !min-h-[40px] w-[160px]">
+                  <span className="flex-[2_1_220px] min-w-0 flex flex-col"><span className="font-medium">{s.item.descricao}</span><span className="tnum text-caption text-ink-2">{s.item.codigo} · sistema {num(s.fisico, 2)} {s.item.unidade}</span></span>
+                  <label className="campo w-[160px]">
                     <span className="sr-only">Contado de {s.item.descricao}</span>
-                    <DecimalInput value={c ?? ''} onChange={(v) => setContado({ ...contado, [s.item.id]: v })} className="text-right !h-9" placeholder="contado" />
+                    <DecimalInput value={c ?? ''} onChange={(v) => setContado({ ...contado, [s.item.id]: v })} className="text-right" placeholder="contado" />
                     <span className="un">{s.item.unidade}</span>
                   </label>
-                  <span className={`mono text-[13.5px] w-[150px] text-right ${d === null ? 'text-ink-3' : Math.abs(d) < 1e-9 ? 'text-ok' : d < 0 ? 'text-bad' : 'text-info'}`}>
+                  <span className={`tnum text-[13.5px] w-[150px] text-right ${d === null ? 'text-ink-2' : Math.abs(d) < 1e-9 ? 'text-ok' : d < 0 ? 'text-bad' : 'text-ink-1'}`}>
                     {d === null ? '—' : Math.abs(d) < 1e-9 ? 'confere' : `${d > 0 ? '+' : ''}${num(d, 2)} · ${brl(d * toNum(s.custoMedio))}`}
                   </span>
                 </li>
@@ -317,7 +316,7 @@ function Inventario() {
             })}
           </ul>
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t-2 border-ink-1">
-            <span className="text-[14px]">{difs.length ? <>{difs.length} {difs.length === 1 ? 'diferença' : 'diferenças'} · <strong className={`mono ${saldoDif < 0 ? 'text-bad' : ''}`}>{brl(saldoDif)}</strong></> : 'Nenhuma diferença ainda.'}</span>
+            <span className="text-[14px]">{difs.length ? <>{difs.length} {difs.length === 1 ? 'diferença' : 'diferenças'} · <strong className={`tnum ${saldoDif < 0 ? 'text-bad' : ''}`}>{brl(saldoDif)}</strong></> : 'Nenhuma diferença ainda.'}</span>
             <Button icone={ClipboardCheck} disabled={!Object.values(contado).some((v) => v !== '')} onClick={() => setConfirmar(true)}>Revisar e fechar</Button>
           </div>
         </>
@@ -329,7 +328,7 @@ function Inventario() {
             {difs.map(({ s, d, valor }) => (
               <li key={s.item.id} className="flex justify-between gap-3 py-2 border-t border-border first:border-0 text-[14px]">
                 <span>{s.item.descricao}</span>
-                <span className={`mono ${d < 0 ? 'text-bad' : 'text-info'}`}>{d > 0 ? '+' : ''}{num(d, 2)} {s.item.unidade} · {brl(valor)}</span>
+                <span className={`tnum ${d < 0 ? 'text-bad' : 'text-ink-1'}`}>{d > 0 ? '+' : ''}{num(d, 2)} {s.item.unidade} · {brl(valor)}</span>
               </li>
             ))}
           </ul>

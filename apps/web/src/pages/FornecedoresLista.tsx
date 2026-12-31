@@ -35,13 +35,12 @@ export default function FornecedoresLista() {
   return (
     <>
       <HeroBand
-        ilustracao="prancheta"
-        titulo={<>Fornecedores <span className="mono text-[22px] font-medium opacity-80">{todos.length || ''}</span></>}
-        texto="Quem entrega material e serviço. A nota sobe com entrega no prazo e cai com divergência e não-conformidade."
+        titulo={<>Fornecedores <span className="tnum text-[22px] font-medium text-ink-2">{todos.length || ''}</span></>}
+        texto="Quem entrega material e serviço. A nota sobe com entrega no prazo e cai com divergência e não conformidade."
         acoes={podeGerir && <Button variante="primario" icone={Plus} to="/fornecedores/novo">Novo fornecedor</Button>}
       />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
-        <Kpi tom="steel" icone={<Truck className="size-5" aria-hidden />} valor={n('ATIVO')} rotulo="fornecedores ativos" />
+        <Kpi icone={<Truck className="size-5" aria-hidden />} valor={n('ATIVO')} rotulo="fornecedores ativos" />
         <Kpi tom="warn" icone={<Star className="size-5" aria-hidden />} valor={num(media, 1)} rotulo="avaliação média" />
       </div>
       <Listagem<Filtro>
@@ -71,13 +70,13 @@ export default function FornecedoresLista() {
               { chave: 'n', titulo: 'Fornecedor', principal: true, render: (f) => (
                 <span className="flex flex-col min-w-0">
                   <Link to={`/fornecedores/${f.id}`} className="font-semibold text-ink-1 no-underline hover:underline">{f.fantasia || f.nome}</Link>
-                  <span className="text-caption text-ink-3 truncate">{(f.categorias ?? []).map((c) => TIPO_ITEM[c] ?? c).join(', ')}</span>
+                  <span className="text-caption text-ink-2 break-words">{(f.categorias ?? []).map((c) => TIPO_ITEM[c] ?? c).join(', ')}</span>
                 </span>
               ) },
-              { chave: 'd', titulo: 'CPF ou CNPJ', mono: true, render: (f) => mascaraDocumento(f.tipo, f.documento ?? '') },
+              { chave: 'd', titulo: 'CPF ou CNPJ', className: 'tnum', render: (f) => mascaraDocumento(f.tipo, f.documento ?? '') },
               { chave: 'c', titulo: 'Cidade', render: (f) => (f.cidade ? `${f.cidade}${f.uf ? `/${f.uf}` : ''}` : '—') },
-              { chave: 'p', titulo: 'Prazo médio', alinhar: 'right', mono: true, render: (f) => `${f.prazoMedioDias ?? '—'} dias` },
-              { chave: 'a', titulo: 'Avaliação', render: (f) => <span className="inline-flex items-center gap-2"><Estrelas valor={f.avaliacao} tamanho={14} /><span className="text-caption text-ink-3">{f.entregas} entregas</span></span> },
+              { chave: 'p', titulo: 'Prazo médio', alinhar: 'right', className: 'tnum', render: (f) => `${f.prazoMedioDias ?? '—'} dias` },
+              { chave: 'a', titulo: 'Avaliação', render: (f) => <span className="inline-flex items-center gap-2"><Estrelas valor={f.avaliacao} tamanho={14} /><span className="text-caption text-ink-2">{f.entregas} {f.entregas === 1 ? 'entrega' : 'entregas'}</span></span> },
               { chave: 's', titulo: 'Situação', render: (f) => <StatusClientePill status={f.status} /> }
             ]}
           />

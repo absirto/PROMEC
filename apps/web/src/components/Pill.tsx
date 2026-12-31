@@ -59,7 +59,7 @@ export function StatusTabelaPill({ status, desatualizada }: { status: StatusTabe
     <span className="inline-flex items-center gap-1.5 flex-wrap">
       <Pill tom={t} icone={I} className={status === 'ENCERRADA' ? 'opacity-75' : ''}>
         {l}
-        {desatualizada && <span className="size-2 rounded-full bg-signal ml-0.5" aria-hidden />}
+        {desatualizada && <span className="size-2 rounded-full bg-warn ml-0.5" aria-hidden />}
       </Pill>
       {desatualizada && (
         <Pill tom="warn" icone={TriangleAlert}>
@@ -74,7 +74,7 @@ export function StatusCentroPill({ status }: { status: StatusCentro }) {
   const map: Record<StatusCentro, [string, Tom, LucideIcon]> = {
     ativo: ['Ativo', 'ok', CheckCircle2],
     manutencao: ['Em manutenção', 'warn', Wrench],
-    desativado: ['Desativado', 'neutral', Ban]
+    desativado: ['Inativo', 'neutral', Ban]
   };
   const [l, t, I] = map[status] ?? ['?', 'neutral', CircleDashed];
   return <Pill tom={t} icone={I}>{l}</Pill>;

@@ -5,7 +5,7 @@ import { Clock, Cpu, Plus, TrendingUp, Wrench } from 'lucide-react';
 import { useCentros } from '../lib/queries';
 import type { Centro } from '../lib/types';
 import { brl, horas, toNum } from '../lib/format';
-import { TIPO_CENTRO, corTipoCentro } from '../lib/rotulos';
+import { TIPO_CENTRO } from '../lib/rotulos';
 import { HeroBand } from '../components/HeroBand';
 import { Kpi } from '../components/Card';
 import { Button } from '../components/Button';
@@ -40,15 +40,14 @@ export default function CentrosLista() {
   return (
     <>
       <HeroBand
-        ilustracao="torno"
-        titulo={<>Centros de trabalho <span className="mono text-[22px] font-medium opacity-80">{todos.length || ''}</span></>}
+        titulo={<>Centros de trabalho <span className="tnum text-[22px] font-medium text-ink-2">{todos.length || ''}</span></>}
         texto="Máquinas, boxes, bancadas e células de solda. Cada um tem o seu custo-hora."
         acoes={podeGerir && <Button variante="primario" icone={Plus} to="/centros-trabalho/novo">Novo centro de trabalho</Button>}
       />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
         <Kpi tom="ok" icone={<Cpu className="size-5" aria-hidden />} valor={ativos.length} rotulo="centros produzindo" />
         <Kpi tom="primary" icone={<TrendingUp className="size-5" aria-hidden />} valor={!verCusto ? <Mascara /> : medio === null ? '—' : brl(medio)} rotulo="custo-hora médio na tabela vigente" />
-        <Kpi tom="steel" icone={<Clock className="size-5" aria-hidden />} valor={horas(ativos.reduce((a, c) => a + horasReais(c), 0), 0)} rotulo="horas reais por mês" />
+        <Kpi icone={<Clock className="size-5" aria-hidden />} valor={horas(ativos.reduce((a, c) => a + horasReais(c), 0), 0)} rotulo="horas reais por mês" />
         <Kpi tom="warn" icone={<Wrench className="size-5" aria-hidden />} valor={n('manutencao')} rotulo="em manutenção" />
       </div>
       <Listagem<Filtro>
@@ -60,7 +59,7 @@ export default function CentrosLista() {
           { valor: 'todos', rotulo: 'Todos', n: n('todos') },
           { valor: 'ativo', rotulo: 'Ativos', n: n('ativo') },
           { valor: 'manutencao', rotulo: 'Em manutenção', n: n('manutencao') },
-          { valor: 'desativado', rotulo: 'Desativados', n: n('desativado') }
+          { valor: 'desativado', rotulo: 'Inativos', n: n('desativado') }
         ]}
         filtro={filtro}
         onFiltro={setFiltro}
@@ -95,20 +94,20 @@ export default function CentrosLista() {
                 principal: true,
                 render: (c) => (
                   <span className="flex items-center gap-3">
-                    <span className="size-[38px] rounded-control grid place-items-center text-white font-display font-bold text-[15px] flex-none" style={{ background: corTipoCentro[c.tipo] }}>
-                      {c.nome.split(' ').filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}
+                    <span className="size-[38px] rounded-control grid place-items-center bg-ink-1 text-surface-1 font-display font-bold text-[15px] flex-none" aria-hidden>
+                      {c.nome.replace(/[^\p{L}\s]/gu, '').split(' ').filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}
                     </span>
                     <span className="flex flex-col min-w-0">
                       <Link to={`/centros-trabalho/${c.id}`} className="font-semibold text-ink-1 no-underline hover:underline">{c.nome}</Link>
-                      <span className="mono text-caption text-ink-3">{c.codigo}</span>
+                      <span className="tnum text-caption text-ink-2">{c.codigo}</span>
                     </span>
                   </span>
                 )
               },
               { chave: 'tipo', titulo: 'Tipo', render: (c) => TIPO_CENTRO[c.tipo] },
-              { chave: 'op', titulo: 'Operador', render: (c) => (c.operadores.length ? c.operadores.map((o) => o.nome.split(' ')[0]).join(', ') : <span className="text-ink-3">ninguém alocado</span>) },
-              { chave: 'h', titulo: 'Horas reais', alinhar: 'right', mono: true, render: (c) => horas(horasReais(c), 0) },
-              { chave: 'ch', titulo: 'Custo-hora cheio', alinhar: 'right', mono: true, render: (c) => (!verCusto ? <Mascara /> : c.custoHoraVigente ? <strong>{brl(c.custoHoraVigente)}</strong> : <span className="text-warn text-[13px] font-sans" title={c.aviso ?? undefined}>{c.aviso ?? 'sem tabela'}</span>) },
+              { chave: 'op', titulo: 'Operador', render: (c) => (c.operadores.length ? c.operadores.map((o) => o.nome.split(' ')[0]).join(', ') : <span className="text-ink-2">ninguém alocado</span>) },
+              { chave: 'h', titulo: 'Horas reais', alinhar: 'right', className: 'tnum', render: (c) => horas(horasReais(c), 0) },
+              { chave: 'ch', titulo: 'Custo-hora cheio', alinhar: 'right', className: 'tnum', render: (c) => (!verCusto ? <Mascara /> : c.custoHoraVigente ? <strong>{brl(c.custoHoraVigente)}</strong> : <span className="inline-block max-w-[260px] text-warn text-[13px]" title={c.aviso ?? undefined}>{c.aviso ?? 'sem tabela'}</span>) },
               { chave: 's', titulo: 'Situação', render: (c) => <StatusCentroPill status={c.status} /> }
             ]}
           />

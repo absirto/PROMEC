@@ -139,9 +139,8 @@ export default function CotacaoDetalhe() {
   return (
     <>
       <HeroBand
-        ilustracao="prancheta"
         sobretitulo={
-          <Link to="/compras?aba=cotacoes" className="inline-flex items-center gap-1.5 text-[#FFC08F] no-underline hover:underline">
+          <Link to="/compras?aba=cotacoes" className="inline-flex items-center gap-1.5 min-h-11 text-primary-text no-underline hover:underline">
             <ArrowLeft className="size-4" aria-hidden /> Compras · cotação
           </Link>
         }
@@ -174,7 +173,7 @@ export default function CotacaoDetalhe() {
 
       <Card className="p-4 sm:p-5 flex flex-col gap-4">
         <CardHeader titulo="Comparativo" sub="Nota de 0 a 100%: 60% preço com frete, 25% prazo e 15% avaliação do fornecedor." />
-        <div className="relative overflow-x-auto max-w-full">
+        <div className="relative overflow-x-auto max-w-full" tabIndex={0} role="region" aria-label="Tabela do comparativo, role para o lado">
           <table className="w-full min-w-[560px] border-separate border-spacing-0 text-[14.5px]" aria-label="Comparativo de fornecedores">
             <thead>
               <tr>
@@ -199,15 +198,16 @@ export default function CotacaoDetalhe() {
                   <th scope="row" className="text-left font-normal p-3 border-b border-border bg-surface-1 sticky left-0">
                     <span className="flex flex-col">
                       <span className="font-semibold">{i.descricao}</span>
-                      <span className="mono text-caption text-ink-3">{num(i.quantidade, toNum(i.quantidade) % 1 ? 2 : 0)} {i.unidade ?? ''}{i.custoMedio ? ` · médio ${brl(i.custoMedio)}` : ''}</span>
+                      <span className="tnum text-caption text-ink-2">{num(i.quantidade, toNum(i.quantidade) % 1 ? 2 : 0)} {i.unidade ?? ''}{i.custoMedio ? ` · médio ${brl(i.custoMedio)}` : ''}</span>
                     </span>
                   </th>
                   {fornecedores.map((f) => {
                     const v = toNum(rasc[f.id]?.precos[i.itemId]);
                     const melhor = v > 0 && respostasVivas.length > 1 && Math.abs(v - (menorItem.get(i.itemId) ?? 0)) < 1e-9;
                     return (
-                      <td key={f.id} className={`mono text-right p-3 border-b border-border ${melhor ? 'text-ok font-semibold' : ''}`}>
-                        {v > 0 ? brl(v) : <span className="text-ink-3">—</span>}
+                      <td key={f.id} className={`tnum text-right p-3 border-b border-border ${melhor ? 'text-ok font-semibold' : ''}`}>
+                        {melhor && <CheckCircle2 className="inline size-3.5 mr-1 align-[-2px]" aria-hidden />}
+                        {v > 0 ? brl(v) : <span className="text-ink-2">—</span>}
                         {melhor && <span className="sr-only"> (menor preço)</span>}
                       </td>
                     );
@@ -216,14 +216,14 @@ export default function CotacaoDetalhe() {
               ))}
               <tr>
                 <th scope="row" className="text-left font-normal p-3 border-b border-border text-ink-2 sticky left-0 bg-surface-1">Frete</th>
-                {fornecedores.map((f) => <td key={f.id} className="mono text-right p-3 border-b border-border">{rasc[f.id]?.frete ? brl(rasc[f.id]!.frete) : '—'}</td>)}
+                {fornecedores.map((f) => <td key={f.id} className="tnum text-right p-3 border-b border-border">{rasc[f.id]?.frete ? brl(rasc[f.id]!.frete) : '—'}</td>)}
               </tr>
               <tr>
                 <th scope="row" className="text-left font-normal p-3 border-b border-border text-ink-2 sticky left-0 bg-surface-1">Prazo</th>
                 {fornecedores.map((f) => {
                   const r = posicao.get(f.id);
                   return (
-                    <td key={f.id} className={`mono text-right p-3 border-b border-border ${r?.melhorPrazo && ranking.length > 1 ? 'text-ok font-semibold' : ''}`}>
+                    <td key={f.id} className={`tnum text-right p-3 border-b border-border ${r?.melhorPrazo && ranking.length > 1 ? 'text-ok font-semibold' : ''}`}>
                       {rasc[f.id]?.prazo ? `${rasc[f.id]!.prazo} dias` : '—'}
                     </td>
                   );
@@ -234,17 +234,17 @@ export default function CotacaoDetalhe() {
                 {fornecedores.map((f) => {
                   const r = posicao.get(f.id);
                   return (
-                    <td key={f.id} className={`mono text-right p-3 ${r?.posicao === 1 ? 'bg-primary-soft' : ''}`}>
+                    <td key={f.id} className={`tnum text-right p-3 ${r?.posicao === 1 ? 'bg-primary-soft' : ''}`}>
                       {r ? (
                         <span className="flex flex-col items-end gap-0.5">
                           <strong className={`text-[17px] ${r.melhorPreco && ranking.length > 1 ? 'text-ok' : ''}`}>{brl(r.total)}</strong>
-                          <span className="text-caption text-ink-3">nota {pct(r.nota, 0)}</span>
+                          <span className="text-caption text-ink-2">nota {pct(r.nota, 0)}</span>
                           {ranking.length > 1 && (r.melhorPreco || r.melhorPrazo) && (
                             <span className="font-sans text-caption text-ok">{[r.melhorPreco && 'melhor preço', r.melhorPrazo && 'melhor prazo'].filter(Boolean).join(' · ')}</span>
                           )}
                         </span>
                       ) : (
-                        <span className="text-ink-3 font-sans text-caption">sem resposta completa</span>
+                        <span className="text-ink-2 font-sans text-caption">sem resposta completa</span>
                       )}
                     </td>
                   );
@@ -256,7 +256,7 @@ export default function CotacaoDetalhe() {
       </Card>
 
       <section aria-labelledby="t-respostas" className="flex flex-col gap-3">
-        <h2 id="t-respostas" className="m-0 font-sans text-headline">Respostas dos fornecedores</h2>
+        <h2 id="t-respostas" className="m-0 font-display text-title-2">Respostas dos fornecedores</h2>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-3">
           {fornecedores.map((f) => {
             const r = rasc[f.id] ?? deResposta(c, f.id);
@@ -271,12 +271,12 @@ export default function CotacaoDetalhe() {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="flex flex-col min-w-0">
                     <h3 id={`f-${f.id}`} className="m-0 font-sans text-[17px] font-semibold">{f.nome}</h3>
-                    <span className="flex flex-wrap items-center gap-x-2 text-caption text-ink-3">
+                    <span className="flex flex-wrap items-center gap-x-2 text-caption text-ink-2">
                       <Estrelas valor={f.avaliacao} tamanho={13} />
                       {f.prazoMedioDias !== undefined && <span>costuma entregar em {f.prazoMedioDias} dias</span>}
                     </span>
                   </div>
-                  {pos ? <Pill tom={ehLider ? 'primary' : 'neutral'}>{pos.posicao}º · {pct(pos.nota, 0)}</Pill> : <Pill tom="info">{salva ? 'incompleta' : 'esperando'}</Pill>}
+                  {pos ? <Pill tom={ehLider ? 'primary' : 'neutral'}>{pos.posicao}º · {pct(pos.nota, 0)}</Pill> : <Pill tom="neutral">{salva ? 'incompleta' : 'esperando'}</Pill>}
                 </div>
                 <fieldset disabled={decidida} className="m-0 p-0 border-0 flex flex-col gap-2.5 min-w-0">
                   <legend className="sr-only">Preços de {f.nome}</legend>
@@ -298,7 +298,7 @@ export default function CotacaoDetalhe() {
                 </fieldset>
                 <div className="flex items-baseline justify-between gap-2 rounded-field bg-surface-2 px-3 py-2">
                   <span className="text-[13px] text-ink-2">Total com frete</span>
-                  <span className="mono font-bold text-[18px]">{viva ? brl(viva.itens + viva.frete) : '—'}</span>
+                  <span className="tnum font-bold text-[18px]">{viva ? brl(viva.itens + viva.frete) : '—'}</span>
                 </div>
                 {!decidida && (
                   <div className="flex flex-wrap gap-2">
@@ -333,7 +333,7 @@ export default function CotacaoDetalhe() {
                     </Button>
                   </div>
                 )}
-                {incompleta && !decidida && <span className="text-caption text-ink-3">Preencha o preço de todos os itens e o prazo para entrar no comparativo.</span>}
+                {incompleta && !decidida && <span className="text-caption text-ink-2">Preencha o preço de todos os itens e o prazo para entrar no comparativo.</span>}
               </Card>
             );
           })}
@@ -349,7 +349,7 @@ export default function CotacaoDetalhe() {
           <>
             <Button variante="terciario" onClick={() => setJustificar(null)}>Voltar</Button>
             <Button
-              variante="secundario"
+              variante="primario"
               icone={CheckCircle2}
               disabled={justificativa.trim().length < 5}
               carregando={escolher.isPending}

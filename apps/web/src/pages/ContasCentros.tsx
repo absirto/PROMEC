@@ -49,13 +49,12 @@ export default function ContasCentros() {
   return (
     <>
       <HeroBand
-        ilustracao="cofre"
         titulo="Contas e centros de custo"
         texto="Onde o dinheiro está e para onde ele vai. As contas guardam o saldo; os centros de custo dizem o que cada gasto representa para a oficina."
         acoes={
           aba === 'contas' ? (
             <>
-              {podeGerir && <Button variante="vidro" icone={ArrowLeftRight} disabled={ativas.length < 2} onClick={() => setTransferir(true)}>Transferir</Button>}
+              {podeGerir && <Button icone={ArrowLeftRight} disabled={ativas.length < 2} onClick={() => setTransferir(true)}>Transferir</Button>}
               {podeGerir && <Button variante="primario" icone={Plus} onClick={() => setConta('nova')}>Nova conta</Button>}
             </>
           ) : (
@@ -102,19 +101,19 @@ function Contas({ q, saldo, onEditar }: { q: ReturnType<typeof useContas>; saldo
           const Icone = c.tipo === 'CAIXA' ? Banknote : Landmark;
           const dados = [c.banco, c.agencia && `ag. ${c.agencia}`, c.numero && `c/c ${c.numero}`].filter(Boolean).join(' · ');
           return (
-            <Card key={c.id} as="article" className={`p-5 flex flex-col gap-3 ${c.ativa ? '' : 'opacity-70'}`} aria-label={c.nome}>
+            <Card key={c.id} as="article" className={`p-5 flex flex-col gap-3 ${c.ativa ? '' : 'bg-surface-2'}`} aria-label={c.nome}>
               <div className="flex items-start gap-3">
-                <span className="size-10 rounded-control bg-steel-soft text-steel grid place-items-center flex-none"><Icone className="size-5" aria-hidden /></span>
+                <span className="size-10 rounded-control bg-neutral-soft text-neutral grid place-items-center flex-none"><Icone className="size-5" aria-hidden /></span>
                 <div className="flex-1 min-w-0 flex flex-col">
-                  <h2 className="m-0 font-sans text-headline truncate">{c.nome}</h2>
-                  <span className="text-[13px] text-ink-3">{c.tipo === 'CAIXA' ? 'Caixa físico' : 'Conta bancária'}</span>
+                  <h2 className="m-0 font-sans text-headline break-words">{c.nome}</h2>
+                  <span className="text-[13px] text-ink-2">{c.tipo === 'CAIXA' ? 'Caixa físico' : 'Conta bancária'}</span>
                 </div>
-                <IconButton icone={Pencil} rotulo={`Editar ${c.nome}`} onClick={() => onEditar(c)} className="size-9" />
+                <IconButton icone={Pencil} rotulo={`Editar ${c.nome}`} onClick={() => onEditar(c)} />
               </div>
-              <span className={`mono text-[30px] font-bold leading-none tracking-[-.02em] ${toNum(c.saldoAtual) < 0 ? 'text-bad' : ''}`}>{brl(c.saldoAtual)}</span>
+              <span className={`tnum text-[30px] font-bold leading-none tracking-[-.02em] ${toNum(c.saldoAtual) < 0 ? 'text-bad' : ''}`}>{brl(c.saldoAtual)}</span>
               <span className="text-[13px] text-ink-2">
-                {dados && <span className="mono block">{dados}</span>}
-                saldo inicial <span className="mono">{brl(c.saldoInicial)}</span> em <span className="mono">{data(c.dataSaldoInicial)}</span>
+                {dados && <span className="tnum block">{dados}</span>}
+                saldo inicial <span className="tnum">{brl(c.saldoInicial)}</span> em <span className="tnum">{data(c.dataSaldoInicial)}</span>
               </span>
               <span>{c.ativa ? <Pill tom="ok" icone={CheckCircle2}>Ativa</Pill> : <Pill icone={CircleSlash}>Inativa</Pill>}</span>
             </Card>
@@ -123,7 +122,7 @@ function Contas({ q, saldo, onEditar }: { q: ReturnType<typeof useContas>; saldo
       </div>
       <Card className="flex items-center justify-between gap-3 px-5 py-4 border-t-2 border-ink-1">
         <span className="text-ink-2">Total nas contas ativas</span>
-        <span className="mono text-[22px] font-bold">{brl(saldo)}</span>
+        <span className="tnum text-[22px] font-bold whitespace-nowrap">{brl(saldo)}</span>
       </Card>
     </>
   );
@@ -216,12 +215,12 @@ function Transferencia({ contas, onFechar }: { contas: ContaFin[]; onFechar: () 
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 p-3 rounded-field bg-surface-2 border border-border" aria-live="polite" aria-label="Saldos depois da transferência">
         {[{ c: origem, d: saiOrigem }, null, { c: destino, d: depois(destino, 1) }].map((x, i) =>
           x === null ? (
-            <ArrowRight key={i} className="size-5 text-ink-3" aria-hidden />
+            <ArrowRight key={i} className="size-5 text-ink-2" aria-hidden />
           ) : (
             <div key={i} className="flex flex-col min-w-0">
-              <span className="text-[13px] text-ink-3 truncate">{x.c?.nome ?? 'Escolha a conta'}</span>
-              <span className="mono text-[13px] text-ink-3">{x.c ? `hoje ${brl(x.c.saldoAtual)}` : '—'}</span>
-              <span className={`mono text-[18px] font-bold ${x.d !== null && x.d < 0 ? 'text-bad' : ''}`}>{x.d === null ? '—' : brl(x.d)}</span>
+              <span className="text-[13px] text-ink-2 break-words">{x.c?.nome ?? 'Escolha a conta'}</span>
+              <span className="tnum text-[13px] text-ink-2">{x.c ? `hoje ${brl(x.c.saldoAtual)}` : '—'}</span>
+              <span className={`tnum text-[18px] font-bold ${x.d !== null && x.d < 0 ? 'text-bad' : ''}`}>{x.d === null ? '—' : brl(x.d)}</span>
             </div>
           )
         )}
@@ -250,14 +249,14 @@ function Centros({ q, onEditar }: { q: ReturnType<typeof useCentrosCusto>; onEdi
     <Card className="overflow-hidden" aria-label="Centros de custo">
       <ul className="list-none m-0 p-0">
         {centros.map((c) => (
-          <li key={c.id} className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 px-5 py-3 border-t border-border first:border-0 ${c.ativo === false ? 'opacity-70' : ''}`}>
+          <li key={c.id} className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 px-5 py-3 border-t border-border first:border-0 ${c.ativo === false ? 'bg-surface-2' : ''}`}>
             <span className="flex-[1_1_200px] min-w-0 flex flex-col gap-1.5">
               <span className="font-medium">{c.nome}</span>
               <span className="flex flex-wrap gap-1.5">
-                <Pill tom={c.tipo === 'FIXO' ? 'steel' : 'info'}>{c.tipo === 'FIXO' ? 'Fixo' : 'Variável'}</Pill>
-                {c.compoeCustoFixo && <Pill tom="primary">Compõe custo fixo{c.categoriaCustoFixo ? ` · ${CATEGORIA[c.categoriaCustoFixo]}` : ''}</Pill>}
+                <Pill tom={'neutral'}>{c.tipo === 'FIXO' ? 'Fixo' : 'Variável'}</Pill>
+                {c.compoeCustoFixo && <Pill tom="neutral">Compõe custo fixo{c.categoriaCustoFixo ? ` · ${CATEGORIA[c.categoriaCustoFixo]}` : ''}</Pill>}
                 {c.custoDiretoCentro && (
-                  <Pill tom="run">Custo direto · {nomeCentro.get(c.custoDiretoCentro.centroTrabalhoId) ?? 'centro'} · {COMPONENTE[c.custoDiretoCentro.componente]}</Pill>
+                  <Pill tom="primary">Custo direto · {nomeCentro.get(c.custoDiretoCentro.centroTrabalhoId) ?? 'centro'} · {COMPONENTE[c.custoDiretoCentro.componente]}</Pill>
                 )}
                 {c.ativo === false && <Pill icone={CircleSlash}>Inativo</Pill>}
               </span>
@@ -265,7 +264,7 @@ function Centros({ q, onEditar }: { q: ReturnType<typeof useCentrosCusto>; onEdi
             {c.papel && !c.papel.startsWith('CF:') ? (
               <Pill tom="neutral" icone={Lock} titulo="Usado pelo próprio ProMEC (receita, comissões, compras); não dá para editar.">do sistema</Pill>
             ) : (
-              <IconButton icone={Pencil} rotulo={`Editar ${c.nome}`} onClick={() => onEditar(c)} className="size-9" />
+              <IconButton icone={Pencil} rotulo={`Editar ${c.nome}`} onClick={() => onEditar(c)} />
             )}
           </li>
         ))}

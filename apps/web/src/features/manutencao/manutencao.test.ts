@@ -18,7 +18,7 @@ describe('anel da preventiva', () => {
   it('próxima fica amarela; vencida enche o anel e fica vermelha', () => {
     const prox = anelPreventiva('HORAS', situacaoPreventiva({ tipo: 'HORAS', intervaloHoras: '500', horasDesdeUltima: '470' }));
     expect(prox.tom).toBe('warn');
-    expect(prox.cor).toContain('signal');
+    expect(prox.cor).toContain('warn');
     const venc = anelPreventiva('HORAS', situacaoPreventiva({ tipo: 'HORAS', intervaloHoras: '500', horasDesdeUltima: '512.5' }));
     expect(venc.tom).toBe('bad');
     expect(venc.fracao).toBe(1);

@@ -14,4 +14,13 @@ describe('rotaNotificacao', () => {
     expect(rotaNotificacao('/manutencao/ordens/om1')?.rota).toBe('/manutencao?aba=ordens&ordem=om1');
     expect(rotaNotificacao(null)).toBeNull();
   });
+
+  it('leva as notificações de BI para o painel e o relatório', () => {
+    expect(rotaNotificacao('/bi/gestao')?.rota).toBe('/bi?aba=gestao');
+    expect(rotaNotificacao('/bi/custos?base=vigente')?.rota).toBe('/bi?base=vigente&aba=custos');
+    expect(rotaNotificacao('/bi/relatorio-mensal?competencia=2026-10')?.rota).toBe('/bi/relatorio?competencia=2026-10');
+    expect(rotaNotificacao('/bi/relatorio-mensal')?.rota).toBe('/bi/relatorio');
+    expect(rotaNotificacao('/bi/relatorio?competencia=2026-10')?.rota).toBe('/bi/relatorio?competencia=2026-10');
+    expect(rotaNotificacao('/bi')?.rota).toBe('/bi');
+  });
 });

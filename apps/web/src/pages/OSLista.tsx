@@ -1,7 +1,7 @@
 import { useDeferredValue, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { AlarmClock, ArrowRight, Cpu, Plus, Timer, UserRound } from 'lucide-react';
+import { AlarmClock, ArrowRight, CheckCircle2, Cpu, Plus, Timer, TriangleAlert, UserRound, XCircle } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import type { ListaOS, OSResumo, StatusOS } from '../lib/types';
@@ -18,18 +18,23 @@ import { SEGMENTO } from '../lib/rotulos';
 
 type Filtro = 'todos' | 'ATRASADAS' | StatusOS;
 const ORDEM: StatusOS[] = ['ABERTA', 'EM_FILA', 'EM_EXECUCAO', 'PAUSADA', 'CONTROLE_QUALIDADE', 'CONCLUIDA', 'ENTREGUE', 'CANCELADA'];
-const corSituacao = { ok: 'text-ok', atencao: 'text-warn', perigo: 'text-bad' } as const;
+const SITUACAO = {
+  ok: { cor: 'text-ok', icone: CheckCircle2, rotulo: 'margem em dia' },
+  atencao: { cor: 'text-warn', icone: TriangleAlert, rotulo: 'margem pede atenção' },
+  perigo: { cor: 'text-bad', icone: XCircle, rotulo: 'margem abaixo do mínimo' }
+} as const;
 
 function CartaoOS({ o }: { o: OSResumo }) {
   const prog = Math.min(1, toNum(o.progresso));
   const centro = nomeDe(o.centroAtual);
   const operador = nomeDe(o.operadorAtual);
+  const situacao = SITUACAO[o.situacao];
   return (
     <li>
       <Link to={`/ordens-servico/${o.id}`} className="card anim-subir no-underline text-ink-1 p-4 flex flex-col gap-3 h-full hover:-translate-y-0.5 hover:shadow-2 transition duration-micro">
         <div className="flex items-start justify-between gap-2">
           <span className="flex flex-col min-w-0">
-            <span className="mono text-caption text-ink-3">{o.numero} · {SEGMENTO[o.segmento]}</span>
+            <span className="tnum text-caption text-ink-2">{o.numero} · {SEGMENTO[o.segmento]}</span>
             <span className="font-semibold text-[15.5px] leading-snug">{o.titulo}</span>
             <span className="text-caption text-ink-2 truncate">{o.cliente?.nome}</span>
           </span>
@@ -38,10 +43,10 @@ function CartaoOS({ o }: { o: OSResumo }) {
         <div className="flex flex-col gap-1">
           <div className="flex justify-between text-caption text-ink-2">
             <span>Progresso</span>
-            <span className="mono font-semibold text-ink-1">{pct(prog, 0)}</span>
+            <span className="tnum font-semibold text-ink-1">{pct(prog, 0)}</span>
           </div>
           <span className="h-2 rounded-full bg-surface-3 overflow-hidden" role="progressbar" aria-valuenow={Math.round(prog * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={`Progresso de ${o.numero}`}>
-            <span className="anim-crescer block h-full rounded-full bg-steel" style={{ width: `${prog * 100}%` }} />
+            <span className="anim-crescer block h-full rounded-full bg-ink-1" style={{ width: `${prog * 100}%` }} />
           </span>
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-2">
@@ -53,11 +58,15 @@ function CartaoOS({ o }: { o: OSResumo }) {
             <AlarmClock className="size-3.5" aria-hidden />
             {o.prazo ? `${o.atrasada ? 'Atrasada · era ' : 'Prazo '}${data(o.prazo)}` : 'sem prazo'}
           </span>
-          <span className="mono text-[13px] inline-flex items-center gap-1" title="Margem orçada → projetada">
-            <span className="text-ink-3">{pct(o.margemOrcada)}</span>
+          <span className="tnum text-[13px] inline-flex items-center gap-1" title="Margem orçada → projetada">
+            <span className="text-ink-2">{pct(o.margemOrcada)}</span>
             <ArrowRight className="size-3.5 text-ink-3" aria-label="projetada" />
-            <strong className={corSituacao[o.situacao] ?? ''}>{pct(o.margemProjetada)}</strong>
-            <span className={`size-2.5 rounded-full ${{ ok: 'bg-ok', atencao: 'bg-signal', perigo: 'bg-bad' }[o.situacao] ?? 'bg-neutral'}`} aria-label={`situação ${o.situacao}`} />
+            <strong className={situacao?.cor ?? ''}>{pct(o.margemProjetada)}</strong>
+            {situacao && (
+              <span className={situacao.cor} role="img" aria-label={situacao.rotulo}>
+                <situacao.icone className="size-3.5" aria-hidden />
+              </span>
+            )}
           </span>
         </div>
       </Link>
@@ -92,12 +101,12 @@ export default function OSLista() {
         titulo="Ordens de Serviço"
         texto={
           cont.ATRASADAS
-            ? `${cont.EM_EXECUCAO ?? 0} rodando agora e ${cont.ATRASADAS} ${cont.ATRASADAS === 1 ? 'atrasada' : 'atrasadas'}. Comece por elas.`
+            ? `${cont.EM_EXECUCAO ?? 0} rodando agora e ${cont.ATRASADAS} ${cont.ATRASADAS === 1 ? 'atrasada. Comece por ela.' : 'atrasadas. Comece por elas.'}`
             : `${cont.EM_EXECUCAO ?? 0} rodando agora. Nenhuma atrasada: o chão de fábrica está no ritmo.`
         }
         acoes={
           <>
-            <Button variante="vidro" icone={Timer} to="/operador">Modo Operador</Button>
+            <Button icone={Timer} to="/operador">Modo Operador</Button>
             <Button variante="primario" icone={Plus} to="/ordens-servico/nova">Serviço rápido</Button>
           </>
         }
@@ -137,7 +146,7 @@ export default function OSLista() {
           </ul>
         )}
         {filtro === 'ATRASADAS' && itens.length > 0 && (
-          <p className="m-0 px-4 pb-3 text-caption text-ink-3"><Pill tom="bad">prazo vencido</Pill> Renegocie o prazo com o cliente antes que ele ligue.</p>
+          <p className="m-0 px-4 pb-3 text-caption text-ink-2"><Pill tom="bad">prazo vencido</Pill> Renegocie o prazo com o cliente antes que ele ligue.</p>
         )}
       </Listagem>
     </>

@@ -33,7 +33,6 @@ export default function TabelasCustos() {
   return (
     <>
       <HeroBand
-        ilustracao="engrenagens"
         titulo="Tabela de Custos"
         texto={
           vigente
@@ -42,7 +41,7 @@ export default function TabelasCustos() {
         }
         acoes={
           <>
-            <CompetenciaPicker escuro valor={comp} onChange={setComp} />
+            <CompetenciaPicker valor={comp} onChange={setComp} />
             {podeGerir && (
               <Button variante="primario" icone={FilePlus2} carregando={criar.isPending} onClick={() => criar.mutate(comp)}>
                 Criar rascunho
@@ -68,20 +67,20 @@ export default function TabelasCustos() {
                 <Link to={`/tabelas-custos/${t.id}`} className="no-underline text-ink-1 flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4 hover:bg-surface-2 transition-colors">
                   <span className="flex flex-col min-w-[200px] flex-[1_1_220px]">
                     <span className="font-display text-[22px] font-bold leading-tight">
-                      {competenciaLonga(t.competencia)} <span className="mono text-[15px] font-medium text-ink-3">v{t.versao}</span>
+                      {competenciaLonga(t.competencia)} <span className="tnum text-[15px] font-medium text-ink-2">v{t.versao}</span>
                     </span>
-                    <span className="text-caption text-ink-3">
+                    <span className="text-caption text-ink-2">
                       {t.publicadaEm ? `publicada em ${data(t.publicadaEm)}` : `criada em ${data(t.criadaEm)}`}
                     </span>
                   </span>
                   <StatusTabelaPill status={t.status} desatualizada={t.desatualizada} />
                   <span className="flex flex-col text-right min-w-[110px]">
-                    <span className="mono font-semibold">{brl(t.resumo.cheioMedio)}<span className="text-ink-3 text-[12px]">/h</span></span>
-                    <span className="text-caption text-ink-3">custo-hora médio</span>
+                    <span className="tnum font-semibold">{brl(t.resumo.cheioMedio)}<span className="text-ink-2 text-[13px]">/h</span></span>
+                    <span className="text-caption text-ink-2">custo-hora médio</span>
                   </span>
                   <span className="flex flex-col text-right min-w-[110px]">
-                    <span className="mono font-semibold">{brl(t.resumo.custoFixo)}</span>
-                    <span className="text-caption text-ink-3">custo fixo · {t.resumo.centros} centros</span>
+                    <span className="tnum font-semibold">{brl(t.resumo.custoFixo)}</span>
+                    <span className="text-caption text-ink-2">custo fixo · {t.resumo.centros} {t.resumo.centros === 1 ? 'centro' : 'centros'}</span>
                   </span>
                   {t.resumo.bloqueios > 0 ? (
                     <Pill tom="bad" icone={ShieldAlert}>{t.resumo.bloqueios} {t.resumo.bloqueios === 1 ? 'bloqueio' : 'bloqueios'}</Pill>

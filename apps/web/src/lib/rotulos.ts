@@ -42,12 +42,12 @@ export const VINCULO: Record<Vinculo, string> = { CLT: 'CLT', PJ: 'PJ', HORISTA:
 export const SEGMENTO: Record<Segmento, string> = { OFICINA: 'Oficina', USINAGEM: 'Usinagem', CALDEIRARIA: 'Caldeiraria' };
 
 export const corTipoCentro: Record<TipoCentro, string> = {
-  maquina: '#1D6FB8',
-  automatica: '#0F9D76',
-  box: '#5B6B7F',
-  bancada: '#8C8476',
-  celulaSolda: '#E35D14',
-  movel: '#7C5CC4',
-  maoDeObra: '#2A6AA3',
-  externa: '#0E7C86'
+  maquina: 'var(--pm-chart-1)',
+  automatica: 'var(--pm-chart-3)',
+  box: 'var(--pm-chart-4)',
+  bancada: 'var(--pm-chart-5)',
+  celulaSolda: 'var(--pm-primary)',
+  movel: 'var(--pm-chart-6)',
+  maoDeObra: 'var(--pm-chart-9)',
+  externa: 'var(--pm-chart-10)'
 };

@@ -8,6 +8,7 @@ import { useAcao } from '../../lib/queries';
 import { Card, CardHeader } from '../../components/Card';
 import { Button, IconButton } from '../../components/Button';
 import { NumberField, SelectField, TextField } from '../../components/Field';
+import { Carregando, ErroEstado } from '../../components/EmptyState';
 import { ItemPicker, useItens } from '../../components/ItemPicker';
 import { useToast } from '../../components/Toast';
 
@@ -63,18 +64,18 @@ export function ConsumosOS({ o, editavel }: { o: OrdemServico; editavel: boolean
             <li key={m.id} className="flex flex-wrap items-center gap-3 py-2 border-t border-border first:border-0">
               <span className="flex-[2_1_200px] min-w-0 flex flex-col">
                 <span className="font-medium text-[14.5px]">{m.item.descricao}</span>
-                <span className="text-caption text-ink-3">{data(m.data)}{m.lote ? ` · lote ${typeof m.lote === 'string' ? m.lote : m.lote.codigo}` : ''}</span>
+                <span className="text-caption text-ink-2">{data(m.data)}{m.lote ? ` · lote ${typeof m.lote === 'string' ? m.lote : m.lote.codigo}` : ''}</span>
               </span>
-              <span className={`mono text-[13.5px] ${m.estornado ? 'line-through text-ink-3' : ''}`}>{num(Math.abs(toNum(m.quantidade)), 2)} {m.item.unidade ?? ''} · <strong>{brl(Math.abs(toNum(m.valor)))}</strong></span>
-              {m.estornado && <span className="text-caption text-ink-3">estornado</span>}
-              {editavel && !m.estornado && <IconButton icone={Undo2} rotulo={`Estornar ${m.item.descricao}`} onClick={() => estornar(m)} className="size-9" />}
+              <span className={`tnum text-[13.5px] ${m.estornado ? 'line-through text-ink-2' : ''}`}>{num(Math.abs(toNum(m.quantidade)), 2)} {m.item.unidade ?? ''} · <strong>{brl(Math.abs(toNum(m.valor)))}</strong></span>
+              {m.estornado && <span className="text-caption text-ink-2">estornado</span>}
+              {editavel && !m.estornado && <IconButton icone={Undo2} rotulo={`Estornar ${m.item.descricao}`} onClick={() => estornar(m)} className="size-11" />}
             </li>
           ))}
         </ul>
       )}
-      {consumos.length === 0 && <p className="m-0 text-[14px] text-ink-2">Nada baixado do estoque ainda.</p>}
+      {movs.isLoading ? <Carregando linhas={2} /> : movs.isError ? <ErroEstado erro={movs.error} tentar={() => movs.refetch()} /> : consumos.length === 0 && <p className="m-0 text-[14px] text-ink-2">Nada baixado do estoque ainda.</p>}
       {(o.reservas ?? []).filter((r) => toNum(r.pendente) > 0).map((r) => (
-        <p key={r.id} className="m-0 text-[13.5px] text-ink-2">Reservado para esta OS: <strong className="mono">{num(r.pendente, 2)} {r.unidade ?? ''}</strong> de {r.descricao} ainda a consumir.</p>
+        <p key={r.id} className="m-0 text-[13.5px] text-ink-2">Reservado para esta OS: <strong className="tnum">{num(r.pendente, 2)} {r.unidade ?? ''}</strong> de {r.descricao} ainda a consumir.</p>
       ))}
       {editavel && (
         <div className="grid grid-cols-1 sm:grid-cols-[2fr_1fr] gap-3 p-3.5 rounded-field bg-surface-2">

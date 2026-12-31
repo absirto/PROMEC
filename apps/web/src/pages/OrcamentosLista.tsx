@@ -66,7 +66,7 @@ export default function OrcamentosLista() {
               ilustracao="paquimetro"
               titulo="Nenhum orçamento ainda"
               texto="Monte o primeiro: escolha o cliente, coloque o material e as operações, e o preço aparece enquanto você digita."
-              acao={podeGerir && <Button variante="primario" icone={Plus} to="/orcamentos/novo">Novo orçamento</Button>}
+              acao={podeGerir && <Button variante="secundario" icone={Plus} to="/orcamentos/novo">Novo orçamento</Button>}
             />
           ) : null
         }
@@ -88,17 +88,17 @@ export default function OrcamentosLista() {
                 principal: true,
                 render: (o) => (
                   <span className="flex flex-col min-w-0">
-                    <span className="mono text-caption text-ink-3">{o.numero} · v{o.versao}</span>
+                    <span className="tnum text-caption text-ink-2">{o.numero} · v{o.versao}</span>
                     <Link to={`/orcamentos/${o.id}`} className="font-semibold text-ink-1 no-underline hover:underline">{o.titulo}</Link>
                     <span className="text-caption text-ink-2">{o.cliente?.nome}</span>
                   </span>
                 )
               },
-              { chave: 'l', titulo: 'Lote', alinhar: 'right', mono: true, render: (o) => `${o.lote} pç` },
-              { chave: 'p', titulo: 'Preço do lote', alinhar: 'right', mono: true, render: (o) => <strong>{brl(o.precoFinalLote)}</strong> },
-              { chave: 'm', titulo: 'Margem', render: (o) => <MargemPill situacao={o.situacaoMargem}><span className="mono">{pct(o.margemEfetiva)}</span></MargemPill> },
+              { chave: 'l', titulo: 'Lote', alinhar: 'right', className: 'tnum', render: (o) => `${o.lote} pç` },
+              { chave: 'p', titulo: 'Preço do lote', alinhar: 'right', className: 'tnum', render: (o) => <strong>{brl(o.precoFinalLote)}</strong> },
+              { chave: 'm', titulo: 'Margem', render: (o) => <MargemPill situacao={o.situacaoMargem}><span className="tnum">{pct(o.margemEfetiva)}</span></MargemPill> },
               { chave: 's', titulo: 'Situação', render: (o) => <StatusOrcamentoPill status={o.status} /> },
-              { chave: 'v', titulo: 'Validade', mono: true, render: (o) => data(o.validade) }
+              { chave: 'v', titulo: 'Validade', className: 'tnum', render: (o) => data(o.validade) }
             ]}
           />
         )}

@@ -35,12 +35,13 @@ const ehSensivel = (p: Permissao) => p.sensivel ?? (SENSIVEIS as readonly string
 
 const MODULOS: Record<string, string> = {
   painel: 'Painel', orcamentos: 'Orçamentos', os: 'Ordens de serviço', planejamento: 'Planejamento', agenda: 'Agenda', operador: 'Modo operador', custos: 'Custos',
-  cadastros: 'Cadastros', estoque: 'Estoque', compras: 'Compras', qualidade: 'Qualidade', financeiro: 'Financeiro', crm: 'CRM', usuarios: 'Usuários e perfis', configuracoes: 'Configurações'
+  cadastros: 'Cadastros', estoque: 'Estoque', compras: 'Compras', qualidade: 'Qualidade', financeiro: 'Financeiro', crm: 'CRM', manutencao: 'Manutenção', rh: 'Pessoas (RH)', bi: 'BI e Indicadores', usuarios: 'Usuários e perfis', configuracoes: 'Configurações'
 };
 
 const ROTULO_SENSIVEL: Record<string, string> = {
   'custo.ver_custo_hora': 'Ver custo-hora', 'orcamento.editar_margem': 'Editar margem do orçamento', 'orcamento.aprovar_desconto': 'Aprovar desconto',
-  'custo.publicar_tabela': 'Publicar Tabela de Custos', 'os.cancelar': 'Cancelar OS', 'financeiro.estornar': 'Estornar baixas', 'compras.aprovar_pedido': 'Aprovar pedido de compra'
+  'custo.publicar_tabela': 'Publicar Tabela de Custos', 'os.cancelar': 'Cancelar OS', 'financeiro.estornar': 'Estornar baixas', 'compras.aprovar_pedido': 'Aprovar pedido de compra',
+  'rh.ver_salario': 'Ver salário e custo dos funcionários'
 };
 
 const useUsuarios = () => useQuery({ queryKey: ['usuarios'], queryFn: () => api<UsuarioItem[] | Lista<UsuarioItem>>('/usuarios'), select: comoLista });
@@ -126,7 +127,7 @@ function ListaUsuarios({ q, gerencia, onEditar, onNovo }: { q: ReturnType<typeof
       vazio={
         q.isSuccess && !todos.length ? (
           <EmptyState ilustracao="equipe" titulo="Ninguém com acesso ainda" texto="Crie um usuário para cada pessoa que usa o sistema. Login compartilhado apaga o rastro de quem fez o quê."
-            acao={gerencia && <Button variante="primario" icone={Plus} onClick={onNovo}>Novo usuário</Button>} />
+            acao={gerencia && <Button icone={Plus} onClick={onNovo}>Novo usuário</Button>} />
         ) : null
       }
       semResultado={!linhas.length}
@@ -143,19 +144,19 @@ function ListaUsuarios({ q, gerencia, onEditar, onNovo }: { q: ReturnType<typeof
               chave: 'nome', titulo: 'Nome', principal: true,
               render: (u) => (
                 <span className="flex items-center gap-3">
-                  <span className="size-[38px] rounded-full grid place-items-center text-white font-bold text-[13px] flex-none bg-steel-2" aria-hidden>{iniciais(u.nome)}</span>
+                  <span className="size-[38px] rounded-full grid place-items-center text-surface-1 font-bold text-[13px] flex-none bg-ink-1" aria-hidden>{iniciais(u.nome)}</span>
                   <span className="flex flex-col min-w-0">
                     <span className="font-semibold">{u.nome}</span>
-                    <span className="text-caption text-ink-3 break-all">{u.email}</span>
+                    <span className="text-caption text-ink-2 break-all">{u.email}</span>
                   </span>
                 </span>
               )
             },
-            { chave: 'p', titulo: 'Perfil', render: (u) => (u.perfil ? <Pill tom="steel" icone={ShieldCheck}>{u.perfil.nome}</Pill> : <span className="text-ink-3">sem perfil</span>) },
-            { chave: 'c', titulo: 'Funcionário', render: (u) => (u.colaboradorId ? nomeColab.get(u.colaboradorId) ?? 'vinculado' : <span className="text-ink-3">nenhum</span>) },
-            { chave: 'a', titulo: 'Último acesso', mono: true, render: (u) => quando(u.ultimoAcesso) ?? <span className="text-ink-3 font-sans">nunca entrou</span> },
+            { chave: 'p', titulo: 'Perfil', render: (u) => (u.perfil ? <Pill tom="neutral" icone={ShieldCheck}>{u.perfil.nome}</Pill> : <span className="text-ink-2">sem perfil</span>) },
+            { chave: 'c', titulo: 'Funcionário', render: (u) => (u.colaboradorId ? nomeColab.get(u.colaboradorId) ?? 'vinculado' : <span className="text-ink-2">nenhum</span>) },
+            { chave: 'a', titulo: 'Último acesso', className: 'tnum', render: (u) => quando(u.ultimoAcesso) ?? <span className="text-ink-2 font-sans">nunca entrou</span> },
             { chave: 's', titulo: 'Situação', render: (u) => (u.ativo ? <Pill tom="ok">Ativo</Pill> : <Pill>Inativo</Pill>) },
-            ...(gerencia ? [{ chave: 'e', titulo: 'Ações', alinhar: 'right' as const, render: (u: UsuarioItem) => <IconButton icone={Pencil} rotulo={`Editar ${u.nome}`} onClick={() => onEditar(u)} className="size-9" /> }] : [])
+            ...(gerencia ? [{ chave: 'e', titulo: 'Ações', alinhar: 'right' as const, render: (u: UsuarioItem) => <IconButton icone={Pencil} rotulo={`Editar ${u.nome}`} onClick={() => onEditar(u)} /> }] : [])
           ]}
         />
       )}
@@ -220,7 +221,7 @@ function FormUsuario({ inicial, perfis, onFechar, onSenha }: { inicial: UsuarioI
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <TextField className="sm:col-span-2" label="Nome" required autoComplete="off" value={f.nome} onChange={(v) => set('nome', v)} erro={tentou ? erros.nome : null} />
         <TextField className="sm:col-span-2" label="E-mail" type="email" required autoComplete="off" value={f.email} onChange={(v) => set('email', v)} disabled={!!inicial}
-          hint={inicial ? 'O e-mail é o login e não muda. Para trocar, crie outro usuário e desative este.' : undefined} erro={tentou ? erros.email : null} />
+          hint={inicial ? 'O e-mail é o login e não muda. Para trocar, crie outro usuário e deixe este inativo.' : undefined} erro={tentou ? erros.email : null} />
         <SelectField label="Perfil" required value={f.perfilId} onChange={(v) => set('perfilId', v)} vazio="Escolha" opcoes={perfis.map((p) => ({ valor: p.id, rotulo: p.nome }))}
           erro={tentou ? erros.perfil : null} hint={perfilEscolhido ? `${perfilEscolhido.permissoes?.length ?? 0} permissões neste perfil` : undefined} />
         <SelectField label="Funcionário vinculado" value={f.colaboradorId} onChange={(v) => set('colaboradorId', v)} vazio="Nenhum"
@@ -256,12 +257,12 @@ function SenhaProvisoria({ nome, senha, onFechar }: { nome: string; senha: strin
     <Modal aberto onFechar={onFechar} largura={500} faixa titulo="Senha provisória"
       rodape={<Button variante="primario" onClick={onFechar}>Já anotei</Button>}>
       <p className="m-0 text-ink-2">Passe esta senha para <strong className="text-ink-1">{nome}</strong> pessoalmente ou por um canal seguro.</p>
-      <div className="flex gap-2 items-center">
+      <div className="flex flex-wrap gap-2 items-center">
         <label className="campo flex-1">
           <span className="sr-only">Senha provisória</span>
-          <input ref={ref} readOnly value={senha} className="mono text-[20px] font-bold tracking-[.04em]" onFocus={(e) => e.currentTarget.select()} />
+          <input ref={ref} readOnly value={senha} className="tnum text-[20px] font-bold tracking-[.04em]" onFocus={(e) => e.currentTarget.select()} />
         </label>
-        <Button icone={copiou ? Check : Copy} onClick={copiar} aria-label="Copiar senha">{copiou ? 'Copiada' : 'Copiar'}</Button>
+        <Button icone={copiou ? Check : Copy} onClick={copiar}>{copiou ? 'Senha copiada' : 'Copiar senha'}</Button>
       </div>
       <Aviso tom="warn" titulo="Ela não aparece de novo">
         Feche esta janela só depois de anotar ou copiar. No primeiro acesso, o ProMEC pede para a pessoa criar a senha dela.
@@ -282,14 +283,14 @@ function ListaPerfis({ q, gerencia, onEditar }: { q: ReturnType<typeof usePerfis
           const n = nUsuarios(p);
           return (
             <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-5 py-3 border-t border-border first:border-0">
-              <span className="size-10 rounded-control bg-steel-soft text-steel grid place-items-center flex-none"><ShieldCheck className="size-5" aria-hidden /></span>
+              <span className="size-10 rounded-control bg-neutral-soft text-ink-1 grid place-items-center flex-none"><ShieldCheck className="size-5" aria-hidden /></span>
               <span className="flex-1 min-w-[160px] flex flex-col">
                 <span className="font-semibold">{p.nome}</span>
-                <span className="text-[13px] text-ink-3"><span className="mono">{p.permissoes?.length ?? 0}</span> permissões</span>
+                <span className="text-[13px] text-ink-2"><span className="tnum">{p.permissoes?.length ?? 0}</span> permissões</span>
               </span>
               {p.padrao && <Pill icone={Lock}>Padrão</Pill>}
-              <Pill tom="info" icone={Users}><span className="mono">{n}</span> {n === 1 ? 'usuário' : 'usuários'}</Pill>
-              <IconButton icone={gerencia ? Pencil : ShieldCheck} rotulo={gerencia ? `Editar ${p.nome}` : `Ver permissões de ${p.nome}`} onClick={() => onEditar(p)} className="size-9" />
+              <Pill icone={Users}><span className="tnum">{n}</span> {n === 1 ? 'usuário' : 'usuários'}</Pill>
+              <IconButton icone={gerencia ? Pencil : ShieldCheck} rotulo={gerencia ? `Editar ${p.nome}` : `Ver permissões de ${p.nome}`} onClick={() => onEditar(p)} />
             </li>
           );
         })}
@@ -350,18 +351,20 @@ function FormPerfil({ inicial, onFechar }: { inicial: Perfil | null; onFechar: (
   };
   const caixa = (p: Permissao | undefined, rotulo: string) =>
     p ? (
-      <input type="checkbox" className="size-5 accent-[var(--pm-primary)] cursor-pointer disabled:cursor-not-allowed" checked={sel.has(p.chave)} disabled={!gerencia}
-        onChange={(e) => marcar(p.chave, e.target.checked)} aria-label={rotulo} title={p.descricao} />
+      <label className="inline-flex items-center justify-center size-11 cursor-pointer">
+        <input type="checkbox" className="size-5 accent-[var(--pm-primary)] cursor-pointer disabled:cursor-not-allowed" checked={sel.has(p.chave)} disabled={!gerencia}
+          onChange={(e) => marcar(p.chave, e.target.checked)} aria-label={rotulo} title={p.descricao} />
+      </label>
     ) : (
-      <span className="text-ink-3" aria-label="Não se aplica">—</span>
+      <span className="text-ink-2"><span aria-hidden>—</span><span className="sr-only">Não se aplica</span></span>
     );
 
   return (
     <Modal aberto onFechar={onFechar} largura={860} titulo={inicial ? `Perfil ${inicial.nome}` : 'Novo perfil'}
       rodape={gerencia ? <>
         <span className="mr-auto self-center text-[13.5px] text-ink-2" aria-live="polite">
-          {inicial ? <>Afeta <strong className="mono">{n}</strong> {n === 1 ? 'usuário' : 'usuários'} · </> : null}
-          <span className="mono">{sel.size}</span> permissões marcadas
+          {inicial ? <>Afeta <strong className="tnum">{n}</strong> {n === 1 ? 'usuário' : 'usuários'} · </> : null}
+          <span className="tnum">{sel.size}</span> permissões marcadas
         </span>
         <Button onClick={onFechar}>Cancelar</Button>
         <Button variante="primario" carregando={salvar.isPending} onClick={enviar}>{inicial ? 'Salvar perfil' : 'Criar perfil'}</Button>
@@ -369,18 +372,18 @@ function FormPerfil({ inicial, onFechar }: { inicial: Perfil | null; onFechar: (
       <TextField label="Nome do perfil" required value={nome} onChange={setNome} disabled={padrao || !gerencia}
         hint={padrao ? 'Perfil padrão do ProMEC: o nome não muda, mas as permissões dá para ajustar.' : undefined} erro={tentou ? erroNome : null} />
       {inicial && n > 0 && gerencia && (
-        <Aviso tom="info">Mudanças aqui valem para <strong className="mono">{n}</strong> {n === 1 ? 'pessoa' : 'pessoas'} com este perfil, assim que você salvar.</Aviso>
+        <Aviso tom="info">Mudanças aqui valem para <strong className="tnum">{n}</strong> {n === 1 ? 'pessoa' : 'pessoas'} com este perfil, assim que você salvar.</Aviso>
       )}
 
       {catalogo.isLoading ? <Carregando linhas={6} rotulo="Carregando permissões" /> : catalogo.isError ? <ErroEstado erro={catalogo.error} tentar={() => catalogo.refetch()} /> : (
         <>
-          <div className="relative overflow-x-auto rounded-field border border-border">
+          <div className="relative flex-none overflow-x-auto rounded-field border border-border" tabIndex={0} role="region" aria-label="Tabela de permissões">
             <table className="w-full text-[14px] border-collapse" aria-label="Permissões por módulo">
               <thead className="bg-surface-2">
                 <tr>
                   <th scope="col" className="text-left font-semibold px-3 py-2">Módulo</th>
-                  <th scope="col" className="w-[110px] text-center font-semibold px-2 py-2">Visualizar</th>
-                  <th scope="col" className="w-[110px] text-center font-semibold px-2 py-2">Gerenciar</th>
+                  <th scope="col" className="w-[88px] sm:w-[110px] text-center font-semibold px-2 py-2">Visualizar</th>
+                  <th scope="col" className="w-[88px] sm:w-[110px] text-center font-semibold px-2 py-2">Gerenciar</th>
                 </tr>
               </thead>
               <tbody>
@@ -393,8 +396,8 @@ function FormPerfil({ inicial, onFechar }: { inicial: Perfil | null; onFechar: (
                         {g.outras.length > 0 && (
                           <span className="flex flex-wrap gap-x-4 gap-y-1 mt-1 font-normal">
                             {g.outras.map((o) => (
-                              <label key={o.chave} className="inline-flex items-center gap-2 text-[13px] text-ink-2">
-                                <input type="checkbox" className="size-4" checked={sel.has(o.chave)} disabled={!gerencia} onChange={(e) => marcar(o.chave, e.target.checked)} />
+                              <label key={o.chave} className="inline-flex items-center gap-2 min-h-11 text-[13px] text-ink-2">
+                                <input type="checkbox" className="size-5 flex-none" checked={sel.has(o.chave)} disabled={!gerencia} onChange={(e) => marcar(o.chave, e.target.checked)} />
                                 {o.descricao ?? o.chave}
                               </label>
                             ))}
@@ -409,10 +412,10 @@ function FormPerfil({ inicial, onFechar }: { inicial: Perfil | null; onFechar: (
               </tbody>
             </table>
           </div>
-          <p className="m-0 text-caption text-ink-3">Gerenciar já inclui visualizar. Quem não visualiza um módulo nem vê ele no menu.</p>
+          <p className="m-0 text-caption text-ink-2">Gerenciar já inclui visualizar. Quem não visualiza um módulo nem vê ele no menu.</p>
 
           {sensiveis.length > 0 && (
-            <section aria-labelledby="sensiveis" className="rounded-field border border-border overflow-hidden">
+            <section aria-labelledby="sensiveis" className="flex-none rounded-field border border-border overflow-hidden">
               <div className="hazard h-2.5" aria-hidden />
               <div className="p-4 flex flex-col gap-3 bg-surface-2">
                 <div className="flex items-start gap-2.5">
@@ -428,7 +431,7 @@ function FormPerfil({ inicial, onFechar }: { inicial: Perfil | null; onFechar: (
                       <Toggle key={p.chave} label={ROTULO_SENSIVEL[p.chave] ?? p.descricao ?? p.chave} descricao={p.descricao} value={sel.has(p.chave)} onChange={(v) => marcar(p.chave, v)} />
                     ) : (
                       <div key={p.chave} className="flex items-center gap-3 p-3 rounded-field bg-surface-1 border border-border">
-                        <span className="flex-1 flex flex-col"><span className="font-medium">{ROTULO_SENSIVEL[p.chave] ?? p.chave}</span><span className="text-caption text-ink-3">{p.descricao}</span></span>
+                        <span className="flex-1 flex flex-col"><span className="font-medium">{ROTULO_SENSIVEL[p.chave] ?? p.chave}</span><span className="text-caption text-ink-2">{p.descricao}</span></span>
                         {sel.has(p.chave) ? <Pill tom="warn">Liberada</Pill> : <Pill>Bloqueada</Pill>}
                       </div>
                     )

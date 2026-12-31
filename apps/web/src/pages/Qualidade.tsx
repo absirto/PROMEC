@@ -71,7 +71,7 @@ export default function Qualidade() {
         ilustracao="paquimetro"
         sobretitulo="Qualidade e rastreabilidade"
         titulo="Nada sai sem conferir"
-        texto="Trate as não-conformidades, mantenha os planos de inspeção em dia e prove ao cliente de onde veio cada material."
+        texto="Trate as não conformidades, mantenha os planos de inspeção em dia e prove ao cliente de onde veio cada material."
       >
         <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
           <HeroKpi rotulo="NCs abertas" valor={valor(ncs, conta('ABERTA'))} sub="sem ação; travam a entrega" />
@@ -85,7 +85,7 @@ export default function Qualidade() {
         valor={aba}
         onChange={setAba}
         abas={[
-          { valor: 'ncs', rotulo: 'Não-conformidades', n: conta('ABERTA') },
+          { valor: 'ncs', rotulo: 'Não conformidades', n: conta('ABERTA') },
           { valor: 'planos', rotulo: 'Planos de inspeção' },
           { valor: 'rastreabilidade', rotulo: 'Rastreabilidade' },
           { valor: 'garantias', rotulo: 'Garantias', n: garAnalise }
@@ -102,7 +102,7 @@ export default function Qualidade() {
   );
 }
 
-/* ---------- Não-conformidades ---------- */
+/* ---------- Não conformidades ---------- */
 
 function StatusNCPill({ status }: { status: StatusNC }) {
   const [l, t, I] = STATUS_NC[status] ?? [status, 'neutral', Hourglass];
@@ -122,10 +122,10 @@ function AbaNCs({ todas }: { todas?: NaoConformidade[] }) {
   const conta = (s: StatusNC) => todas?.filter((n) => n.status === s).length;
 
   return (
-    <Card className="overflow-hidden anim-subir" aria-label="Não-conformidades">
+    <Card className="overflow-hidden anim-subir" aria-label="Não conformidades">
       <div className="px-5 pt-5 pb-4 flex flex-col gap-3 border-b border-border">
         <CardHeader
-          titulo="Não-conformidades"
+          titulo="Não conformidades"
           sub="NC aberta ligada a uma OS trava a entrega até alguém registrar a ação corretiva."
           acao={<Button variante="primario" icone={Plus} onClick={() => setNova(true)}>Nova NC</Button>}
         />
@@ -146,7 +146,7 @@ function AbaNCs({ todas }: { todas?: NaoConformidade[] }) {
         />
       </div>
       {q.isLoading ? (
-        <Carregando rotulo="Carregando não-conformidades" />
+        <Carregando rotulo="Carregando não conformidades" />
       ) : q.isError ? (
         <ErroEstado erro={q.error} tentar={() => q.refetch()} />
       ) : !q.data?.length ? (
@@ -155,7 +155,7 @@ function AbaNCs({ todas }: { todas?: NaoConformidade[] }) {
         ) : (
           <EmptyState
             ilustracao="paquimetro"
-            titulo="Nenhuma não-conformidade"
+            titulo="Nenhuma não conformidade"
             texto="Quando uma peça reprovar na inspeção, a NC abre sozinha. Para registrar um problema de material, operador ou projeto, use Nova NC."
           />
         )
@@ -168,20 +168,20 @@ function AbaNCs({ todas }: { todas?: NaoConformidade[] }) {
                 <button
                   type="button"
                   onClick={() => setAberta(nc)}
-                  aria-label={`Abrir não-conformidade ${nc.numero ?? ''}: ${nc.descricao}`}
                   className="flex-[1_1_240px] min-w-0 text-left flex flex-col gap-0.5 rounded-control -mx-2 px-2 py-1 hover:bg-surface-2"
                 >
-                  <span className="text-caption text-ink-3">
-                    {nc.numero && <span className="mono">{nc.numero} · </span>}
+                  <span className="sr-only">Abrir não conformidade </span>
+                  <span className="text-caption text-ink-2">
+                    {nc.numero && <span className="tnum">{nc.numero} · </span>}
                     {ORIGEM[nc.origem] ?? nc.origem}
-                    {(nc.criadaEm ?? (nc as { criadoEm?: string }).criadoEm) && <span className="mono"> · {data((nc.criadaEm ?? (nc as { criadoEm?: string }).criadoEm))}</span>}
+                    {(nc.criadaEm ?? (nc as { criadoEm?: string }).criadoEm) && <span className="tnum"> · {data((nc.criadaEm ?? (nc as { criadoEm?: string }).criadoEm))}</span>}
                   </span>
                   <span className="font-medium break-words">{nc.descricao}</span>
-                  {ligacoes.length > 0 && <span className="text-caption text-ink-3">{ligacoes.join(' · ')}</span>}
+                  {ligacoes.length > 0 && <span className="text-caption text-ink-2">{ligacoes.join(' · ')}</span>}
                 </button>
                 <div className="flex flex-wrap items-center gap-2">
-                  {nc.os && <Link to={`/ordens-servico/${nc.os.id}`} className="mono text-[13.5px] font-medium">{nc.os.numero}</Link>}
-                  {nc.prazo && nc.status !== 'ENCERRADA' && <span className="text-caption text-ink-3">prazo <span className="mono">{data(nc.prazo)}</span></span>}
+                  {nc.os && <Link to={`/ordens-servico/${nc.os.id}`} className="inline-flex items-center min-h-11 min-w-11 tnum text-[13.5px] font-medium">{nc.os.numero}</Link>}
+                  {nc.prazo && nc.status !== 'ENCERRADA' && <span className="text-caption text-ink-2">prazo <span className="tnum">{data(nc.prazo)}</span></span>}
                   {nc.recorrencia && <Pill tom="primary" icone={Repeat} titulo="3 ou mais NCs em 90 dias no mesmo centro, operador ou fornecedor">Recorrente</Pill>}
                   <StatusNCPill status={nc.status} />
                 </div>
@@ -226,7 +226,7 @@ function NovaNC({ onFechar }: { onFechar: () => void }) {
     <Modal
       aberto
       onFechar={onFechar}
-      titulo="Nova não-conformidade"
+      titulo="Nova não conformidade"
       largura={620}
       rodape={
         <>
@@ -235,6 +235,9 @@ function NovaNC({ onFechar }: { onFechar: () => void }) {
         </>
       }
     >
+      {(oss.isError || centros.isError || forn.isError || colab.isError) && (
+        <ErroEstado erro={oss.error ?? centros.error ?? forn.error ?? colab.error} tentar={() => { oss.refetch(); centros.refetch(); forn.refetch(); colab.refetch(); }} />
+      )}
       <form onSubmit={enviar} className="flex flex-col gap-3">
         <Segmented label="Origem" value={f.origem} onChange={set('origem')} tamanho="sm" opcoes={(Object.keys(ORIGEM) as OrigemNC[]).map((o) => ({ valor: o, rotulo: ORIGEM[o] }))} />
         <TextArea label="O que aconteceu" value={f.descricao} onChange={set('descricao')} hint={erro ?? 'Ex.: furo Ø20 saiu com 20,035 mm; três peças do lote.'} />
@@ -282,7 +285,7 @@ function DetalheNC({ nc, onFechar }: { nc: NaoConformidade; onFechar: () => void
   const set = (k: keyof typeof f) => (v: string) => setF({ ...f, [k]: v });
   const linha = (rotulo: string, v: ReactNode) => (
     <div className="flex flex-col min-w-0">
-      <dt className="text-caption text-ink-3">{rotulo}</dt>
+      <dt className="text-caption text-ink-2">{rotulo}</dt>
       <dd className="m-0 break-words">{v ?? '—'}</dd>
     </div>
   );
@@ -293,7 +296,7 @@ function DetalheNC({ nc, onFechar }: { nc: NaoConformidade; onFechar: () => void
       onFechar={onFechar}
       largura={640}
       faixa={nc.status === 'ABERTA'}
-      titulo={<span className="flex flex-wrap items-center gap-2">NC {nc.numero && <span className="mono">{nc.numero}</span>} <StatusNCPill status={nc.status} /></span>}
+      titulo={<span className="flex flex-wrap items-center gap-2">NC {nc.numero && <span className="tnum">{nc.numero}</span>} <StatusNCPill status={nc.status} /></span>}
       rodape={
         encerrada ? (
           <Button onClick={onFechar}>Fechar</Button>
@@ -314,13 +317,13 @@ function DetalheNC({ nc, onFechar }: { nc: NaoConformidade; onFechar: () => void
       <p className="m-0 text-[15px]">{nc.descricao}</p>
       <dl className="m-0 grid grid-cols-2 sm:grid-cols-3 gap-3 text-[14px]">
         {linha('Origem', ORIGEM[nc.origem] ?? nc.origem)}
-        {linha('OS', nc.os ? <Link to={`/ordens-servico/${nc.os.id}`} className="mono">{nc.os.numero}</Link> : null)}
+        {linha('OS', nc.os ? <Link to={`/ordens-servico/${nc.os.id}`} className="inline-flex items-center min-h-11 tnum">{nc.os.numero}</Link> : null)}
         {linha('Centro', nc.centro?.nome)}
         {nc.fornecedor && linha('Fornecedor', nc.fornecedor.nome)}
-        {nc.lote && linha('Lote', <span className="mono">{nc.lote.codigo}</span>)}
+        {nc.lote && linha('Lote', <span className="tnum">{nc.lote.codigo}</span>)}
         {nc.colaborador && linha('Operador', nc.colaborador.nome)}
-        {linha('Aberta em', <span className="mono">{data((nc.criadaEm ?? (nc as { criadoEm?: string }).criadoEm))}</span>)}
-        {encerrada && linha('Encerrada em', <span className="mono">{data(nc.encerradaEm)}</span>)}
+        {linha('Aberta em', <span className="tnum">{data((nc.criadaEm ?? (nc as { criadoEm?: string }).criadoEm))}</span>)}
+        {encerrada && linha('Encerrada em', <span className="tnum">{data(nc.encerradaEm)}</span>)}
         {encerrada && linha('Ação eficaz', nc.eficaz == null ? null : nc.eficaz ? 'Sim' : 'Não')}
       </dl>
       {nc.recorrencia && (
@@ -337,7 +340,7 @@ function DetalheNC({ nc, onFechar }: { nc: NaoConformidade; onFechar: () => void
           {linha('Causa', nc.causa)}
           {linha('Ação corretiva', nc.acaoCorretiva)}
           {linha('Responsável', nc.responsavel?.nome)}
-          {linha('Prazo', <span className="mono">{data(nc.prazo)}</span>)}
+          {linha('Prazo', <span className="tnum">{data(nc.prazo)}</span>)}
         </dl>
       ) : (
         <>
@@ -348,7 +351,7 @@ function DetalheNC({ nc, onFechar }: { nc: NaoConformidade; onFechar: () => void
             <TextField label="Prazo" type="date" value={f.prazo} onChange={set('prazo')} mono />
           </div>
           {erro && <Aviso tom="bad">{erro}</Aviso>}
-          {nc.status === 'ABERTA' && <p className="m-0 text-caption text-ink-3">Para encerrar, primeiro salve a ação corretiva; depois volte aqui e confirme se ela funcionou.</p>}
+          {nc.status === 'ABERTA' && <p className="m-0 text-caption text-ink-2">Para encerrar, primeiro salve a ação corretiva; depois volte aqui e confirme se ela funcionou.</p>}
         </>
       )}
     </Modal>
@@ -385,15 +388,16 @@ function AbaPlanos() {
         <ul className="m-0 p-4 list-none grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-3">
           {q.data.map((p) => (
             <li key={p.id}>
-              <button type="button" onClick={() => setEditando(p.id)} aria-label={`Editar plano ${p.nome}`}
-                className={`w-full h-full text-left rounded-card border border-border bg-surface-1 p-4 flex flex-col gap-2 hover:shadow-1 transition ${p.ativo ? '' : 'opacity-70'}`}>
+              <button type="button" onClick={() => setEditando(p.id)}
+                className={`w-full h-full text-left rounded-card border border-border bg-surface-1 p-4 flex flex-col gap-2 hover:bg-surface-2 transition`}>
+                <span className="sr-only">Editar plano </span>
                 <span className="flex items-start justify-between gap-2">
                   <strong className="text-[16px] leading-snug">{p.nome}</strong>
-                  <Pill tom="steel"><span className="mono">v{p.versao}</span></Pill>
+                  <Pill><span className="tnum">v{p.versao}</span></Pill>
                 </span>
-                <span className="text-[13.5px] text-ink-2">{SEGMENTO[p.segmento] ?? p.segmento} · <span className="mono">{p.itens?.length ?? 0}</span> {p.itens?.length === 1 ? 'item' : 'itens'}</span>
+                <span className="text-[13.5px] text-ink-2">{SEGMENTO[p.segmento] ?? p.segmento} · <span className="tnum">{p.itens?.length ?? 0}</span> {p.itens?.length === 1 ? 'item' : 'itens'}</span>
                 <span className="flex flex-wrap gap-1.5">
-                  {p.exigeInspecao ? <Pill tom="info" icone={Ruler}>Exige inspeção</Pill> : <Pill>Inspeção opcional</Pill>}
+                  {p.exigeInspecao ? <Pill icone={Ruler}>Exige inspeção</Pill> : <Pill>Inspeção opcional</Pill>}
                   {p.ativo ? <Pill tom="ok" icone={CheckCircle2}>Ativo</Pill> : <Pill>Inativo</Pill>}
                 </span>
               </button>
@@ -458,7 +462,7 @@ function FormPlano({ plano, onFechar }: { plano?: PlanoInspecao; onFechar: () =>
       aberto
       onFechar={onFechar}
       largura={820}
-      titulo={plano ? <span className="flex flex-wrap items-center gap-2">{plano.nome} <Pill tom="steel"><span className="mono">v{plano.versao}</span></Pill></span> : 'Novo plano de inspeção'}
+      titulo={plano ? <span className="flex flex-wrap items-center gap-2">{plano.nome} <Pill><span className="tnum">v{plano.versao}</span></Pill></span> : 'Novo plano de inspeção'}
       rodape={
         <>
           <Button onClick={onFechar}>Cancelar</Button>
@@ -503,7 +507,7 @@ function EditorItem({ n, item, onChange, onSubir, onDescer, onRemover }: { n: nu
   return (
     <li className="rounded-field border border-border bg-surface-2 p-3 flex flex-col gap-3" aria-label={`Item ${n}`}>
       <div className="flex flex-wrap items-end gap-2">
-        <span className="mono size-8 grid place-items-center rounded-full bg-surface-3 text-[13px] font-semibold self-center" aria-hidden>{n}</span>
+        <span className="tnum size-8 grid place-items-center rounded-full bg-surface-3 text-[13px] font-semibold self-center" aria-hidden>{n}</span>
         <TextField label="Descrição" value={item.descricao} onChange={set('descricao')} placeholder={dim ? 'Furo Ø20 H7' : 'Acabamento sem rebarba'} className="flex-[3_1_200px]" />
         <SelectField label="Tipo" value={item.tipo} onChange={(v) => onChange({ ...item, tipo: v as TipoItemPlano })} opcoes={(Object.keys(TIPO_ITEM) as TipoItemPlano[]).map((t) => ({ valor: t, rotulo: TIPO_ITEM[t] }))} className="flex-[1_1_130px]" />
         <div className="flex">
@@ -533,18 +537,18 @@ function EditorItem({ n, item, onChange, onSubir, onDescer, onRemover }: { n: nu
 function FaixaPreview({ item }: { item: ItemPlano }) {
   const [teste, setTeste] = useState('');
   const un = item.unidade?.trim() || 'mm';
-  if ((item.nominal ?? '') === '') return <p className="m-0 text-caption text-ink-3">Informe o nominal para ver a faixa aceita e testar uma medida.</p>;
+  if ((item.nominal ?? '') === '') return <p className="m-0 text-caption text-ink-2">Informe o nominal para ver a faixa aceita e testar uma medida.</p>;
   const casas = casasDe(item.nominal, item.tolInferior, item.tolSuperior);
   const min = toNum(item.nominal) + toNum(item.tolInferior), max = toNum(item.nominal) + toNum(item.tolSuperior);
   if (min > max) return <p className="m-0 text-caption text-bad font-medium">A tolerância inferior ficou acima da superior. Confira os sinais.</p>;
   return (
     <div className="rounded-field bg-surface-1 border border-border p-3 flex flex-wrap items-center gap-x-5 gap-y-3">
       <div className="flex flex-col">
-        <span className="text-caption text-ink-3">Faixa aceita</span>
-        <strong className="mono text-[15px]">{num(min, casas)} a {num(max, casas)} {un}</strong>
+        <span className="text-caption text-ink-2">Faixa aceita</span>
+        <strong className="tnum text-[15px]">{num(min, casas)} a {num(max, casas)} {un}</strong>
       </div>
       <label className="flex flex-col gap-1">
-        <span className="text-caption text-ink-3">Medida de teste</span>
+        <span className="text-caption text-ink-2">Medida de teste</span>
         <span className="campo w-[150px]">
           <DecimalInput value={teste} onChange={setTeste} className="text-right" placeholder={num(item.nominal, casas)} aria-label={`Medida de teste para ${item.descricao || 'o item'}`} />
           <span className="un">{un}</span>
@@ -626,7 +630,7 @@ function Passo({ icone: I, titulo, ultimo, children }: { icone: LucideIcon; titu
   return (
     <li className="relative flex gap-3 pb-5 last:pb-0">
       {!ultimo && <span className="absolute left-5 top-11 bottom-0 w-0.5 -ml-px bg-border-strong" aria-hidden />}
-      <span className="size-10 rounded-full bg-steel-soft text-steel grid place-items-center flex-none"><I className="size-5" strokeWidth={1.75} aria-hidden /></span>
+      <span className="size-10 rounded-full bg-neutral-soft text-neutral grid place-items-center flex-none"><I className="size-5" strokeWidth={1.75} aria-hidden /></span>
       <div className="flex-1 min-w-0 pt-1.5 flex flex-col gap-1">
         <strong className="text-[15px]">{titulo}</strong>
         <div className="text-[14px] text-ink-2 flex flex-col gap-1 break-words">{children}</div>
@@ -638,8 +642,8 @@ function Passo({ icone: I, titulo, ultimo, children }: { icone: LucideIcon; titu
 const Certificado = ({ c }: { c?: Solto | null }) =>
   c ? (
     <span>
-      Certificado <span className="mono">{c.numero ?? '—'}</span>
-      {c.corrida && <> · corrida <span className="mono">{c.corrida}</span></>}
+      Certificado <span className="tnum">{c.numero ?? '—'}</span>
+      {c.corrida && <> · corrida <span className="tnum">{c.corrida}</span></>}
       {c.norma && <> · {c.norma}</>}
     </span>
   ) : (
@@ -658,19 +662,19 @@ function CadeiaLote({ r }: { r: Solto }) {
       <Passo icone={Truck} titulo={`Fornecedor: ${rotuloRef(forn) ?? 'não informado'}`}>
         {rec ? (
           <span>
-            Recebido em <span className="mono">{data(rec.data ?? rec.criadoEm)}</span>
-            {rec.notaFiscal && <> · NF <span className="mono">{rec.notaFiscal}</span></>}
-            {rotuloRef(rec.pedido) && <> · pedido <span className="mono">{rotuloRef(rec.pedido)}</span></>}
+            Recebido em <span className="tnum">{data(rec.data ?? rec.criadoEm)}</span>
+            {rec.notaFiscal && <> · NF <span className="tnum">{rec.notaFiscal}</span></>}
+            {rotuloRef(rec.pedido) && <> · pedido <span className="tnum">{rotuloRef(rec.pedido)}</span></>}
           </span>
         ) : (
           <span>Recebimento sem registro de nota.</span>
         )}
       </Passo>
-      <Passo icone={Package} titulo={<>Lote <span className="mono">{lote.codigo ?? lote.id}</span></>}>
+      <Passo icone={Package} titulo={<>Lote <span className="tnum">{lote.codigo ?? lote.id}</span></>}>
         {item && <span>{item}</span>}
         <span>
-          Entrada <span className="mono">{num(lote.quantidadeInicial)}</span> · saldo <span className="mono">{num(lote.saldo)}</span>
-          {lote.data && <> · <span className="mono">{data(lote.data)}</span></>}
+          Entrada <span className="tnum">{num(lote.quantidadeInicial)}</span> · saldo <span className="tnum">{num(lote.saldo)}</span>
+          {lote.data && <> · <span className="tnum">{data(lote.data)}</span></>}
         </span>
         <Certificado c={cert} />
       </Passo>
@@ -684,10 +688,10 @@ function CadeiaLote({ r }: { r: Solto }) {
               const entrega = o.entrega ?? os.entrega ?? os.entregueEm ?? os.dataEntrega;
               return (
                 <li key={os.id ?? i} className="rounded-field border border-border bg-surface-2 px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-                  {os.id ? <Link to={`/ordens-servico/${os.id}`} className="mono font-medium">{os.numero ?? 'OS'}</Link> : <span className="mono">{os.numero}</span>}
+                  {os.id ? <Link to={`/ordens-servico/${os.id}`} className="inline-flex items-center min-h-11 tnum font-medium">{os.numero ?? 'OS'}</Link> : <span className="tnum">{os.numero}</span>}
                   <span className="flex-1 min-w-[140px] text-ink-1">{os.titulo}{rotuloRef(o.cliente ?? os.cliente) && <span className="text-ink-2"> · {rotuloRef(o.cliente ?? os.cliente)}</span>}</span>
-                  {o.quantidade && <span className="mono text-caption">{num(o.quantidade)}</span>}
-                  <span className="text-caption">{entrega ? <>entregue <span className="mono">{data(typeof entrega === 'string' ? entrega : entrega.data)}</span></> : 'ainda não entregue'}</span>
+                  {o.quantidade && <span className="tnum text-caption">{num(o.quantidade)}</span>}
+                  <span className="text-caption">{entrega ? <>entregue <span className="tnum">{data(typeof entrega === 'string' ? entrega : entrega.data)}</span></> : 'ainda não entregue'}</span>
                 </li>
               );
             })}
@@ -704,20 +708,20 @@ function CadeiaOS({ r }: { r: Solto }) {
   const entrega = r.entrega ?? os.entrega ?? os.entregueEm ?? os.dataEntrega;
   return (
     <ol className="m-0 p-0 list-none" aria-label="Lotes consumidos pela OS">
-      <Passo icone={Wrench} titulo={<>{os.id ? <Link to={`/ordens-servico/${os.id}`} className="mono">{os.numero ?? 'OS'}</Link> : <span className="mono">{os.numero ?? 'OS'}</span>} {os.titulo}</>} ultimo={!lotes.length}>
+      <Passo icone={Wrench} titulo={<>{os.id ? <Link to={`/ordens-servico/${os.id}`} className="inline-flex items-center min-h-11 tnum">{os.numero ?? 'OS'}</Link> : <span className="tnum">{os.numero ?? 'OS'}</span>} {os.titulo}</>} ultimo={!lotes.length}>
         <span>
           {rotuloRef(r.cliente ?? os.cliente) ?? 'Cliente não informado'}
           {' · '}
-          {entrega ? <>entregue <span className="mono">{data(typeof entrega === 'string' ? entrega : entrega.data)}</span></> : 'ainda não entregue'}
+          {entrega ? <>entregue <span className="tnum">{data(typeof entrega === 'string' ? entrega : entrega.data)}</span></> : 'ainda não entregue'}
         </span>
-        {os.id && <Link to={`/ordens-servico/${os.id}/laudo`} className="inline-flex items-center gap-1 text-[13.5px] font-medium"><FileText className="size-4" aria-hidden /> Ver laudo de inspeção</Link>}
+        {os.id && <Link to={`/ordens-servico/${os.id}/laudo`} className="inline-flex items-center gap-1 min-h-11 text-[13.5px] font-medium"><FileText className="size-4" aria-hidden /> Ver laudo de inspeção</Link>}
         {!lotes.length && <span>Esta OS não consumiu material rastreável.</span>}
       </Passo>
       {lotes.map((l, i) => {
         const lote: Solto = l.lote ?? l;
         return (
-          <Passo key={lote.id ?? i} icone={Package} ultimo={i === lotes.length - 1} titulo={<>Lote <span className="mono">{lote.codigo ?? lote.id}</span></>}>
-            {(rotuloRef(l.item) ?? l.descricao) && <span>{rotuloRef(l.item) ?? l.descricao}{l.quantidade && <> · <span className="mono">{num(l.quantidade)}</span>{l.unidade ? ` ${l.unidade}` : ''}</>}</span>}
+          <Passo key={lote.id ?? i} icone={Package} ultimo={i === lotes.length - 1} titulo={<>Lote <span className="tnum">{lote.codigo ?? lote.id}</span></>}>
+            {(rotuloRef(l.item) ?? l.descricao) && <span>{rotuloRef(l.item) ?? l.descricao}{l.quantidade && <> · <span className="tnum">{num(l.quantidade)}</span>{l.unidade ? ` ${l.unidade}` : ''}</>}</span>}
             <span>Fornecedor: {rotuloRef(l.fornecedor ?? lote.fornecedor) ?? 'não informado'}</span>
             <Certificado c={l.certificado ?? lote.certificado} />
           </Passo>
@@ -731,7 +735,7 @@ function CadeiaOS({ r }: { r: Solto }) {
 
 function GarantiaPill({ g }: { g: Garantia }) {
   if (emAnalise(g)) return <Pill tom="warn" icone={Hourglass}>Em análise</Pill>;
-  if (g.procedente || g.status === 'PROCEDENTE') return <Pill tom="info" icone={Wrench}>Procedente</Pill>;
+  if (g.procedente || g.status === 'PROCEDENTE') return <Pill icone={Wrench}>Procedente</Pill>;
   return <Pill icone={ThumbsDown}>Improcedente</Pill>;
 }
 
@@ -759,19 +763,19 @@ function AbaGarantias() {
           {q.data.map((g) => (
             <li key={g.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 border-t border-border first:border-t-0">
               <div className="flex-[1_1_260px] min-w-0 flex flex-col gap-0.5">
-                <span className="text-caption text-ink-3">
-                  <Link to={`/ordens-servico/${g.os.id}`} className="mono font-medium">{g.os.numero}</Link>
+                <span className="text-caption text-ink-2">
+                  <Link to={`/ordens-servico/${g.os.id}`} className="inline-flex items-center min-h-11 tnum font-medium">{g.os.numero}</Link>
                   {g.os.titulo && <> · {g.os.titulo}</>}
                   {rotuloRef(g.os.cliente) && <> · {rotuloRef(g.os.cliente)}</>}
-                  {g.criadaEm && <span className="mono"> · {data(g.criadaEm)}</span>}
+                  {g.criadaEm && <span className="tnum"> · {data(g.criadaEm)}</span>}
                 </span>
                 <span className="break-words">{g.relato}</span>
                 {g.analise && <span className="text-caption text-ink-2">Análise: {g.analise}</span>}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                {g.osGarantia && <Link to={`/ordens-servico/${g.osGarantia.id}`} className="text-[13.5px] font-medium">OS de garantia <span className="mono">{g.osGarantia.numero}</span></Link>}
+                {g.osGarantia && <Link to={`/ordens-servico/${g.osGarantia.id}`} className="inline-flex items-center gap-1 min-h-11 text-[13.5px] font-medium">OS de garantia <span className="tnum">{g.osGarantia.numero}</span></Link>}
                 <GarantiaPill g={g} />
-                {emAnalise(g) && <Button tamanho="sm" onClick={() => setDecidir(g)} aria-label={`Decidir garantia da ${g.os.numero}`}>Decidir</Button>}
+                {emAnalise(g) && <Button onClick={() => setDecidir(g)} aria-label={`Decidir garantia da ${g.os.numero}`}>Decidir</Button>}
               </div>
             </li>
           ))}
@@ -825,6 +829,7 @@ function NovaGarantia({ onFechar }: { onFechar: () => void }) {
         </>
       }
     >
+      {oss.isError && <ErroEstado erro={oss.error} tentar={() => oss.refetch()} />}
       <SelectField
         label="OS entregue"
         value={f.osId}
@@ -870,7 +875,7 @@ function DecidirGarantia({ g, onFechar }: { g: Garantia; onFechar: () => void })
     <Modal
       aberto
       onFechar={onFechar}
-      titulo={<>Decidir garantia <span className="mono">{g.os.numero}</span></>}
+      titulo={<>Decidir garantia <span className="tnum">{g.os.numero}</span></>}
       largura={580}
       rodape={
         <>

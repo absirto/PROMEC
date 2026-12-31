@@ -16,7 +16,7 @@ import { Abas, useAba } from '../components/Abas';
 import { CompetenciaPicker } from '../components/CompetenciaPicker';
 import { Aviso, Carregando, EmptyState, ErroEstado } from '../components/EmptyState';
 import {
-  centrosParados, estaAberta, hojeISO, STATUS_ORDEM, TIPO_ORDEM, type LinhaProposta, type Ordem, type Plano, type Proposta, type RespostaAceite, type StatusOrdem, type TipoOrdem
+  centrosParados, estaAberta, hojeISO, plural, STATUS_ORDEM, TIPO_ORDEM, type LinhaProposta, type Ordem, type Plano, type Proposta, type RespostaAceite, type StatusOrdem, type TipoOrdem
 } from '../features/manutencao/manutencao';
 import { useIndicadores, useOrdens, usePlanos } from '../features/manutencao/queries';
 import { IndicadorCentroCard, ListaOrdens, PlanoCard } from '../features/manutencao/Blocos';
@@ -74,13 +74,13 @@ export default function Manutencao() {
         acoes={pode && (
           <>
             <Button variante="primario" icone={Siren} onClick={() => setQuebra(true)}>Registrar quebra</Button>
-            <Button variante="vidro" icone={Plus} onClick={() => setNovaOrdem(true)}>Nova ordem</Button>
+            <Button variante="secundario" icone={Plus} onClick={() => setNovaOrdem(true)}>Nova ordem</Button>
           </>
         )}
       >
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <HeroKpi rotulo="Ordens abertas" valor={valor(ordens, abertas.length)} sub={`${abertas.filter((o) => o.status === 'EM_EXECUCAO').length} em execução`} />
-          <HeroKpi rotulo="Preventivas próximas" valor={valor(planos, proximas.length)} sub={vencidas ? `${vencidas} vencida(s)` : 'nenhuma vencida'} />
+          <HeroKpi rotulo="Preventivas próximas" valor={valor(planos, proximas.length)} sub={vencidas ? plural(vencidas, 'vencida', 'vencidas') : 'nenhuma vencida'} />
           <HeroKpi rotulo="Centros parados" valor={valor(ordens, centrosParados(ordens.data ?? [], hojeISO()))} sub="hoje, por manutenção" />
           <HeroKpi rotulo="Disponibilidade média" valor={valor(ind, disp.length ? pct(disp.reduce((a, b) => a + b, 0) / disp.length) : '—')} sub="últimos 6 meses" />
         </div>
@@ -131,17 +131,17 @@ function AbaPlanos({ q, pode, onAbrirOrdem }: { q: ReturnType<typeof usePlanos>;
   return (
     <Card className="p-5 flex flex-col gap-4 anim-subir" aria-labelledby="h-planos">
       <CardHeader id="h-planos" titulo="Planos preventivos" sub="Por horas de uso (apontadas nas OS) ou por calendário. A ordem abre sozinha quando o plano fica próximo."
-        acao={pode && <Button variante="primario" icone={Plus} onClick={() => setEditar('novo')}>Novo plano</Button>} />
+        acao={pode && <Button icone={Plus} onClick={() => setEditar('novo')}>Novo plano</Button>} />
       {q.isLoading ? <Carregando rotulo="Carregando planos" /> : q.isError ? <ErroEstado erro={q.error} tentar={() => q.refetch()} /> : !grupos.length ? (
         <EmptyState ilustracao="engrenagens" titulo="Nenhum plano preventivo" texto="Comece pelo centro que mais para. Um plano de troca de óleo a cada 500 h já evita a maior parte das quebras."
-          acao={pode && <Button variante="primario" icone={Plus} onClick={() => setEditar('novo')}>Criar o primeiro plano</Button>} />
+          acao={pode && <Button icone={Plus} onClick={() => setEditar('novo')}>Criar o primeiro plano</Button>} />
       ) : (
         <div className="flex flex-col gap-5">
           {grupos.map((g) => (
             <section key={g.centroId} aria-labelledby={`g-${g.centroId}`} className="flex flex-col gap-2">
               <h3 id={`g-${g.centroId}`} className="m-0 text-[16px] font-semibold flex items-center gap-2">
-                <Link to={`/centros-trabalho/${g.centroId}`} className="text-ink-1 no-underline hover:underline">{g.nome}</Link>
-                <span className="mono text-caption text-ink-3">{g.planos.length}</span>
+                <Link to={`/centros-trabalho/${g.centroId}`} className="inline-flex items-center min-h-11 text-ink-1 no-underline hover:underline">{g.nome}</Link>
+                <span className="tnum text-caption text-ink-2">{g.planos.length}</span>
               </h3>
               <ul className="m-0 p-0 list-none flex flex-col gap-2">
                 {g.planos.map((p) => <PlanoCard key={p.id} p={p} onEditar={pode ? () => setEditar(p) : undefined} onAbrirOrdem={onAbrirOrdem} />)}
@@ -184,7 +184,7 @@ function AbaOrdens({ pode, onAbrir, onNova }: { pode: boolean; onAbrir: (o: Orde
     <Card className="overflow-hidden anim-subir" aria-labelledby="h-ordens">
       <div className="px-5 pt-5 pb-4 flex flex-col gap-3 border-b border-border">
         <CardHeader id="h-ordens" titulo="Ordens de manutenção" sub="Preventivas dos planos, corretivas das quebras e as abertas à mão. Custos entram no centro como manutenção."
-          acao={pode && <Button variante="primario" icone={Plus} onClick={onNova}>Nova ordem</Button>} />
+          acao={pode && <Button icone={Plus} onClick={onNova}>Nova ordem</Button>} />
         <FiltroChips rotulo="Filtrar por situação" valor={status} onChange={(v) => setParam({ status: v === 'TODAS' ? null : v })}
           opcoes={[{ valor: 'TODAS', rotulo: 'Todas', n: todas.data?.length }, ...(Object.keys(STATUS_ORDEM) as StatusOrdem[]).map((s) => ({ valor: s, rotulo: STATUS_ORDEM[s][0], n: conta(s) }))]} />
         <div className="flex flex-wrap items-center gap-3">
@@ -232,7 +232,7 @@ function AbaIndicadores() {
           <Select aria-label="Filtrar por centro" className="flex-[1_1_200px] max-w-[280px]" value={centroId} onChange={(v) => setParam({ centroId: v || null })} vazio="Todos os centros"
             opcoes={(q.data?.centros ?? []).map((c) => ({ valor: c.centro.id, rotulo: c.centro.nome }))} />
         </div>
-        {alertas > 0 && <Aviso tom="bad" titulo={`${alertas} centro(s) gastando mais de 30% acima da média da categoria`}>Veja abaixo a comparação entre manter e substituir.</Aviso>}
+        {alertas > 0 && <Aviso tom="bad" titulo={`${plural(alertas, 'centro gastando', 'centros gastando')} mais de 30% acima da média da categoria`}>Veja abaixo a comparação entre manter e substituir.</Aviso>}
       </Card>
       {q.isLoading ? <Card><Carregando rotulo="Calculando indicadores" /></Card> : q.isError ? <Card><ErroEstado erro={q.error} tentar={() => q.refetch()} /></Card> : !itens.length ? (
         <Card><EmptyState ilustracao="engrenagens" titulo="Sem centros para medir" texto="Os indicadores aparecem para os centros de trabalho ativos." /></Card>
@@ -267,7 +267,7 @@ function AbaProposta() {
       method: 'POST',
       body: { centros: selecionados.map((c) => ({ centroId: c.centroId, ...(escolha[c.centroId]?.m ? { manutencao: c.manutencaoProposta } : {}), ...(escolha[c.centroId]?.h ? { horasExpediente: c.horasDisponiveisReais } : {}) })) }
     }),
-    { invalida: [['manutencao'], ['centros-trabalho'], ['tabelas-custos'], ['painel']], sucesso: (r) => `Cadastro de ${r.centros.length} centro(s) atualizado.`, onSuccess: (r) => setAceito(r) }
+    { invalida: [['manutencao'], ['centros-trabalho'], ['tabelas-custos'], ['painel']], sucesso: (r) => `Cadastro de ${plural(r.centros.length, 'centro atualizado', 'centros atualizados')}.`, onSuccess: (r) => setAceito(r) }
   );
   const marcar = (id: string, k: 'm' | 'h', v: boolean) => setEscolha({ ...escolha, [id]: { ...(escolha[id] ?? { m: false, h: false }), [k]: v } });
   const todasM = linhas.length > 0 && linhas.every((c) => escolha[c.centroId]?.m);
@@ -276,7 +276,7 @@ function AbaProposta() {
 
   const Dif = ({ v, unidade }: { v: string; unidade: 'brl' | 'h' }) => {
     const n = toNum(v);
-    if (!difere(v)) return <span className="text-ink-3">igual</span>;
+    if (!difere(v)) return <span className="text-ink-2">igual</span>;
     return <span className={n > 0 ? 'text-bad' : 'text-ok'}>{n > 0 ? '+' : '−'}{unidade === 'brl' ? brl(Math.abs(n)) : horas(Math.abs(n), 1)}</span>;
   };
 
@@ -307,28 +307,28 @@ function AbaProposta() {
                   <th scope="col" style={{ textAlign: 'right' }}>Manutenção no cadastro</th>
                   <th scope="col" style={{ textAlign: 'right' }}>Proposta</th>
                   <th scope="col" style={{ textAlign: 'center' }}>
-                    <label className="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" className="size-4" checked={todasM} onChange={(e) => marcarTodas('m', e.target.checked)} disabled={!podeAceitar} aria-label="Usar a manutenção proposta em todos" />Usar</label>
+                    <label className="inline-flex items-center justify-center gap-1.5 min-h-11 min-w-11 cursor-pointer"><input type="checkbox" className="size-5" checked={todasM} onChange={(e) => marcarTodas('m', e.target.checked)} disabled={!podeAceitar} />Usar<span className="sr-only"> em todos</span></label>
                   </th>
                   <th scope="col" style={{ textAlign: 'right' }}>Horas no cadastro</th>
                   <th scope="col" style={{ textAlign: 'right' }}>Horas reais</th>
                   <th scope="col" style={{ textAlign: 'center' }}>
-                    <label className="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" className="size-4" checked={todasH} onChange={(e) => marcarTodas('h', e.target.checked)} disabled={!podeAceitar} aria-label="Usar as horas reais em todos" />Usar</label>
+                    <label className="inline-flex items-center justify-center gap-1.5 min-h-11 min-w-11 cursor-pointer"><input type="checkbox" className="size-5" checked={todasH} onChange={(e) => marcarTodas('h', e.target.checked)} disabled={!podeAceitar} />Usar<span className="sr-only"> em todos</span></label>
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {linhas.map((c: LinhaProposta) => (
                   <tr key={c.centroId}>
-                    <td data-principal><Link to={`/centros-trabalho/${c.centroId}`} className="font-medium">{c.nome}</Link></td>
-                    <td data-l="Manutenção no cadastro" className="mono" style={{ textAlign: 'right' }}>{brl(c.manutencaoCadastro)}</td>
-                    <td data-l="Manutenção proposta" className="mono" style={{ textAlign: 'right' }}>{brl(c.manutencaoProposta)} <span className="block text-caption"><Dif v={c.diferencaManutencao} unidade="brl" /></span></td>
+                    <td data-principal><Link to={`/centros-trabalho/${c.centroId}`} className="inline-flex items-center min-h-11 font-medium">{c.nome}</Link></td>
+                    <td data-l="Manutenção no cadastro" className="tnum" style={{ textAlign: 'right' }}>{brl(c.manutencaoCadastro)}</td>
+                    <td data-l="Manutenção proposta" className="tnum" style={{ textAlign: 'right' }}>{brl(c.manutencaoProposta)} <span className="block text-caption"><Dif v={c.diferencaManutencao} unidade="brl" /></span></td>
                     <td data-l="Usar manutenção" style={{ textAlign: 'center' }}>
-                      <input type="checkbox" className="size-5" checked={!!escolha[c.centroId]?.m} disabled={!podeAceitar} onChange={(e) => marcar(c.centroId, 'm', e.target.checked)} aria-label={`Usar a manutenção proposta de ${c.nome}`} />
+                      <label className="inline-flex items-center justify-center size-11 cursor-pointer"><input type="checkbox" className="size-5" checked={!!escolha[c.centroId]?.m} disabled={!podeAceitar} onChange={(e) => marcar(c.centroId, 'm', e.target.checked)} aria-label={`Usar a manutenção proposta de ${c.nome}`} /></label>
                     </td>
-                    <td data-l="Horas no cadastro" className="mono" style={{ textAlign: 'right' }}>{horas(c.horasExpedienteCadastro, 1)}</td>
-                    <td data-l="Horas reais" className="mono" style={{ textAlign: 'right' }}>{horas(c.horasDisponiveisReais, 1)} <span className="block text-caption"><Dif v={c.diferencaHoras} unidade="h" /></span></td>
+                    <td data-l="Horas no cadastro" className="tnum" style={{ textAlign: 'right' }}>{horas(c.horasExpedienteCadastro, 1)}</td>
+                    <td data-l="Horas reais" className="tnum" style={{ textAlign: 'right' }}>{horas(c.horasDisponiveisReais, 1)} <span className="block text-caption"><Dif v={c.diferencaHoras} unidade="h" /></span></td>
                     <td data-l="Usar horas" style={{ textAlign: 'center' }}>
-                      <input type="checkbox" className="size-5" checked={!!escolha[c.centroId]?.h} disabled={!podeAceitar} onChange={(e) => marcar(c.centroId, 'h', e.target.checked)} aria-label={`Usar as horas reais de ${c.nome}`} />
+                      <label className="inline-flex items-center justify-center size-11 cursor-pointer"><input type="checkbox" className="size-5" checked={!!escolha[c.centroId]?.h} disabled={!podeAceitar} onChange={(e) => marcar(c.centroId, 'h', e.target.checked)} aria-label={`Usar as horas reais de ${c.nome}`} /></label>
                     </td>
                   </tr>
                 ))}
@@ -337,9 +337,9 @@ function AbaProposta() {
           </div>
           <div className="px-5 py-4 border-t border-border flex flex-wrap items-center gap-3 justify-between bg-surface-2">
             <span className="text-[14px] text-ink-2">
-              {podeAceitar ? (selecionados.length ? `${selecionados.length} centro(s) selecionado(s).` : 'Marque o que quer levar para o cadastro.') : 'Só quem cuida dos custos pode aceitar a proposta. Você pode conferir os números.'}
+              {podeAceitar ? (selecionados.length ? `${plural(selecionados.length, 'centro selecionado', 'centros selecionados')}.` : 'Marque o que quer levar para o cadastro.') : 'Só quem cuida dos custos pode aceitar a proposta. Você pode conferir os números.'}
             </span>
-            {podeAceitar && <Button variante="primario" icone={CheckCheck} disabled={!selecionados.length} carregando={aceitar.isPending} onClick={() => aceitar.mutate(undefined)}>Aceitar selecionadas</Button>}
+            {podeAceitar && <Button icone={CheckCheck} disabled={!selecionados.length} carregando={aceitar.isPending} onClick={() => aceitar.mutate(undefined)}>Aceitar selecionadas</Button>}
           </div>
         </>
       )}

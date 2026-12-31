@@ -27,12 +27,13 @@ type Rec = NonNullable<Pedido['recebimentos']>[number];
 
 const STATUS: Record<StatusPedido, [string, Tom]> = {
   AGUARDANDO_APROVACAO: ['Aguardando aprovação', 'warn'],
-  APROVADO: ['Aprovado', 'info'],
-  PARCIAL: ['Recebido em parte', 'run'],
+  APROVADO: ['Aprovado', 'neutral'],
+  PARCIAL: ['Recebido em parte', 'primary'],
   RECEBIDO: ['Recebido', 'ok'],
   CANCELADO: ['Cancelado', 'bad']
 };
 
+const CATEGORIA_ITEM: Record<string, string> = { materiaPrima: 'Matéria-prima', insumos: 'Insumos', pecas: 'Peças', ferramentas: 'Ferramentas', servicos: 'Serviços de terceiros' };
 const comoLista = <T,>(d: T[] | Lista<T> | null | undefined): T[] => (!d ? [] : Array.isArray(d) ? d : d.itens ?? []);
 const pendenteDe = (i: ItemPedido) => (i.pendente !== undefined ? toNum(i.pendente) : Math.max(0, toNum(i.quantidade) - toNum(i.recebido)));
 const qtd = (v: string | number) => num(v, toNum(v) % 1 ? 2 : 0);
@@ -108,10 +109,9 @@ export default function PedidoDetalhe() {
   return (
     <>
       <HeroBand
-        ilustracao="prancheta"
         sobretitulo={
           <span className="inline-flex flex-wrap items-center gap-2">
-            <Link to="/compras?aba=pedidos" className="inline-flex items-center gap-1.5 text-[#FFC08F] no-underline hover:underline">
+            <Link to="/compras?aba=pedidos" className="inline-flex items-center gap-1.5 min-h-11 text-primary-text no-underline hover:underline">
               <ArrowLeft className="size-4" aria-hidden /> Pedido de compra
             </Link>
             <Pill tom={STATUS[p.status]?.[1] ?? 'neutral'}>{STATUS[p.status]?.[0] ?? p.status}</Pill>
@@ -121,12 +121,12 @@ export default function PedidoDetalhe() {
         texto={texto}
         acoes={
           <>
-            {podeCancelar && <Button variante="vidro" icone={XCircle} onClick={() => setCancelar(true)}>Cancelar pedido</Button>}
+            {podeCancelar && <Button variante="perigo" icone={XCircle} onClick={() => setCancelar(true)}>Cancelar pedido</Button>}
             {p.status === 'AGUARDANDO_APROVACAO' &&
               (gestor ? (
                 <Button variante="primario" icone={BadgeCheck} carregando={aprovar.isPending} onClick={() => aprovar.mutate(undefined)}>Aprovar pedido</Button>
               ) : (
-                <span className="glass-dark rounded-full px-4 h-11 inline-flex items-center text-[13.5px]">Aguardando a aprovação do gestor</span>
+                <span className="min-h-11 inline-flex items-center text-[14px] text-ink-2">Aguardando a aprovação do gestor</span>
               ))}
             {podeReceber && <Button variante="primario" icone={PackageCheck} onClick={() => setReceber(true)}>Registrar recebimento</Button>}
           </>
@@ -136,15 +136,15 @@ export default function PedidoDetalhe() {
           <HeroKpi destaque rotulo="Total do pedido" valor={brl(p.total)} sub={toNum(p.frete) > 0 ? `com ${brl(p.frete)} de frete` : 'sem frete'} />
           <HeroKpi
             rotulo="Fornecedor"
-            valor={<span className="font-sans text-[20px] leading-tight block">{p.fornecedor.nome}</span>}
-            sub={f ? <span className="inline-flex text-white"><Estrelas valor={f.avaliacao} tamanho={13} /></span> : condicao}
+            valor={<span className="font-sans text-[20px] leading-tight block whitespace-normal break-words">{p.fornecedor.nome}</span>}
+            sub={f ? <span className="inline-flex"><Estrelas valor={f.avaliacao} tamanho={13} /></span> : condicao}
           />
           <HeroKpi rotulo="Previsão de entrega" valor={<span className="text-[24px]">{data(p.previsaoEntrega ?? p.previsao)}</span>} sub={condicao ? `pagamento: ${condicao}` : undefined} />
         </div>
       </HeroBand>
 
       <Card className="p-4 sm:p-5 flex flex-col gap-4">
-        <CardHeader titulo="Itens" sub={p.cotacaoId ? <Link to={`/compras/cotacoes/${p.cotacaoId}`}>Ver a cotação de origem</Link> : 'Pedido direto, sem cotação'} />
+        <CardHeader titulo="Itens" sub={p.cotacaoId ? <Link to={`/compras/cotacoes/${p.cotacaoId}`} className="inline-flex items-center min-h-11">Ver a cotação de origem</Link> : 'Pedido direto, sem cotação'} />
         <DataTable<ItemPedido>
           rotulo="Itens do pedido"
           linhas={p.itens}
@@ -156,23 +156,23 @@ export default function PedidoDetalhe() {
               principal: true,
               render: (i) => (
                 <span className="flex flex-col min-w-0">
-                  {i.codigo && <span className="mono text-caption text-ink-3">{i.codigo}</span>}
+                  {i.codigo && <span className="tnum text-caption text-ink-2">{i.codigo}</span>}
                   <span className="font-semibold">{i.descricao}</span>
                   {i.rastreavel && <span className="text-caption text-ink-2">rastreável: pede lote e certificado</span>}
                 </span>
               )
             },
-            { chave: 'q', titulo: 'Pedido', alinhar: 'right', mono: true, render: (i) => `${qtd(i.quantidade)} ${i.unidade ?? ''}` },
-            { chave: 'r', titulo: 'Recebido', alinhar: 'right', mono: true, render: (i) => qtd(i.recebido ?? 0) },
+            { chave: 'q', titulo: 'Pedido', alinhar: 'right', className: 'tnum', render: (i) => `${qtd(i.quantidade)} ${i.unidade ?? ''}` },
+            { chave: 'r', titulo: 'Recebido', alinhar: 'right', className: 'tnum', render: (i) => qtd(i.recebido ?? 0) },
             {
               chave: 'pe',
               titulo: 'Pendente',
               alinhar: 'right',
-              mono: true,
+              className: 'tnum',
               render: (i) => (pendenteDe(i) > 0 ? <strong>{qtd(pendenteDe(i))}</strong> : <span className="text-ok">em dia</span>)
             },
-            { chave: 'pu', titulo: 'Preço unitário', alinhar: 'right', mono: true, render: (i) => brl(i.precoUnitario) },
-            { chave: 'st', titulo: 'Subtotal', alinhar: 'right', mono: true, render: (i) => <strong>{brl(toNum(i.quantidade) * toNum(i.precoUnitario))}</strong> }
+            { chave: 'pu', titulo: 'Preço unitário', alinhar: 'right', className: 'tnum', render: (i) => brl(i.precoUnitario) },
+            { chave: 'st', titulo: 'Subtotal', alinhar: 'right', className: 'tnum', render: (i) => <strong>{brl(toNum(i.quantidade) * toNum(i.precoUnitario))}</strong> }
           ]}
         />
       </Card>
@@ -212,9 +212,9 @@ function Recebimentos({ itens }: { itens: Rec[] }) {
             return (
               <li key={r.id} className="rounded-field border border-border p-3 flex flex-col gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Truck className="size-4 text-ink-3" aria-hidden />
-                  <span className="mono font-semibold">{data(r.data)}</span>
-                  {r.notaFiscal && <span className="text-ink-2 text-[14px]">NF <span className="mono">{r.notaFiscal}</span></span>}
+                  <Truck className="size-4 text-ink-2" aria-hidden />
+                  <span className="tnum font-semibold">{data(r.data)}</span>
+                  {r.notaFiscal && <span className="text-ink-2 text-[14px]">NF <span className="tnum">{r.notaFiscal}</span></span>}
                   {div.length ? <Pill tom="warn">{div.length === 1 ? '1 divergência' : `${div.length} divergências`}</Pill> : <Pill tom="ok">Conferido sem divergência</Pill>}
                 </div>
                 {div.length > 0 && (
@@ -224,11 +224,11 @@ function Recebimentos({ itens }: { itens: Rec[] }) {
                 )}
                 {r.contaPagar && (
                   <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-field bg-surface-2 px-3 py-2 text-[14px]">
-                    <span>Conta a pagar <strong className="mono">{brl(r.contaPagar.valor)}</strong></span>
-                    <span>vence <span className="mono">{data(r.contaPagar.vencimento)}</span></span>
-                    {r.contaPagar.categoria && <span className="text-ink-3">{r.contaPagar.categoria}</span>}
+                    <span>Conta a pagar <strong className="tnum">{brl(r.contaPagar.valor)}</strong></span>
+                    <span>vence <span className="tnum">{data(r.contaPagar.vencimento)}</span></span>
+                    {r.contaPagar.categoria && <span className="text-ink-2">{CATEGORIA_ITEM[r.contaPagar.categoria] ?? r.contaPagar.categoria}</span>}
                     {(r as { titulo?: { id: string; numero: string; status: string } | null }).titulo && (
-                      <Link to="/financeiro/pagar" className="mono font-semibold">{(r as { titulo?: { numero: string; status: string } }).titulo!.numero} · {(r as { titulo?: { status: string } }).titulo!.status.toLowerCase()}</Link>
+                      <Link to="/financeiro/pagar" className="inline-flex items-center min-h-11 tnum font-semibold">{(r as { titulo?: { numero: string; status: string } }).titulo!.numero} · {(r as { titulo?: { status: string } }).titulo!.status.toLowerCase()}</Link>
                     )}
                   </div>
                 )}
@@ -334,6 +334,7 @@ function RecebimentoModal({ pedido, condicao, onFechar }: { pedido: Pedido; cond
       }
     >
       <p className="m-0 text-ink-2 text-[14px]">Confira com a nota fiscal. Quantidade diferente do pendente ou preço mais de 2% fora do pedido ficam registrados e pesam na avaliação do fornecedor.</p>
+      {lq.isError && <ErroEstado erro={lq.error} tentar={() => lq.refetch()} />}
       {erroApi && <Aviso tom={erroApi.codigo === 'PEDIDO_NAO_APROVADO' ? 'warn' : 'bad'} faixa>{erroApi.msg}</Aviso>}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <SelectField
@@ -362,8 +363,8 @@ function RecebimentoModal({ pedido, condicao, onFechar }: { pedido: Pedido; cond
         return (
           <fieldset key={i.itemId} className="m-0 rounded-field border border-border p-3 flex flex-col gap-3 min-w-0">
             <legend className="px-1 font-semibold">{i.descricao}</legend>
-            <div className="flex flex-wrap items-center gap-2 text-caption text-ink-3 -mt-1">
-              <span className="mono">pendente {qtd(pendenteDe(i))} {i.unidade ?? ''} · pedido a {brl(i.precoUnitario)}</span>
+            <div className="flex flex-wrap items-center gap-2 text-caption text-ink-2 -mt-1">
+              <span className="tnum">pendente {qtd(pendenteDe(i))} {i.unidade ?? ''} · pedido a {brl(i.precoUnitario)}</span>
               {q > 0 && flags.quantidade && <Pill tom="warn">{q < pendenteDe(i) ? 'Menos que o pendente' : 'Mais que o pendente'}</Pill>}
               {q > 0 && flags.preco && <Pill tom={Math.abs(flags.variacao) > 0.05 ? 'bad' : 'warn'}>Preço {flags.variacao > 0 ? '+' : ''}{pct(flags.variacao)} do pedido</Pill>}
               {q > 0 && !flags.quantidade && !flags.preco && <Pill tom="ok">Confere com o pedido</Pill>}
@@ -383,8 +384,8 @@ function RecebimentoModal({ pedido, condicao, onFechar }: { pedido: Pedido; cond
             )}
             {novo && (
               <p className="m-0 text-[13.5px] text-ink-2">
-                Custo médio <span className="mono">{brl(medio)}</span> → <strong className="mono text-ink-1">{brl(novo.custoMedio)}</strong>
-                <span className="text-ink-3"> · saldo vai de <span className="mono">{qtd(saldo)}</span> para <span className="mono">{qtd(novo.saldo)}</span></span>
+                Custo médio <span className="tnum">{brl(medio)}</span> → <strong className="tnum text-ink-1">{brl(novo.custoMedio)}</strong>
+                <span className="text-ink-2"> · saldo vai de <span className="tnum">{qtd(saldo)}</span> para <span className="tnum">{qtd(novo.saldo)}</span></span>
               </p>
             )}
           </fieldset>
@@ -395,12 +396,12 @@ function RecebimentoModal({ pedido, condicao, onFechar }: { pedido: Pedido; cond
 
       <div className="rounded-field bg-surface-2 p-3 flex flex-col gap-1.5 text-[14px]" aria-live="polite">
         <strong>Conta a pagar deste recebimento</strong>
-        <div className="flex justify-between gap-3"><span className="text-ink-2">Itens</span><span className="mono">{brl(valorItens)}</span></div>
-        {frete > 0 && <div className="flex justify-between gap-3"><span className="text-ink-2">Frete proporcional (estimado)</span><span className="mono">{brl(frete)}</span></div>}
-        <div className="flex justify-between gap-3 border-t border-border pt-1.5"><span className="font-semibold">Total</span><strong className="mono text-[17px]">{brl(valorItens + frete)}</strong></div>
-        <span className="text-caption text-ink-3">
+        <div className="flex justify-between gap-3"><span className="text-ink-2">Itens</span><span className="tnum">{brl(valorItens)}</span></div>
+        {frete > 0 && <div className="flex justify-between gap-3"><span className="text-ink-2">Frete proporcional (estimado)</span><span className="tnum">{brl(frete)}</span></div>}
+        <div className="flex justify-between gap-3 border-t border-border pt-1.5"><span className="font-semibold">Total</span><strong className="tnum text-[17px]">{brl(valorItens + frete)}</strong></div>
+        <span className="text-caption text-ink-2">
           {dias !== null ? `Vence em ${data(somarDias(dias))}${dias ? ` (${condicao})` : ' (à vista)'}` : 'Vencimento conforme a condição de pagamento do fornecedor'}
-          {categorias.length ? ` · ${categorias.join(', ')}` : ''}
+          {categorias.length ? ` · ${categorias.map((c) => CATEGORIA_ITEM[c] ?? c).join(', ')}` : ''}
         </span>
       </div>
       {tentou && problemas.length > 0 && (

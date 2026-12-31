@@ -21,7 +21,7 @@ export function MarginRuler({ efetiva, minima, alvo }: { efetiva: string | numbe
           style={{ left: `${p(e)}%`, boxShadow: '0 0 0 3px var(--pm-surface-1)' }}
         />
       </div>
-      <div className="relative h-4 text-[11.5px] text-ink-3 mono">
+      <div className="relative h-5 text-[13px] text-ink-2 tnum">
         <span className="absolute -translate-x-full pr-1 whitespace-nowrap" style={{ left: `${p(mn)}%` }}>mín {pct(mn, 0)}</span>
         <span className="absolute pl-1 whitespace-nowrap" style={{ left: `${p(al)}%` }}>alvo {pct(al, 0)}</span>
       </div>

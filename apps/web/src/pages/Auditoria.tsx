@@ -34,9 +34,9 @@ function acaoInfo(acao: string): [string, Tom, LucideIcon] {
   const a = acao.toUpperCase();
   if (/CRIA|CREATE|INSER/.test(a)) return ['Criou', 'ok', Plus];
   if (/EXCLU|DELET|REMOV/.test(a)) return ['Excluiu', 'bad', Trash2];
-  if (/ALTER|UPDAT|EDIT/.test(a)) return ['Alterou', 'info', Pencil];
-  if (a === 'LINK-PORTAL') return ['Gerou link do portal', 'run', Zap];
-  return [acao.charAt(0).toUpperCase() + acao.slice(1).toLowerCase().replace(/[_-]/g, ' '), 'run', Zap];
+  if (/ALTER|UPDAT|EDIT/.test(a)) return ['Alterou', 'neutral', Pencil];
+  if (a === 'LINK-PORTAL') return ['Gerou link do portal', 'primary', Zap];
+  return [acao.charAt(0).toUpperCase() + acao.slice(1).toLowerCase().replace(/[_-]/g, ' '), 'neutral', Zap];
 }
 
 function diferencas(antes: Valor, depois: Valor) {
@@ -91,7 +91,7 @@ export default function Auditoria() {
       <Card className="p-4 flex flex-col gap-3" aria-label="Filtros do histórico">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <SelectField label="O que mudou" value={f.entidade} onChange={(v) => set('entidade', v)} vazio="Tudo" opcoes={entidades} />
-          <TextField label="Código ou ID" mono value={idTexto} onChange={setIdTexto} placeholder="Ex.: id do orçamento" />
+          <TextField label="Código ou ID" value={idTexto} onChange={setIdTexto} placeholder="Ex.: id do orçamento" />
           <SelectField label="Quem fez" value={f.usuarioId} onChange={(v) => set('usuarioId', v)} vazio="Todos" opcoes={(usuarios.data ?? []).map((u) => ({ valor: u.id, rotulo: u.nome }))} />
           <TextField label="De" type="date" value={f.de} onChange={(v) => set('de', v)} max={f.ate || undefined} />
           <TextField label="Até" type="date" value={f.ate} onChange={(v) => set('ate', v)} min={f.de || undefined} />
@@ -99,7 +99,7 @@ export default function Auditoria() {
         {filtrando && (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[13.5px] text-ink-2" aria-live="polite">
-              {q.isSuccess ? <><strong className="mono">{q.data.total}</strong> {q.data.total === 1 ? 'registro' : 'registros'} com esses filtros</> : 'Filtrando…'}
+              {q.isSuccess ? <><strong className="tnum">{q.data.total}</strong> {q.data.total === 1 ? 'registro' : 'registros'} com esses filtros</> : 'Filtrando…'}
             </span>
             <Button tamanho="sm" variante="terciario" icone={Eraser} onClick={limpar}>Limpar filtros</Button>
           </div>
@@ -124,7 +124,7 @@ export default function Auditoria() {
             </ol>
             {q.data && q.data.total > itens.length && (
               <p className="m-0 px-5 py-3 border-t border-border text-[13.5px] text-ink-2">
-                Mostrando <strong className="mono">{itens.length}</strong> de <strong className="mono">{q.data.total}</strong>. Use os filtros para chegar no que procura.
+                Mostrando <strong className="tnum">{itens.length}</strong> de <strong className="tnum">{q.data.total}</strong>. Use os filtros para chegar no que procura.
               </p>
             )}
           </>
@@ -154,20 +154,20 @@ function Linha({ r }: { r: Registro }) {
         onClick={() => setAberto(!aberto)}
         className="w-full text-left flex flex-wrap items-center gap-x-3 gap-y-1.5 px-5 py-3 hover:bg-surface-2 disabled:hover:bg-transparent disabled:cursor-default"
       >
-        <span className="mono text-[13px] text-ink-3 w-[132px] flex-none">{quando(r.data)}</span>
+        <span className="tnum text-[13px] text-ink-2 w-[132px] flex-none">{quando(r.data)}</span>
         <Pill tom={tom} icone={Icone}>{rotulo}</Pill>
         <span className="flex-1 min-w-[180px] flex flex-col">
           <span className="font-medium">
-            {ENTIDADES[r.entidade] ?? r.entidade} {r.entidadeId && <span className="mono text-[13px] text-ink-2 break-all">{r.entidadeId}</span>}
+            {ENTIDADES[r.entidade] ?? r.entidade} {r.entidadeId && <span className="tnum text-[13px] text-ink-2 break-all">{r.entidadeId}</span>}
           </span>
-          <span className="text-[13px] text-ink-3">por {nomeUsuario(r.usuario)}{primeiro ? ' · primeiro registro' : mudancas.length ? ` · ${mudancas.length} ${mudancas.length === 1 ? 'campo' : 'campos'}` : ''}</span>
+          <span className="text-[13px] text-ink-2">por {nomeUsuario(r.usuario)}{primeiro ? ' · primeiro registro' : mudancas.length ? ` · ${mudancas.length} ${mudancas.length === 1 ? 'campo' : 'campos'}` : ''}</span>
         </span>
-        {mudancas.length > 0 && <ChevronDown className={`size-5 text-ink-3 transition ${aberto ? 'rotate-180' : ''}`} aria-hidden />}
+        {mudancas.length > 0 && <ChevronDown className={`size-5 text-ink-2 transition ${aberto ? 'rotate-180' : ''}`} aria-hidden />}
       </button>
       {aberto && (
         <div id={id} className="px-5 pb-4 flex flex-col gap-2">
           {primeiro && <p className="m-0 text-[13.5px] text-ink-2">Primeiro registro deste item no histórico: o estado anterior não foi guardado, então aparece só como ficou.</p>}
-          <div className="relative overflow-x-auto rounded-field border border-border">
+          <div className="relative overflow-x-auto rounded-field border border-border" tabIndex={0} role="region" aria-label="Tabela do que mudou">
             <table className="w-full text-[13.5px] border-collapse" aria-label={`O que mudou em ${ENTIDADES[r.entidade] ?? r.entidade}`}>
               <thead className="bg-surface-2">
                 <tr>
@@ -179,9 +179,9 @@ function Linha({ r }: { r: Registro }) {
               <tbody>
                 {mudancas.map((m) => (
                   <tr key={m.k} className="border-t border-border align-top">
-                    <th scope="row" className="text-left font-medium px-3 py-2 mono text-[12.5px]">{m.k}</th>
-                    {!criacao && <td className="px-3 py-2 mono text-bad line-through break-all min-w-[120px]">{m.antes}</td>}
-                    {!exclusao && <td className="px-3 py-2 mono text-ok break-all min-w-[120px]">{m.depois}</td>}
+                    <th scope="row" className="text-left font-medium px-3 py-2 tnum text-[13px]">{m.k}</th>
+                    {!criacao && <td className="px-3 py-2 tnum text-bad line-through break-all min-w-[120px]">{m.antes}</td>}
+                    {!exclusao && <td className="px-3 py-2 tnum text-ok break-all min-w-[120px]">{m.depois}</td>}
                   </tr>
                 ))}
               </tbody>

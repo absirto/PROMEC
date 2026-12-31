@@ -47,12 +47,12 @@ export function Notificacoes() {
   return (
     <div className="relative" ref={ref}>
       <button type="button" onClick={() => setAberto(!aberto)} aria-haspopup="true" aria-expanded={aberto} aria-label={n ? `Notificações, ${n} novas` : 'Notificações'}
-        className="relative size-10 grid place-items-center rounded-full hover:bg-surface-3">
+        className="relative size-11 grid place-items-center rounded-control hover:bg-surface-3">
         <Bell className="size-5" aria-hidden />
-        {n > 0 && <span className="mono absolute top-1 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-primary text-white text-[10px] font-bold grid place-items-center">{n > 99 ? '99+' : n}</span>}
+        {n > 0 && <span className="mono absolute top-0.5 right-0 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-on text-[12px] font-bold grid place-items-center">{n > 99 ? '99+' : n}</span>}
       </button>
       {aberto && (
-        <div className="fixed left-3 right-3 top-[76px] sm:absolute sm:left-auto sm:right-0 sm:top-12 sm:w-[380px] card shadow-2 anim-subir z-50 overflow-hidden" role="dialog" aria-label="Notificações">
+        <div className="fixed left-3 right-3 top-[72px] sm:absolute sm:left-auto sm:right-0 sm:top-12 sm:w-[380px] glass rounded-card anim-subir z-50 overflow-hidden" role="dialog" aria-label="Notificações">
           <div className="flex items-center justify-between px-4 py-3 border-b border-border">
             <strong className="text-[15px]">Notificações</strong>
             {n > 0 && <button type="button" onClick={lerTodas} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-primary-text"><CheckCheck className="size-4" aria-hidden />Marcar todas como lidas</button>}

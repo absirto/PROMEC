@@ -23,10 +23,10 @@ const INICIO = 8, FIM = 18, ALTURA = 56;
 const HORAS = Array.from({ length: FIM - INICIO }, (_, i) => INICIO + i);
 const SLOTS = Array.from({ length: (FIM - INICIO) * 2 }, (_, i) => `${String(INICIO + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
 const STATUS: Record<StatusAgendamento, [string, Tom]> = {
-  MARCADO: ['Marcado', 'neutral'], CONFIRMADO: ['Confirmado', 'info'], CHEGOU: ['Chegou', 'ok'], NAO_VEIO: ['Não veio', 'warn'], CANCELADO: ['Cancelado', 'bad']
+  MARCADO: ['Marcado', 'neutral'], CONFIRMADO: ['Confirmado', 'neutral'], CHEGOU: ['Chegou', 'ok'], NAO_VEIO: ['Não veio', 'warn'], CANCELADO: ['Cancelado', 'bad']
 };
 const COR_BLOCO: Record<StatusAgendamento, string> = {
-  MARCADO: 'bg-surface-1 border-border-strong', CONFIRMADO: 'bg-info-soft border-info', CHEGOU: 'bg-ok-soft border-ok', NAO_VEIO: 'bg-warn-soft border-signal opacity-70', CANCELADO: 'bg-bad-soft border-bad opacity-50 line-through'
+  MARCADO: 'bg-surface-1 border-border-strong', CONFIRMADO: 'bg-neutral-soft border-ink-1', CHEGOU: 'bg-ok-soft border-ok', NAO_VEIO: 'bg-warn-soft border-warn', CANCELADO: 'bg-bad-soft border-bad line-through'
 };
 const hojeLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const local = (iso: string) => { const d = new Date(iso); return { data: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, horas: d.getHours() + d.getMinutes() / 60, hhmm: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }; };
@@ -48,12 +48,12 @@ function Bloco({ a, onAbrir, compacto }: { a: Agendamento; onAbrir: (a: Agendame
   const l = local(a.inicio);
   return (
     <button type="button" onClick={() => onAbrir(a)}
-      className={`absolute inset-x-1 rounded-control border-l-4 border px-2 py-1 text-left overflow-hidden shadow-1 hover:shadow-2 transition ${COR_BLOCO[a.status]}`}
-      style={{ top: (l.horas - INICIO) * ALTURA + 1, height: Math.max(26, Number(a.duracaoHoras) * ALTURA - 2) }}
-      aria-label={`${l.hhmm}, ${nomeDe(a)}, ${a.servico}${a.placa ? `, placa ${a.placa}` : ''}, ${STATUS[a.status][0]}`}>
-      <span className="block mono text-[11.5px] text-ink-3">{l.hhmm}{a.placa ? ` · ${limparPlaca(a.placa)}` : ''}</span>
+      // A faixa livre à direita deixa tocar no horário que o bloco cobre.
+      className={`absolute left-1 right-12 rounded-control border-l-4 border px-2 py-1 text-left overflow-hidden shadow-1 hover:shadow-2 transition ${COR_BLOCO[a.status]}`}
+      style={{ top: (l.horas - INICIO) * ALTURA + 1, height: Math.max(44, Number(a.duracaoHoras) * ALTURA - 2) }}>
+      <span className="block tnum text-caption text-ink-2 truncate">{l.hhmm} · {STATUS[a.status][0]}{a.placa ? ` · ${limparPlaca(a.placa)}` : ''}</span>
       <span className="block text-[13px] font-semibold leading-tight truncate">{compacto ? a.servico : nomeDe(a)}</span>
-      {!compacto && <span className="block text-[12px] text-ink-2 truncate">{a.servico}{a.colaboradorNome ? ` · ${a.colaboradorNome.split(' ')[0]}` : ''}</span>}
+      {!compacto && <span className="block text-caption text-ink-2 truncate">{a.servico}{a.colaboradorNome ? ` · ${a.colaboradorNome.split(' ')[0]}` : ''}</span>}
     </button>
   );
 }
@@ -96,22 +96,22 @@ export default function Agenda() {
       <HeroBand
         ilustracao="elevador"
         titulo="Agenda da oficina"
-        texto={`${contagem} ${contagem === 1 ? 'horário marcado' : 'horários marcados'} ${vista === 'dia' ? `em ${rotuloDia(dia)}` : 'nesta semana'}. Toque num horário livre para marcar.`}
+        texto={`${contagem} ${contagem === 1 ? 'horário marcado' : 'horários marcados'} ${vista === 'dia' ? `em ${rotuloDia(dia)}` : 'nesta semana'}. Toque num horário livre ou em “Marcar horário”.`}
         acoes={podeGerir && <Button variante="primario" icone={Plus} onClick={() => setForm(novo(vista === 'semana' ? box : boxes[0]?.id ?? '', dia))} disabled={!boxes.length}>Marcar horário</Button>}
       />
       <Card className="p-4 flex flex-wrap items-center gap-3">
         <Segmented<'dia' | 'semana'> label="Visão" ocultarRotulo tamanho="sm" value={vista} onChange={setVista} opcoes={[{ valor: 'dia', rotulo: 'Dia' }, { valor: 'semana', rotulo: 'Semana' }]} />
-        <div className="inline-flex items-center gap-1" role="group" aria-label="Navegar nas datas">
-          <button type="button" className="size-10 grid place-items-center rounded-full hover:bg-surface-3" aria-label={vista === 'dia' ? 'Dia anterior' : 'Semana anterior'} onClick={() => setDia(somarDias(dia, vista === 'dia' ? -1 : -7))}><ChevronLeft className="size-5" aria-hidden /></button>
-          <span className="mono text-[14px] font-semibold min-w-[150px] text-center" aria-live="polite">{vista === 'dia' ? rotuloDia(dia) : `${rotuloDia(de)} a ${rotuloDia(ate)}`}</span>
-          <button type="button" className="size-10 grid place-items-center rounded-full hover:bg-surface-3" aria-label={vista === 'dia' ? 'Próximo dia' : 'Próxima semana'} onClick={() => setDia(somarDias(dia, vista === 'dia' ? 1 : 7))}><ChevronRight className="size-5" aria-hidden /></button>
+        <div className="inline-flex flex-wrap items-center gap-1" role="group" aria-label="Navegar nas datas">
+          <button type="button" className="size-11 grid place-items-center rounded-control hover:bg-surface-3" aria-label={vista === 'dia' ? 'Dia anterior' : 'Semana anterior'} onClick={() => setDia(somarDias(dia, vista === 'dia' ? -1 : -7))}><ChevronLeft className="size-5" aria-hidden /></button>
+          <span className="tnum text-[14px] font-semibold min-w-[132px] text-center" aria-live="polite">{vista === 'dia' ? rotuloDia(dia) : `${rotuloDia(de)} a ${rotuloDia(ate)}`}</span>
+          <button type="button" className="size-11 grid place-items-center rounded-control hover:bg-surface-3" aria-label={vista === 'dia' ? 'Próximo dia' : 'Próxima semana'} onClick={() => setDia(somarDias(dia, vista === 'dia' ? 1 : 7))}><ChevronRight className="size-5" aria-hidden /></button>
           <Button tamanho="sm" variante="terciario" onClick={() => setDia(hojeLocal())}>Hoje</Button>
         </div>
         {vista === 'semana' && boxes.length > 1 && <Segmented label="Box" ocultarRotulo tamanho="sm" value={box} onChange={setBoxSemana} opcoes={boxes.map((b) => ({ valor: b.id, rotulo: b.nome }))} />}
       </Card>
 
       <Card className="overflow-hidden" aria-label="Horários">
-        {centrosQ.isLoading || q.isLoading ? <Carregando /> : q.isError ? <ErroEstado erro={q.error} tentar={() => q.refetch()} /> : boxes.length === 0 ? (
+        {centrosQ.isLoading || q.isLoading ? <Carregando /> : centrosQ.isError || q.isError ? <ErroEstado erro={centrosQ.error ?? q.error} tentar={() => { centrosQ.refetch(); q.refetch(); }} /> : boxes.length === 0 ? (
           <EmptyState ilustracao="elevador" titulo="Nenhum box cadastrado" texto="Cadastre o box ou elevador como centro de trabalho do tipo “Box / elevador” para marcar horários." acao={<Button to="/centros-trabalho/novo">Novo centro de trabalho</Button>} />
         ) : (
           <>
@@ -121,9 +121,9 @@ export default function Agenda() {
                 return (
                   <li key={d} className="border-t border-border first:border-0">
                     <div className="px-4 py-2 bg-surface-2 text-[13px] font-semibold">{rotuloDia(d)}</div>
-                    {doDia.length === 0 ? <p className="m-0 px-4 py-3 text-[14px] text-ink-3">Livre o dia todo.</p> : doDia.map((a) => (
+                    {doDia.length === 0 ? <p className="m-0 px-4 py-3 text-[14px] text-ink-2">Livre o dia todo.</p> : doDia.map((a) => (
                       <button key={a.id} type="button" onClick={() => abrir(a)} className="w-full text-left px-4 py-3 border-t border-border flex items-start gap-3">
-                        <span className="mono text-[15px] font-bold w-14">{local(a.inicio).hhmm}</span>
+                        <span className="tnum text-[15px] font-bold w-14">{local(a.inicio).hhmm}</span>
                         <span className="flex-1 min-w-0 flex flex-col">
                           <span className={`font-semibold ${a.status === 'CANCELADO' ? 'line-through' : ''}`}>{nomeDe(a)}</span>
                           <span className="text-[13px] text-ink-2">{a.servico} · {a.centroNome}{a.placa ? ` · ${limparPlaca(a.placa)}` : ''}</span>
@@ -135,14 +135,14 @@ export default function Agenda() {
                 );
               })}
             </ul>
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden md:block overflow-x-auto" tabIndex={0} role="region" aria-label="Grade de horários">
               <div className="grid min-w-[560px]" style={{ gridTemplateColumns: `56px repeat(${vista === 'dia' ? boxes.length : colunasDias.length}, minmax(140px, 1fr))` }}>
                 <span className="sticky top-0 bg-surface-2 border-b border-border" />
                 {(vista === 'dia' ? boxes.map((b) => ({ k: b.id, t: b.nome })) : colunasDias.map((d) => ({ k: d, t: rotuloDia(d) }))).map((c) => (
                   <span key={c.k} className="px-2 py-2.5 text-[13.5px] font-semibold text-center bg-surface-2 border-b border-l border-border truncate">{c.t}</span>
                 ))}
                 <div className="relative" style={{ height: HORAS.length * ALTURA }}>
-                  {HORAS.map((h) => <span key={h} className="absolute right-2 mono text-[11.5px] text-ink-3" style={{ top: (h - INICIO) * ALTURA + 2 }}>{String(h).padStart(2, '0')}:00</span>)}
+                  {HORAS.map((h) => <span key={h} className="absolute right-2 tnum text-caption text-ink-2" style={{ top: (h - INICIO) * ALTURA + 2 }}>{String(h).padStart(2, '0')}:00</span>)}
                 </div>
                 {(vista === 'dia' ? boxes.map((b) => ({ k: b.id, centroId: b.id, data: dia })) : colunasDias.map((d) => ({ k: d, centroId: box, data: d }))).map((c) => (
                   <div key={c.k} className="relative border-l border-border" style={{ height: HORAS.length * ALTURA }}>
@@ -217,20 +217,22 @@ function Folha({ form, setForm, atual, boxes, onFechar, onAbrirOS }: { form: For
         <>
           {status && aberto && (
             <>
-              <Button tamanho="sm" variante="perigo" icone={X} onClick={() => acao.mutate({ rota: 'cancelar' })}>Cancelar</Button>
-              <Button tamanho="sm" icone={UserX} onClick={() => acao.mutate({ rota: 'nao-veio' })}>Não veio</Button>
-              {status === 'MARCADO' && <Button tamanho="sm" icone={CalendarCheck2} onClick={() => acao.mutate({ rota: 'confirmar' })}>Confirmar</Button>}
+              <Button variante="perigo" icone={X} onClick={() => acao.mutate({ rota: 'cancelar' })}>Cancelar agendamento</Button>
+              <Button icone={UserX} onClick={() => acao.mutate({ rota: 'nao-veio' })}>Não veio</Button>
+              {status === 'MARCADO' && <Button icone={CalendarCheck2} onClick={() => acao.mutate({ rota: 'confirmar' })}>Confirmar</Button>}
               {form.avulso ? (
-                <Button tamanho="sm" icone={DoorOpen} carregando={acao.isPending} onClick={() => acao.mutate({ rota: 'chegou' })}>Chegou</Button>
+                <Button icone={DoorOpen} carregando={acao.isPending} onClick={() => acao.mutate({ rota: 'chegou' })}>Chegou</Button>
               ) : (
-                <Button tamanho="sm" icone={DoorOpen} carregando={acao.isPending} onClick={() => acao.mutate({ rota: 'chegou', body: { abrirOs: true } })}>Chegou e abrir OS</Button>
+                <Button icone={DoorOpen} carregando={acao.isPending} onClick={() => acao.mutate({ rota: 'chegou', body: { abrirOs: true } })}>Chegou e abrir OS</Button>
               )}
             </>
           )}
+          <Button variante="terciario" onClick={onFechar}>Fechar</Button>
           {aberto && <Button variante="primario" icone={Save} carregando={salvar.isPending} onClick={enviar}>{form.id ? 'Salvar' : 'Marcar'}</Button>}
           {atual?.osId && <Button onClick={() => onAbrirOS(atual.osId!)}>Ver a OS</Button>}
         </>
       }>
+      {(clientes.isError || colabs.isError) && <ErroEstado erro={clientes.error ?? colabs.error} tentar={() => { clientes.refetch(); colabs.refetch(); }} />}
       {status && aberto && form.avulso && <p className="m-0 text-[13.5px] text-ink-2">Cliente avulso: para abrir a OS na chegada, cadastre o cliente antes em Clientes.</p>}
       {status && <div className="flex gap-2 items-center"><Pill tom={STATUS[status][1]}>{STATUS[status][0]}</Pill>{!aberto && <span className="text-[13.5px] text-ink-2">Esse horário já foi encerrado.</span>}</div>}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -249,7 +251,7 @@ function Folha({ form, setForm, atual, boxes, onFechar, onAbrirOS }: { form: For
           </>
         ) : (
           <>
-            <SelectField label="Cliente" value={form.clienteId} onChange={(v) => set('clienteId', v)} vazio="Escolha o cliente" erro={tentou && !form.clienteId ? 'Escolha o cliente ou marque como avulso.' : null}
+            <SelectField label="Cliente" value={form.clienteId} onChange={(v) => set('clienteId', v)} vazio={clientes.isLoading ? 'Carregando…' : 'Escolha o cliente'} erro={tentou && !form.clienteId ? 'Escolha o cliente ou marque como avulso.' : null}
               opcoes={(clientes.data?.itens ?? []).filter((c) => c.status === 'ATIVO' || c.id === form.clienteId).map((c) => ({ valor: c.id, rotulo: c.fantasia || c.nome }))} />
             <TextField label="Telefone" mono inputMode="tel" value={mascaraTelefone(form.telefone)} onChange={(v) => set('telefone', v)} hint="Para confirmar um dia antes." />
           </>
@@ -263,7 +265,7 @@ function Folha({ form, setForm, atual, boxes, onFechar, onAbrirOS }: { form: For
         <TextArea className="sm:col-span-2" label="Observação" value={form.observacao} onChange={(v) => set('observacao', v)} />
       </div>
       {erro && <p role="alert" className="m-0 p-3 rounded-field bg-bad-soft text-[14px]">{erro}</p>}
-      {form.duracaoHoras && <span className="text-caption text-ink-3">{num(form.duracaoHoras, 1)} h reservadas no box.</span>}
+      {form.duracaoHoras && <span className="text-caption text-ink-2">{num(form.duracaoHoras, 1)} h reservadas no box.</span>}
     </Modal>
   );
 }

@@ -4,11 +4,13 @@ import { Illustration, type Ilustracao } from './Illustrations';
 import { Button } from './Button';
 import { msgErro } from '../lib/api';
 
-export function EmptyState({ titulo, texto, ilustracao = 'prancheta', acao }: { titulo: string; texto?: ReactNode; ilustracao?: Ilustracao; acao?: ReactNode }) {
+/** `principal` faz do título o h1 da página, para telas que são só o aviso (endereço não encontrado). */
+export function EmptyState({ titulo, texto, ilustracao = 'prancheta', acao, principal }: { titulo: string; texto?: ReactNode; ilustracao?: Ilustracao; acao?: ReactNode; principal?: boolean }) {
+  const Titulo = principal ? 'h1' : 'h2';
   return (
     <div className="py-12 px-6 flex flex-col items-center gap-3.5 text-center">
       <Illustration tipo={ilustracao} cor="var(--pm-steel)" className="w-60 max-w-full h-auto" />
-      <h2 className="m-0 text-[28px] font-bold leading-tight">{titulo}</h2>
+      <Titulo className="m-0 text-[28px] font-bold leading-tight">{titulo}</Titulo>
       {texto && <p className="m-0 max-w-[460px] text-ink-2">{texto}</p>}
       {acao && <div className="flex flex-wrap gap-2 justify-center">{acao}</div>}
     </div>
@@ -47,9 +49,9 @@ export function ErroEstado({ erro, tentar }: { erro: unknown; tentar?: () => voi
 }
 
 export function Aviso({ tom = 'warn', titulo, children, faixa, acao }: { tom?: 'warn' | 'bad' | 'info' | 'ok'; titulo?: ReactNode; children?: ReactNode; faixa?: boolean; acao?: ReactNode }) {
-  const cls = { warn: 'bg-warn-soft text-ink-1', bad: 'bg-bad-soft text-ink-1', info: 'bg-info-soft text-ink-1', ok: 'bg-ok-soft text-ink-1' }[tom];
+  const cls = { warn: 'bg-warn-soft text-ink-1', bad: 'bg-bad-soft text-ink-1', info: 'bg-neutral-soft text-ink-1', ok: 'bg-ok-soft text-ink-1' }[tom];
   return (
-    <div role={tom === 'bad' ? 'alert' : 'status'} className={`rounded-[18px] overflow-hidden ${cls}`}>
+    <div role={tom === 'bad' ? 'alert' : 'status'} className={`rounded-card overflow-hidden ${cls}`}>
       {faixa && <div className="hazard h-2" aria-hidden />}
       <div className="flex flex-wrap items-center gap-3 px-4 py-3">
         <div className="flex-1 min-w-[200px] flex flex-col gap-0.5 text-[14px]">

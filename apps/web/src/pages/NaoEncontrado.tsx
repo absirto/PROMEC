@@ -9,6 +9,7 @@ export function NaoEncontrado() {
   return (
     <Card>
       <EmptyState
+        principal
         ilustracao="paquimetro"
         titulo="Essa peça não está na prateleira"
         texto="O endereço não existe ou mudou de lugar. Volte ao painel e siga de lá."

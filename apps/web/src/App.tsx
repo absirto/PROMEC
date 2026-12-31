@@ -1,10 +1,11 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { useAuth } from './lib/auth';
 import { AppShell } from './layout/AppShell';
 import { Login } from './pages/Login';
 import { Carregando } from './components/EmptyState';
 import { NaoEncontrado } from './pages/NaoEncontrado';
+import { AvisoRede } from './pwa/AvisoRede';
 
 const Painel = lazy(() => import('./pages/Painel'));
 const TabelasCustos = lazy(() => import('./pages/TabelasCustos'));
@@ -45,6 +46,8 @@ const CRM = lazy(() => import('./pages/CRM'));
 const Manutencao = lazy(() => import('./pages/Manutencao'));
 const RH = lazy(() => import('./pages/RH'));
 const Parametros = lazy(() => import('./pages/Parametros'));
+const BI = lazy(() => import('./pages/BI'));
+const RelatorioMensal = lazy(() => import('./pages/RelatorioMensal'));
 const TrocarSenha = lazy(() => import('./pages/TrocarSenha'));
 const PortalOrcamento = lazy(() => import('./pages/PortalOrcamento'));
 const PortalOS = lazy(() => import('./pages/PortalOS'));
@@ -70,14 +73,26 @@ function TelaOperador() {
   );
 }
 
+/** Telas sem menu (login, Modo Operador, portal e laudo): o aviso de rede fica preso no alto. */
+function SemMoldura() {
+  return (
+    <>
+      <AvisoRede fixo />
+      <Outlet />
+    </>
+  );
+}
+
 export function App() {
   return (
     <Routes>
+      <Route element={<SemMoldura />}>
       <Route path="/login" element={<Login />} />
       <Route path="/operador" element={<TelaOperador />} />
       <Route path="/portal/orcamento/:token" element={<Suspense fallback={<Carregando />}><PortalOrcamento /></Suspense>} />
       <Route path="/portal/os/:token" element={<Suspense fallback={<Carregando />}><PortalOS /></Suspense>} />
       <Route path="/ordens-servico/:id/laudo" element={<TelaLaudo />} />
+      </Route>
       <Route element={<AppShell />}>
         <Route
           path="*"
@@ -114,6 +129,8 @@ export function App() {
                 <Route path="manutencao" element={<Manutencao />} />
                 <Route path="rh" element={<RH />} />
                 <Route path="configuracoes/parametros" element={<Parametros />} />
+                <Route path="bi" element={<BI />} />
+                <Route path="bi/relatorio" element={<RelatorioMensal />} />
                 <Route path="configuracoes/usuarios" element={<Usuarios />} />
                 <Route path="configuracoes/auditoria" element={<Auditoria />} />
                 <Route path="trocar-senha" element={<TrocarSenha />} />

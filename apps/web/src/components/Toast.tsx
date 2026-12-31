@@ -23,7 +23,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={push}>
       {children}
-      <div aria-live="polite" className="fixed z-50 bottom-4 right-4 left-4 sm:left-auto sm:w-[400px] flex flex-col gap-2 pointer-events-none">
+      <div aria-live="polite" className="fixed z-50 bottom-[84px] lg:bottom-4 right-4 left-4 sm:left-auto sm:w-[400px] flex flex-col gap-2 pointer-events-none">
         {itens.map((t) => {
           const I = icone[t.tom];
           return (

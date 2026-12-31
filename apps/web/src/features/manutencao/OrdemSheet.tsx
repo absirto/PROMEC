@@ -15,7 +15,7 @@ import { Modal } from '../../components/Modal';
 import { Pill } from '../../components/Pill';
 import { Carregando, ErroEstado } from '../../components/EmptyState';
 import {
-  checklistInicial, estaAberta, mensagemConflito, ORIGEM_ORDEM, rotuloStatusOrdem, TIPO_CUSTO, TIPO_ORDEM, tomStatusOrdem,
+  checklistInicial, estaAberta, mensagemConflito, ORIGEM_ORDEM, plural, rotuloStatusOrdem, TIPO_CUSTO, TIPO_ORDEM, tomStatusOrdem,
   type CustoOrdem, type ItemChecklist, type Ordem, type Plano, type TipoCusto
 } from './manutencao';
 import { INVAL_MANUTENCAO, useFornecedores, useOrdem } from './queries';
@@ -63,7 +63,7 @@ function useAcaoOrdem<V>(fn: (v: V) => Promise<Ordem>, sucesso: string | ((r: Or
 function Linha({ rotulo, children }: { rotulo: string; children: ReactNode }) {
   return (
     <div className="flex flex-col min-w-0">
-      <dt className="text-caption text-ink-3">{rotulo}</dt>
+      <dt className="text-caption text-ink-2">{rotulo}</dt>
       <dd className="m-0 text-[14px] break-words">{children}</dd>
     </div>
   );
@@ -78,7 +78,7 @@ export function OrdemSheet({ id, planos, onFechar }: { id: string; planos?: Plan
 
   return (
     <Modal aberto onFechar={onFechar} largura={780} faixa={o?.tipo === 'CORRETIVA' && o.status === 'EM_EXECUCAO'}
-      titulo={o ? <span className="flex flex-wrap items-center gap-2"><span className="mono">{o.numero}</span><StatusOrdemPill status={o.status} /></span> : 'Ordem de manutenção'}>
+      titulo={o ? <span className="flex flex-wrap items-center gap-2"><span className="tnum">{o.numero}</span><StatusOrdemPill status={o.status} /></span> : 'Ordem de manutenção'}>
       {q.isLoading ? <Carregando linhas={4} rotulo="Carregando a ordem" /> : q.isError || !o ? <ErroEstado erro={q.error} tentar={() => q.refetch()} /> : modo === 'concluir' ? (
         <Concluir o={o} plano={planos?.find((p) => p.id === o.planoId)} onVoltar={() => setModo('detalhe')} />
       ) : modo === 'cancelar' ? (
@@ -102,21 +102,21 @@ function Detalhe({ o, pode, onConcluir, onCancelar }: { o: Ordem; pode: boolean;
     <>
       <p className="m-0 text-[16px] font-medium">{o.descricao}</p>
       <dl className="m-0 grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 rounded-field bg-surface-2">
-        <Linha rotulo="Centro">{o.centroNome ? <Link to={`/centros-trabalho/${o.centroId}`}>{o.centroNome}</Link> : '—'}</Linha>
-        <Linha rotulo="Tipo">{TIPO_ORDEM[o.tipo] ?? o.tipo} <span className="text-ink-3">· {ORIGEM_ORDEM[o.origem] ?? o.origem}</span></Linha>
+        <Linha rotulo="Centro">{o.centroNome ? <Link to={`/centros-trabalho/${o.centroId}`} className="inline-flex items-center min-h-11">{o.centroNome}</Link> : '—'}</Linha>
+        <Linha rotulo="Tipo">{TIPO_ORDEM[o.tipo] ?? o.tipo} <span className="text-ink-2">· {ORIGEM_ORDEM[o.origem] ?? o.origem}</span></Linha>
         <Linha rotulo="Execução">{o.execucao === 'EXTERNA' ? `Externa${o.fornecedorNome ? ` · ${o.fornecedorNome}` : ''}` : 'Interna'}</Linha>
-        <Linha rotulo="Prevista"><span className="mono">{data(o.prevista)}</span>{o.bloqueiaAgenda && <span className="block text-caption text-ink-3">bloqueia a agenda</span>}</Linha>
-        <Linha rotulo="Início"><span className="mono">{dataHora(o.inicio)}</span></Linha>
-        <Linha rotulo="Fim"><span className="mono">{dataHora(o.fim)}</span></Linha>
-        <Linha rotulo="Horas parado"><span className="mono">{o.horasParado != null ? horas(o.horasParado, 1) : '—'}</span></Linha>
-        <Linha rotulo="Custo total"><strong className="mono">{brl(o.custoTotal)}</strong></Linha>
+        <Linha rotulo="Prevista"><span className="tnum">{data(o.prevista)}</span>{o.bloqueiaAgenda && <span className="block text-caption text-ink-2">bloqueia a agenda</span>}</Linha>
+        <Linha rotulo="Início"><span className="tnum">{dataHora(o.inicio)}</span></Linha>
+        <Linha rotulo="Fim"><span className="tnum">{dataHora(o.fim)}</span></Linha>
+        <Linha rotulo="Horas parado"><span className="tnum">{o.horasParado != null ? horas(o.horasParado, 1) : '—'}</span></Linha>
+        <Linha rotulo="Custo total"><strong className="tnum">{brl(o.custoTotal)}</strong></Linha>
       </dl>
 
       {afetadas.length > 0 && (
         <div className="flex flex-col gap-1.5 p-3 rounded-field bg-warn-soft">
           <span className="text-[14px] font-semibold flex items-center gap-2"><TriangleAlert className="size-4 text-warn" aria-hidden /> OS pausadas por esta quebra</span>
           <ul className="m-0 p-0 list-none flex flex-wrap gap-2">
-            {afetadas.map((a) => <li key={a.id}><Link to={`/ordens-servico/${a.id}`} className="mono font-medium">{a.numero}</Link></li>)}
+            {afetadas.map((a) => <li key={a.id}><Link to={`/ordens-servico/${a.id}`} className="inline-flex items-center min-h-11 min-w-11 tnum font-medium">{a.numero}</Link></li>)}
           </ul>
           <span className="text-caption text-ink-2">Retome cada OS na ficha dela quando o centro voltar a produzir.</span>
         </div>
@@ -130,7 +130,7 @@ function Detalhe({ o, pode, onConcluir, onCancelar }: { o: Ordem; pode: boolean;
             <ul className="m-0 p-0 list-none flex flex-col gap-1">
               {checklist.map((c, i) => (
                 <li key={i} className="flex items-center gap-2 text-[14px]">
-                  {c.ok ? <CheckCircle2 className="size-4 text-ok" aria-label="feito" /> : <XCircle className="size-4 text-bad" aria-label="não feito" />} {c.item}
+                  {c.ok ? <CheckCircle2 className="size-4 text-ok" aria-hidden /> : <XCircle className="size-4 text-bad" aria-hidden />} <span className="sr-only">{c.ok ? 'Feito:' : 'Não feito:'}</span> {c.item}
                 </li>
               ))}
             </ul>
@@ -141,7 +141,7 @@ function Detalhe({ o, pode, onConcluir, onCancelar }: { o: Ordem; pode: boolean;
 
       <section aria-labelledby={`custos-${o.id}`} className="flex flex-col gap-2">
         <h3 id={`custos-${o.id}`} className="m-0 text-[16px] font-semibold">Custos</h3>
-        <p className="m-0 text-caption text-ink-3">Tudo entra como custo direto do centro, no componente manutenção.</p>
+        <p className="m-0 text-caption text-ink-2">Tudo entra como custo direto do centro, no componente manutenção.</p>
         {o.custos.length === 0 ? (
           <p className="m-0 text-[14px] text-ink-2">Nenhum custo lançado ainda.</p>
         ) : (
@@ -149,17 +149,17 @@ function Detalhe({ o, pode, onConcluir, onCancelar }: { o: Ordem; pode: boolean;
             {o.custos.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 border-t border-border first:border-t-0">
                 <span className="flex-[1_1_220px] min-w-0 flex flex-col">
-                  <span className="text-caption text-ink-3">{TIPO_CUSTO[c.tipo] ?? c.tipo}{c.data && <span className="mono"> · {data(c.data)}</span>}</span>
+                  <span className="text-caption text-ink-2">{TIPO_CUSTO[c.tipo] ?? c.tipo}{c.data && <span className="tnum"> · {data(c.data)}</span>}</span>
                   <span className="text-[14px] break-words">
                     {c.descricao ?? '—'}
-                    {c.quantidade && <span className="mono text-ink-2"> · {num(c.quantidade, 2)} {(c as { unidade?: string }).unidade ?? ''}</span>}
-                    {c.horas && <span className="mono text-ink-2"> · {horas(c.horas, 1)}</span>}
+                    {c.quantidade && <span className="tnum text-ink-2"> · {num(c.quantidade, 2)} {(c as { unidade?: string }).unidade ?? ''}</span>}
+                    {c.horas && <span className="tnum text-ink-2"> · {horas(c.horas, 1)}</span>}
                   </span>
                   {c.tituloId && (
-                    <Link to={`/financeiro/pagar?titulo=${c.tituloId}`} className="text-caption inline-flex items-center gap-1 self-start"><FileText className="size-3.5" aria-hidden />Ver o título a pagar</Link>
+                    <Link to={`/financeiro/pagar?titulo=${c.tituloId}`} className="text-caption inline-flex items-center gap-1 min-h-11 self-start"><FileText className="size-3.5" aria-hidden />Ver o título a pagar</Link>
                   )}
                 </span>
-                <span className="mono font-semibold">{brl(c.valor)}</span>
+                <span className="tnum font-semibold">{brl(c.valor)}</span>
                 {pode && o.status !== 'CANCELADA' && (
                   <IconButton icone={Trash2} rotulo={`Remover ${c.descricao ?? 'custo'}`} onClick={() => setConfirmarRemover(c)} />
                 )}
@@ -233,7 +233,7 @@ function NovoCusto({ o }: { o: Ordem }) {
             <div className="sm:col-span-2 flex flex-col gap-1.5 min-w-0">
               <span className="text-[13.5px] font-medium text-ink-2" id={`peca-${o.id}`}>Peça do estoque</span>
               <ItemPicker value={f.itemId} onChange={(id, it) => { setF({ ...f, itemId: id }); setItem(it); }} rotulo="Peça do estoque" invalido={tentou && !f.itemId} />
-              <span className="text-caption text-ink-3">Mostra o disponível e o custo médio. A baixa sai do local com saldo.</span>
+              <span className="text-caption text-ink-2">Mostra o disponível e o custo médio. A baixa sai do local com saldo.</span>
             </div>
             <NumberField label="Quantidade" sufixo={item?.unidadeConsumo} value={f.quantidade} onChange={set('quantidade')} hint={item ? `Custo ${brl(toNum(item.custoMedio) * toNum(f.quantidade))}` : undefined} />
           </>
@@ -260,7 +260,7 @@ function NovoCusto({ o }: { o: Ordem }) {
       {incluir.erro && <span role="alert" className="text-[13.5px] font-medium text-bad">{incluir.erro}</span>}
       <div className="flex flex-wrap gap-2">
         <Button tamanho="sm" onClick={() => setAberto(false)}>Fechar</Button>
-        <Button tamanho="sm" type="submit" variante="primario" icone={Plus} carregando={incluir.isPending}>Lançar</Button>
+        <Button tamanho="sm" type="submit" icone={Plus} carregando={incluir.isPending}>Lançar</Button>
       </div>
     </form>
   );
@@ -283,12 +283,12 @@ function Concluir({ o, plano, onVoltar }: { o: Ordem; plano?: Plano; onVoltar: (
         <fieldset className="m-0 p-0 border-0 flex flex-col gap-1.5">
           <legend className="text-[13.5px] font-medium text-ink-2 mb-1.5">Checklist</legend>
           {itens.map((it, i) => (
-            <label key={i} className="flex items-center gap-3 p-2.5 rounded-field bg-surface-2 border border-border cursor-pointer">
+            <label key={i} className="flex items-center gap-3 min-h-11 p-2.5 rounded-field bg-surface-2 border border-border cursor-pointer">
               <input type="checkbox" className="size-5 accent-[var(--pm-ok)]" checked={it.ok} onChange={(e) => setItens(itens.map((x, j) => (j === i ? { ...x, ok: e.target.checked } : x)))} />
               <span className={`text-[14px] ${it.ok ? 'text-ink-2' : ''}`}>{it.item}</span>
             </label>
           ))}
-          {pendentes > 0 && <span className="text-caption text-warn font-medium">{pendentes} item(ns) sem marcar. Dá para concluir assim; fica registrado o que não foi feito.</span>}
+          {pendentes > 0 && <span className="text-caption text-warn font-medium">{plural(pendentes, 'item', 'itens')} sem marcar. Dá para concluir assim; fica registrado o que não foi feito.</span>}
         </fieldset>
       ) : <p className="m-0 text-[14px] text-ink-2">Esta ordem não tem checklist.</p>}
       <TextArea label="Observação" value={observacao} onChange={setObservacao} hint="O que foi feito, peça trocada, o que acompanhar." />
@@ -317,7 +317,7 @@ function Cancelar({ o, onVoltar }: { o: Ordem; onVoltar: () => void }) {
         <p className="m-0 p-3 rounded-field bg-warn-soft text-[14px]">Esta ordem tem peça baixada ou serviço de terceiro. Remova esses custos antes: a peça volta ao estoque e o título é cancelado.</p>
       )}
       <TextArea label="Motivo" value={motivo} onChange={setMotivo} hint={tentou && !motivo.trim() ? 'Conte por que a ordem não vai mais acontecer.' : 'Fica no histórico da ordem.'} />
-      {o.paradaId && <p className="m-0 text-caption text-ink-3">A parada programada do centro é desfeita.</p>}
+      {o.paradaId && <p className="m-0 text-caption text-ink-2">A parada programada do centro é desfeita.</p>}
       {cancelar.erro && <span role="alert" className="text-[13.5px] font-medium text-bad">{cancelar.erro}</span>}
       <div className="flex flex-wrap gap-2 justify-end pt-3 border-t border-border">
         <Button onClick={onVoltar}>Voltar</Button>

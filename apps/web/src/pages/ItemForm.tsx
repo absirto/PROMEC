@@ -11,9 +11,8 @@ import { useAcao } from '../lib/queries';
 import { FormHeader, NavSecoes, Secao, span } from '../components/Form';
 import { NumberField, SelectField, TextField, Toggle } from '../components/Field';
 import { Button } from '../components/Button';
-import { GlassPanel } from '../components/GlassPanel';
 import { Card } from '../components/Card';
-import { Carregando, ErroEstado } from '../components/EmptyState';
+import { Aviso, Carregando, ErroEstado } from '../components/EmptyState';
 import { Pill } from '../components/Pill';
 import { Modal } from '../components/Modal';
 import { TIPO_ITEM, textoConversao } from '../features/suprimentos/sup';
@@ -91,10 +90,9 @@ export default function ItemForm() {
       <FormHeader
         voltar={{ to: '/itens', rotulo: 'Itens' }}
         iniciais={(f.codigo || 'IT').slice(0, 2)}
-        cor="linear-gradient(135deg, #1D6FB8, #15395A)"
         titulo={novo ? 'Novo item' : f.descricao}
         lead="O custo médio muda sozinho a cada recebimento. Aqui você define unidades, limites de estoque e como o item é controlado."
-        pills={!novo && q.data && <><Pill tom="neutral">{TIPO_ITEM[f.tipo]}</Pill>{q.data.classeABC && <Pill tom="primary">classe {q.data.classeABC}</Pill>}{f.rastreavel && <Pill tom="steel">rastreável</Pill>}<SituacaoPill s={situacaoItem(q.data)} /></>}
+        pills={!novo && q.data && <><Pill tom="neutral">{TIPO_ITEM[f.tipo]}</Pill>{q.data.classeABC && <Pill tom="primary">classe {q.data.classeABC}</Pill>}{f.rastreavel && <Pill tom="neutral">rastreável</Pill>}<SituacaoPill s={situacaoItem(q.data)} /></>}
         acoes={<>{podeGerir && !novo && f.ativo && <Button variante="perigo" icone={Ban} onClick={() => setInativar(true)}>Inativar</Button>}{podeGerir && <Button variante="primario" icone={Save} carregando={salvar.isPending} onClick={enviar}>Salvar</Button>}</>}
       />
       <div className="flex flex-wrap gap-5 items-start">
@@ -117,7 +115,7 @@ export default function ItemForm() {
             <TextField className={span(2)} label="Unidade de compra" value={f.unidadeCompra} onChange={(v) => set('unidadeCompra', v)} placeholder="barra" />
             <TextField className={span(2)} label="Unidade de consumo" value={f.unidadeConsumo} onChange={(v) => set('unidadeConsumo', v)} placeholder="mm" />
             <NumberField className={span(2)} label="Fator de conversão" value={f.fatorConversao} onChange={(v) => set('fatorConversao', v)} erro={erroFator} disabled={!difere} hint={!difere ? 'Mesma unidade: fator 1.' : undefined} />
-            <p className={`${span(6)} m-0 px-3.5 py-2.5 rounded-field bg-steel-soft text-steel font-semibold mono`} aria-live="polite">
+            <p className={`${span(6)} m-0 px-3.5 py-2.5 rounded-field bg-neutral-soft text-neutral font-semibold tnum`} aria-live="polite">
               {textoConversao(f.unidadeCompra, f.unidadeConsumo, f.fatorConversao) ?? 'Informe o fator para ver a conversão.'}
             </p>
             {(f.tipo === 'MATERIA_PRIMA' || toNum(f.pesoPorMetroKg) > 0) && (
@@ -125,6 +123,9 @@ export default function ItemForm() {
             )}
           </Secao>
           <Secao id="custo" titulo="Custo e preço">
+            {forn.isError && (
+              <div className={span(6)}><Aviso tom="bad" titulo="Não deu para carregar os fornecedores." acao={<Button onClick={() => forn.refetch()}>Tentar de novo</Button>} /></div>
+            )}
             <NumberField className={span(2)} label="Custo médio" prefixo="R$" sufixo={`/${f.unidadeConsumo}`} value={f.custoMedio} onChange={(v) => set('custoMedio', v)} disabled={!novo} hint={novo ? 'Ponto de partida; depois o recebimento atualiza.' : `Atualizado pelos recebimentos${q.data?.ultimoCusto ? ` · último ${brl(q.data.ultimoCusto)}` : ''}.`} />
             {peca && <NumberField className={span(2)} label="Preço de venda" prefixo="R$" value={f.precoVenda} onChange={(v) => set('precoVenda', v)} />}
             {peca && <NumberField className={span(2)} label="Margem da peça" percentual value={f.margemPeca} onChange={(v) => set('margemPeca', v)} hint={toNum(f.custoMedio) > 0 && toNum(f.margemPeca) > 0 && toNum(f.margemPeca) < 1 ? `Sugere ${brl(toNum(f.custoMedio) / (1 - toNum(f.margemPeca)))}` : undefined} />}
@@ -134,32 +135,35 @@ export default function ItemForm() {
             <NumberField className={span(2)} label="Estoque mínimo" sufixo={f.unidadeConsumo} value={f.estoqueMinimo} onChange={(v) => set('estoqueMinimo', v)} />
             <NumberField className={span(2)} label="Estoque máximo" sufixo={f.unidadeConsumo} value={f.estoqueMaximo} onChange={(v) => set('estoqueMaximo', v)} erro={erroMax} />
             <div className={`${span(2)} flex flex-col justify-center p-3 rounded-field ${toNum(sugestao) > 0 ? 'bg-warn-soft' : 'bg-surface-2'}`} aria-live="polite">
-              <span className="text-caption text-ink-3">Sugestão de compra</span>
-              <span className="mono text-[20px] font-bold">{toNum(sugestao) > 0 ? `${num(sugestao, 2)} ${f.unidadeConsumo}` : 'nada agora'}</span>
+              <span className="text-caption text-ink-2">Sugestão de compra</span>
+              <span className="tnum text-[20px] font-bold">{toNum(sugestao) > 0 ? `${num(sugestao, 2)} ${f.unidadeConsumo}` : 'nada agora'}</span>
             </div>
           </Secao>
         </form>
-        <GlassPanel placa="aco" className="flex-[1_1_300px] max-w-full lg:max-w-[360px] lg:sticky lg:top-24" aria-label="Saldo do item">
+        <aside className="card p-5 flex flex-col gap-4 flex-[1_1_300px] max-w-full min-w-0 lg:max-w-[360px] lg:sticky lg:top-24" aria-label="Saldo do item">
           <h2 className="m-0 text-[24px] font-bold">Saldo agora</h2>
-          <div className="grid grid-cols-3 gap-2">
+          <dl className="m-0 flex flex-col gap-1.5">
             {[['Físico', saldo.fisico], ['Reservado', saldo.reservado], ['Disponível', saldo.disponivel]].map(([l, v]) => (
-              <div key={l} className="p-2.5 rounded-[14px] bg-surface-1"><span className="block text-caption text-ink-3">{l}</span><span className="mono text-[16px] font-bold">{num(v, 2)}</span></div>
+              <div key={l} className="flex justify-between items-baseline gap-3 px-3 py-2 rounded-control bg-surface-2"><dt className="text-[14px] text-ink-2">{l}</dt><dd className="m-0 tnum text-[18px] font-bold">{num(v, 2)}</dd></div>
             ))}
-          </div>
-          <div className="p-3 rounded-[16px] bg-surface-1 flex justify-between items-baseline"><span className="text-[14px]">Valor em estoque</span><span className="mono font-bold">{brl(toNum(saldo.fisico) * toNum(f.custoMedio))}</span></div>
+          </dl>
+          <div className="p-3 rounded-button bg-surface-2 flex flex-wrap justify-between items-baseline gap-2"><span className="text-[14px]">Valor em estoque</span><span className="tnum font-bold">{brl(toNum(saldo.fisico) * toNum(f.custoMedio))}</span></div>
           {porLocal.length > 0 && (
             <div className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-semibold text-ink-2">Por local</span>
-              {porLocal.map((s) => <div key={s.localId} className="flex justify-between px-3 py-2 rounded-[12px] bg-surface-1 text-[14px]"><span>{s.localNome}</span><span className="mono">{num(s.disponivel, 2)} / {num(s.fisico, 2)}</span></div>)}
+              <span className="text-[13px] font-semibold text-ink-2">Por local (disponível / físico)</span>
+              {porLocal.map((s) => <div key={s.localId} className="flex justify-between gap-2 px-3 py-2 rounded-control bg-surface-2 text-[14px]"><span className="min-w-0 break-words">{s.localNome}</span><span className="tnum whitespace-nowrap">{num(s.disponivel, 2)} / {num(s.fisico, 2)}</span></div>)}
             </div>
+          )}
+          {saldos.isError && !q.data?.saldosPorLocal && (
+            <Aviso tom="bad" titulo="Não deu para carregar o saldo por local." acao={<Button onClick={() => saldos.refetch()}>Tentar de novo</Button>} />
           )}
           {q.data?.classeABC && <span className="text-[13px] text-ink-2">Classe <strong>{q.data.classeABC}</strong> na curva ABC: {q.data.classeABC === 'A' ? 'pesa muito no consumo, vale negociar preço e acompanhar de perto.' : q.data.classeABC === 'B' ? 'consumo intermediário.' : 'pouco peso no consumo total.'}</span>}
           {(q.data?.fornecedores ?? []).length > 0 && (
             <div className="flex flex-col gap-1.5">
               <span className="text-[13px] font-semibold text-ink-2">Quem vende</span>
               {q.data!.fornecedores!.map((x) => (
-                <Link key={x.fornecedorId} to={`/fornecedores/${x.fornecedorId}`} className="flex justify-between gap-2 px-3 py-2 rounded-[12px] bg-surface-1 text-[13px] no-underline text-ink-1">
-                  <span className="truncate">{x.nome}</span><span className="mono">{brl(x.ultimoPreco)} · {data(x.data)}</span>
+                <Link key={x.fornecedorId} to={`/fornecedores/${x.fornecedorId}`} className="flex justify-between items-center gap-2 min-h-11 px-3 py-2 rounded-control bg-surface-2 text-[14px] no-underline text-ink-1">
+                  <span className="min-w-0 break-words">{x.nome}</span><span className="tnum text-right">{brl(x.ultimoPreco)} · {data(x.data)}</span>
                 </Link>
               ))}
             </div>
@@ -167,18 +171,20 @@ export default function ItemForm() {
           {!novo && (
             <div className="flex flex-col gap-1.5">
               <span className="text-[13px] font-semibold text-ink-2">Últimos movimentos</span>
+              {movs.isLoading && <Carregando linhas={2} rotulo="Carregando os movimentos" />}
+              {movs.isError && <Aviso tom="bad" titulo="Não deu para carregar os movimentos." acao={<Button onClick={() => movs.refetch()}>Tentar de novo</Button>} />}
               {(movs.data?.itens ?? []).slice(0, 5).map((m) => (
-                <div key={m.id} className="flex justify-between gap-2 px-3 py-2 rounded-[12px] bg-surface-1 text-[13px]">
-                  <span className="truncate">{m.tipo.replace(/_/g, ' ').toLowerCase()}{m.estornado ? ' (estornado)' : ''}{m.origem?.numero ? ` · ${m.origem.numero}` : ''}</span>
-                  <span className={`mono ${toNum(m.quantidade) < 0 ? 'text-bad' : 'text-ok'}`}>{toNum(m.quantidade) > 0 ? '+' : ''}{num(m.quantidade, 2)} · {data(m.data)}</span>
+                <div key={m.id} className="flex flex-wrap justify-between gap-x-2 px-3 py-2 rounded-control bg-surface-2 text-[14px]">
+                  <span className="min-w-0 break-words">{m.tipo.replace(/_/g, ' ').toLowerCase()}{m.estornado ? ' (estornado)' : ''}{m.origem?.numero ? ` · ${m.origem.numero}` : ''}</span>
+                  <span className={`tnum ${toNum(m.quantidade) < 0 ? 'text-bad' : 'text-ok'}`}>{toNum(m.quantidade) > 0 ? '+' : ''}{num(m.quantidade, 2)} · {data(m.data)}</span>
                 </div>
               ))}
-              {movs.isSuccess && !movs.data?.itens?.length && <span className="text-[13px] text-ink-3">Nenhum movimento ainda.</span>}
-              <Link to={`/estoque?aba=movimentos&item=${id}`} className="text-[13px] font-semibold">Ver todos no estoque</Link>
+              {movs.isSuccess && !movs.data?.itens?.length && <span className="text-[14px] text-ink-2">Nenhum movimento ainda.</span>}
+              <Link to={`/estoque?aba=movimentos&item=${id}`} className="self-start inline-flex items-center min-h-11 text-[14px] font-semibold">Ver todos no estoque</Link>
             </div>
           )}
-          {toNum(f.custoMedio) > 0 && toNum(f.pesoPorMetroKg) > 0 && <span className="text-caption text-ink-2">Custo por metro de barra: <strong className="mono">{brl(toNum(f.custoMedio) * toNum(f.pesoPorMetroKg))}</strong></span>}
-        </GlassPanel>
+          {toNum(f.custoMedio) > 0 && toNum(f.pesoPorMetroKg) > 0 && <span className="text-caption text-ink-2">Custo por metro de barra: <strong className="tnum">{brl(toNum(f.custoMedio) * toNum(f.pesoPorMetroKg))}</strong></span>}
+        </aside>
       </div>
       <Modal aberto={inativar} onFechar={() => setInativar(false)} titulo="Inativar este item?"
         rodape={<><Button onClick={() => setInativar(false)}>Manter</Button><Button variante="perigo" icone={Ban} carregando={del.isPending} onClick={() => del.mutate(undefined)}>Inativar</Button></>}>

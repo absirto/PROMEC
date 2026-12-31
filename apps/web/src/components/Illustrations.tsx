@@ -161,8 +161,8 @@ export function Illustration({ tipo, cor = 'rgba(255,255,255,.28)', ...rest }: {
 
 export function LogoProMEC({ className = 'size-10' }: { className?: string }) {
   return (
-    <span className={`rounded-control grid place-items-center bg-primary text-white shadow-[inset_0_1px_0_rgba(255,255,255,.3),0_6px_16px_rgba(227,93,20,.45)] flex-none ${className}`}>
-      <svg viewBox="0 0 24 24" className="size-[60%]" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinejoin="round" aria-hidden>
+    <span className={`rounded-control grid place-items-center bg-primary text-primary-on flex-none ${className}`}>
+      <svg viewBox="0 0 24 24" className="size-[60%]" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinejoin="round" aria-hidden>
         <path d={gearPath(12, 12, 10, 8, 2.5)} />
         <circle cx="12" cy="12" r="3" />
       </svg>

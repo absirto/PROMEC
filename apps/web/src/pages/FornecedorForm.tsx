@@ -11,7 +11,6 @@ import { useAcao } from '../lib/queries';
 import { FormHeader, NavSecoes, Secao, span } from '../components/Form';
 import { Field, NumberField, Segmented, SelectField, TextField } from '../components/Field';
 import { Button } from '../components/Button';
-import { GlassPanel } from '../components/GlassPanel';
 import { Card } from '../components/Card';
 import { Carregando, ErroEstado } from '../components/EmptyState';
 import { StatusClientePill } from '../components/Pill';
@@ -70,7 +69,6 @@ export default function FornecedorForm() {
       <FormHeader
         voltar={{ to: '/fornecedores', rotulo: 'Fornecedores' }}
         iniciais={iniciais(f.fantasia || f.nome || 'Novo')}
-        cor="linear-gradient(135deg, #0E7C86, #15395A)"
         titulo={novo ? 'Novo fornecedor' : f.fantasia || f.nome}
         lead={novo ? 'Com o CNPJ certo e as categorias, ele aparece na hora de cotar.' : f.fantasia ? f.nome : 'Contato, condições e o histórico de preços.'}
         pills={!novo && <StatusClientePill status={f.status} />}
@@ -86,7 +84,7 @@ export default function FornecedorForm() {
             <Field className={span(2)} label={f.tipo === 'PF' ? 'CPF' : 'CNPJ'} obrigatorio erro={erroDocumento} hint={docOk ? 'Dígitos conferidos.' : undefined}>
               {({ id: fid, describedBy, invalido }) => (
                 <div className="campo" data-erro={invalido}>
-                  <input id={fid} inputMode="numeric" className="mono" value={f.documento} onChange={(e) => { setErroDoc(null); set('documento', mascaraDocumento(f.tipo, e.target.value)); }} aria-invalid={invalido || undefined} aria-describedby={describedBy} />
+                  <input id={fid} inputMode="numeric" className="tnum" value={f.documento} onChange={(e) => { setErroDoc(null); set('documento', mascaraDocumento(f.tipo, e.target.value)); }} aria-invalid={invalido || undefined} aria-describedby={describedBy} />
                   {docOk && <CheckCircle2 className="size-[18px] text-ok" aria-label="válido" />}
                 </div>
               )}
@@ -94,7 +92,7 @@ export default function FornecedorForm() {
             <TextField className={span(4)} label={f.tipo === 'PJ' ? 'Razão social' : 'Nome completo'} required value={f.nome} onChange={(v) => set('nome', v)} erro={tentou && !f.nome.trim() ? 'Informe o nome como está na nota.' : null} />
             <TextField className={span(3)} label="Nome fantasia" value={f.fantasia} onChange={(v) => set('fantasia', v)} />
             <div className={span(3)}>
-              <Segmented<StatusCliente> label="Situação" tamanho="sm" value={f.status} onChange={(v) => set('status', v)} opcoes={[{ valor: 'ATIVO', rotulo: 'Ativo' }, { valor: 'BLOQUEADO', rotulo: 'Bloqueado' }, { valor: 'INATIVO', rotulo: 'Inativo' }]} />
+              <Segmented<StatusCliente> label="Situação" value={f.status} onChange={(v) => set('status', v)} opcoes={[{ valor: 'ATIVO', rotulo: 'Ativo' }, { valor: 'BLOQUEADO', rotulo: 'Bloqueado' }, { valor: 'INATIVO', rotulo: 'Inativo' }]} />
             </div>
           </Secao>
           <Secao id="fornece" titulo="O que fornece e como">
@@ -105,7 +103,7 @@ export default function FornecedorForm() {
                   const on = f.categorias.includes(t);
                   return (
                     <button key={t} type="button" aria-pressed={on} onClick={() => set('categorias', on ? f.categorias.filter((c) => c !== t) : [...f.categorias, t])}
-                      className={`h-9 px-3.5 rounded-full border text-[13px] font-medium transition ${on ? 'bg-ink-1 text-surface-1 border-ink-1' : 'bg-surface-2 text-ink-2 border-border-strong'}`}>{TIPO_ITEM[t]}</button>
+                      className={`h-11 px-4 rounded-full border text-[14px] font-medium transition ${on ? 'bg-ink-1 text-surface-1 border-ink-1' : 'bg-surface-2 text-ink-2 border-border-strong'}`}>{TIPO_ITEM[t]}</button>
                   );
                 })}
               </div>
@@ -120,26 +118,26 @@ export default function FornecedorForm() {
             <SelectField className={span(2)} label="UF" value={f.uf} onChange={(v) => set('uf', v)} opcoes={UFS.map((u) => ({ valor: u, rotulo: u }))} vazio="—" />
           </Secao>
         </form>
-        <GlassPanel placa="aco" className="flex-[1_1_300px] max-w-full lg:max-w-[360px] lg:sticky lg:top-24" aria-label="Ficha do fornecedor">
+        <aside className="card p-5 flex flex-col gap-4 flex-[1_1_300px] max-w-full min-w-0 lg:max-w-[360px] lg:sticky lg:top-24" aria-label="Ficha do fornecedor">
           <h2 className="m-0 text-[24px] font-bold">Como ele entrega</h2>
           {x ? (
             <>
-              <div className="p-3 rounded-[16px] bg-surface-1 flex flex-col gap-1">
+              <div className="p-3 rounded-button bg-surface-2 flex flex-col gap-1">
                 <Estrelas valor={x.avaliacao} tamanho={20} />
-                <span className="text-[13px] text-ink-2">{x.entregas} {x.entregas === 1 ? 'entrega avaliada' : 'entregas avaliadas'}. Atraso, divergência e não-conformidade baixam a nota.</span>
+                <span className="text-[13px] text-ink-2">{x.entregas} {x.entregas === 1 ? 'entrega avaliada' : 'entregas avaliadas'}. Atraso, divergência e não conformidade baixam a nota.</span>
               </div>
               <span className="text-[13px] font-semibold text-ink-2">Últimos preços</span>
-              {(x.itens ?? []).length === 0 ? <span className="text-[13.5px] text-ink-3">Nenhuma compra registrada ainda.</span> : (x.itens ?? []).map((i) => (
-                <Link key={i.itemId} to={`/itens/${i.itemId}`} className="flex justify-between gap-2 px-3 py-2.5 rounded-[14px] bg-surface-1 no-underline text-ink-1">
-                  <span className="truncate text-[14px]">{i.descricao}</span>
-                  <span className="mono text-[13px] whitespace-nowrap"><strong>{brl(i.ultimoPreco)}</strong> <span className="text-ink-3">{data(i.data)}</span></span>
+              {(x.itens ?? []).length === 0 ? <span className="text-[14px] text-ink-2">Nenhuma compra registrada ainda.</span> : (x.itens ?? []).map((i) => (
+                <Link key={i.itemId} to={`/itens/${i.itemId}`} className="flex justify-between items-center gap-2 min-h-11 px-3 py-2.5 rounded-button bg-surface-2 no-underline text-ink-1">
+                  <span className="min-w-0 break-words text-[14px]">{i.descricao}</span>
+                  <span className="tnum text-[13px] whitespace-nowrap"><strong>{brl(i.ultimoPreco)}</strong> <span className="text-ink-2">{data(i.data)}</span></span>
                 </Link>
               ))}
             </>
           ) : (
             <p className="m-0 text-[14px] text-ink-2">Depois do primeiro recebimento, aqui aparecem a nota e os últimos preços por item.</p>
           )}
-        </GlassPanel>
+        </aside>
       </div>
       <Modal aberto={inativar} onFechar={() => setInativar(false)} titulo="Inativar este fornecedor?"
         rodape={<><Button onClick={() => setInativar(false)}>Manter</Button><Button variante="perigo" icone={Ban} carregando={del.isPending} onClick={() => del.mutate(undefined)}>Inativar</Button></>}>

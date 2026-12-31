@@ -27,7 +27,7 @@ import {
 
 type Aba = 'funil' | 'tabela' | 'agenda' | 'indicadores';
 const ABAS: Aba[] = ['funil', 'tabela', 'agenda', 'indicadores'];
-const TOM_ETAPA: Record<Etapa, Tom> = { LEAD: 'neutral', CONTATO: 'steel', ORCAMENTO_ENVIADO: 'info', NEGOCIACAO: 'warn', GANHO: 'ok', PERDIDO: 'bad' };
+const TOM_ETAPA: Record<Etapa, Tom> = { LEAD: 'neutral', CONTATO: 'neutral', ORCAMENTO_ENVIADO: 'neutral', NEGOCIACAO: 'warn', GANHO: 'ok', PERDIDO: 'bad' };
 const ICONE_TIPO: Record<TipoAtividade, LucideIcon> = { LIGACAO: Phone, VISITA: Truck, MENSAGEM: MessageCircle, EMAIL: Mail, TAREFA: ClipboardList };
 const opcoesEtapa = (lista: Etapa[] = ETAPAS) => lista.map((e) => ({ valor: e, rotulo: ROTULO_ETAPA[e] }));
 const opcoesTipo = (Object.keys(ROTULO_TIPO) as TipoAtividade[]).map((t) => ({ valor: t, rotulo: ROTULO_TIPO[t] }));
@@ -201,8 +201,8 @@ export default function CRM() {
 }
 
 function Avatar({ nome }: { nome: string }) {
-  if (!nome) return <span className="text-caption text-ink-3">sem dono</span>;
-  return <span className="size-7 rounded-full bg-steel-soft text-steel grid place-items-center text-[11px] font-bold flex-none" title={nome} aria-label={`Responsável: ${nome}`}>{iniciais(nome)}</span>;
+  if (!nome) return <span className="text-caption text-ink-2">sem dono</span>;
+  return <span className="size-7 rounded-full bg-neutral-soft text-neutral grid place-items-center text-caption font-bold flex-none" title={nome} aria-label={`Responsável: ${nome}`}>{iniciais(nome)}</span>;
 }
 
 const nomeResp = (o: Oportunidade, rs: Ref[]) => nomeRef(o.responsavel) || rs.find((r) => r.id === o.responsavelId)?.nome || '';
@@ -228,7 +228,7 @@ function Funil({ itens, totais, responsaveis, podeEditar, onAbrir, onEtapa }: {
       <div className="md:hidden">
         <Select aria-label="Etapa do funil" value={visivel} onChange={(v) => setVisivel(v as Etapa)} opcoes={ETAPAS.map((e) => ({ valor: e, rotulo: `${ROTULO_ETAPA[e]} (${totais[e].quantidade})` }))} />
       </div>
-      <div className="relative overflow-x-auto pb-2">
+      <div className="relative overflow-x-auto pb-2" role="region" aria-label="Colunas do funil" tabIndex={0}>
         <div className="flex gap-3 items-start md:min-w-max">
           {ETAPAS.map((etapa) => {
             const cards = itens.filter((o) => o.etapa === etapa);
@@ -247,20 +247,20 @@ function Funil({ itens, totais, responsaveis, podeEditar, onAbrir, onEtapa }: {
                   <span className="flex-1 min-w-0 flex flex-col">
                     <span className="flex items-center gap-2 font-semibold text-[14.5px]">
                       {ROTULO_ETAPA[etapa]}
-                      <Pill tom={TOM_ETAPA[etapa]}><span className="mono">{totais[etapa].quantidade}</span></Pill>
+                      <Pill tom={TOM_ETAPA[etapa]}><span className="tnum">{totais[etapa].quantidade}</span></Pill>
                     </span>
-                    <span className="mono text-[13px] text-ink-2">{brl(totais[etapa].valor)}</span>
+                    <span className="tnum text-[13px] text-ink-2">{brl(totais[etapa].valor)}</span>
                   </span>
                   {final && (
-                    <button type="button" className="hidden md:grid size-8 place-items-center rounded-control text-ink-3 hover:bg-surface-3" aria-expanded={!recolhida}
+                    <button type="button" className="hidden md:grid size-11 flex-none place-items-center rounded-control text-ink-2 hover:bg-surface-3" aria-expanded={!recolhida}
                       aria-label={recolhida ? `Mostrar cartões de ${ROTULO_ETAPA[etapa]}` : `Recolher ${ROTULO_ETAPA[etapa]}`}
                       onClick={() => setExpandidas((s) => { const n = new Set(s); if (n.has(etapa)) n.delete(etapa); else n.add(etapa); return n; })}>
                       <ChevronsLeftRight className="size-4" aria-hidden />
                     </button>
                   )}
                 </header>
-                {cards.length === 0 && <p className="m-0 px-1 py-3 text-caption text-ink-3">{podeEditar ? 'Arraste um cartão para cá.' : 'Nada nesta etapa.'}</p>}
-                {recolhida && cards.length > 0 && <p className="hidden md:block m-0 px-1 text-caption text-ink-3">Solte aqui para mover. Abra para ver os cartões.</p>}
+                {cards.length === 0 && <p className="m-0 px-1 py-3 text-caption text-ink-2">{podeEditar ? 'Arraste um cartão para cá.' : 'Nada nesta etapa.'}</p>}
+                {recolhida && cards.length > 0 && <p className="hidden md:block m-0 px-1 text-caption text-ink-2">Solte aqui para mover. Abra para ver os cartões.</p>}
                 <ul className={`m-0 p-0 list-none flex flex-col gap-2 ${recolhida ? 'md:hidden' : ''}`}>
                   {cards.map((o) => {
                     const prox = dataProxima(o.proximaAtividade);
@@ -274,9 +274,9 @@ function Funil({ itens, totais, responsaveis, podeEditar, onAbrir, onEtapa }: {
                         className={`card p-3 flex flex-col gap-2 ${podeEditar ? 'cursor-grab' : ''} ${arrastando === o.id ? 'opacity-50' : ''}`}
                       >
                         <button type="button" onClick={() => onAbrir(o)} className="text-left font-semibold text-ink-1 hover:underline leading-snug">{o.titulo}</button>
-                        <span className="text-caption text-ink-2 truncate">{nomeCliente(o)}</span>
+                        <span className="text-caption text-ink-2 break-words">{nomeCliente(o)}</span>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="mono font-semibold">{brl(o.valorEstimado)}</span>
+                          <span className="tnum font-semibold">{brl(o.valorEstimado)}</span>
                           <Avatar nome={nomeResp(o, responsaveis)} />
                         </div>
                         {(prox || o.orcamentoId) && (
@@ -284,19 +284,19 @@ function Funil({ itens, totais, responsaveis, podeEditar, onAbrir, onEtapa }: {
                             {prox && (
                               <span className={`inline-flex items-center gap-1 ${atrasada ? 'text-bad font-semibold' : 'text-ink-2'}`} title="Próxima atividade">
                                 <CalendarClock className="size-3.5" aria-hidden />
-                                <span className="mono">{data(diaLocal(prox))}</span>
+                                <span className="tnum">{data(diaLocal(prox))}</span>
                                 <span className="sr-only">{atrasada ? 'atrasada' : 'próxima atividade'}</span>
                               </span>
                             )}
                             {o.orcamentoId && (
-                              <Link to={`/orcamentos/${o.orcamentoId}`} className="inline-flex items-center gap-1 text-steel hover:underline">
+                              <Link to={`/orcamentos/${o.orcamentoId}`} className="inline-flex items-center gap-1 min-h-11 min-w-11 text-ink-1 underline">
                                 <FileText className="size-3.5" aria-hidden />Orçamento
                               </Link>
                             )}
                           </div>
                         )}
                         {podeEditar && (
-                          <Select aria-label={`Mover ${o.titulo} para outra etapa`} className="!min-h-9 text-[13px]" value={o.etapa} onChange={(v) => onEtapa(o, v as Etapa)} opcoes={opcoesEtapa()} />
+                          <Select aria-label={`Mover ${o.titulo} para outra etapa`} className="!min-h-11 text-[14px]" value={o.etapa} onChange={(v) => onEtapa(o, v as Etapa)} opcoes={opcoesEtapa()} />
                         )}
                       </li>
                     );
@@ -315,14 +315,14 @@ function Tabela({ itens, totais, responsaveis, onAbrir }: { itens: Oportunidade[
   const [etapa, setEtapa] = useState<'todas' | Etapa>('todas');
   const visiveis = etapa === 'todas' ? itens : itens.filter((o) => o.etapa === etapa);
   const colunas: Coluna<Oportunidade>[] = [
-    { chave: 'titulo', titulo: 'Oportunidade', principal: true, render: (o) => <button type="button" onClick={() => onAbrir(o)} className="text-left font-semibold hover:underline">{o.titulo}</button> },
+    { chave: 'titulo', titulo: 'Oportunidade', principal: true, render: (o) => <button type="button" onClick={() => onAbrir(o)} className="inline-flex items-center min-h-11 text-left font-semibold hover:underline">{o.titulo}</button> },
     { chave: 'cliente', titulo: 'Cliente', render: nomeCliente },
     { chave: 'etapa', titulo: 'Etapa', render: (o) => <Pill tom={TOM_ETAPA[o.etapa]}>{ROTULO_ETAPA[o.etapa]}</Pill> },
     { chave: 'origem', titulo: 'Origem', render: (o) => (o.origem ? ROTULO_ORIGEM[o.origem] ?? o.origem : '—') },
-    { chave: 'valor', titulo: 'Valor estimado', alinhar: 'right', mono: true, render: (o) => brl(o.valorEstimado) },
+    { chave: 'valor', titulo: 'Valor estimado', alinhar: 'right', className: 'tnum', render: (o) => brl(o.valorEstimado) },
     { chave: 'resp', titulo: 'Responsável', render: (o) => nomeResp(o, responsaveis) || '—' },
-    { chave: 'prox', titulo: 'Próxima atividade', mono: true, render: (o) => { const p = dataProxima(o.proximaAtividade); return p ? data(diaLocal(p)) : '—'; } },
-    { chave: 'orc', titulo: 'Orçamento', render: (o) => (o.orcamentoId ? <Link to={`/orcamentos/${o.orcamentoId}`} className="text-steel hover:underline">Abrir</Link> : '—') }
+    { chave: 'prox', titulo: 'Próxima atividade', className: 'tnum', render: (o) => { const p = dataProxima(o.proximaAtividade); return p ? data(diaLocal(p)) : '—'; } },
+    { chave: 'orc', titulo: 'Orçamento', render: (o) => (o.orcamentoId ? <Link to={`/orcamentos/${o.orcamentoId}`} className="inline-flex items-center justify-center min-h-11 min-w-11 underline">Abrir</Link> : '—') }
   ];
   return (
     <Card className="overflow-hidden flex flex-col">
@@ -384,7 +384,7 @@ function FichaOportunidade({ aberta, op, responsaveis, podeEditar, onFechar, onP
         <SelectField label="Responsável" value={f.responsavelId} onChange={(responsavelId) => setF({ ...f, responsavelId })} vazio="Sem responsável" opcoes={responsaveis.map((r) => ({ valor: r.id, rotulo: r.nome }))} />
         <TextArea className="sm:col-span-2" label="Observação" value={f.observacao} onChange={(observacao) => setF({ ...f, observacao })} />
       </fieldset>
-      {op?.orcamentoId && <Link to={`/orcamentos/${op.orcamentoId}`} className="inline-flex items-center gap-1.5 text-steel hover:underline self-start"><FileText className="size-4" aria-hidden />Ver o orçamento ligado</Link>}
+      {op?.orcamentoId && <Link to={`/orcamentos/${op.orcamentoId}`} className="inline-flex items-center gap-1.5 min-h-11 underline self-start"><FileText className="size-4" aria-hidden />Ver o orçamento ligado</Link>}
       {op && <AtividadesDaOportunidade op={op} responsavelId={f.responsavelId || usuario?.id || ''} podeEditar={podeEditar} />}
     </Modal>
   );
@@ -409,12 +409,12 @@ function AtividadesDaOportunidade({ op, responsavelId, podeEditar }: { op: Oport
               const I = ICONE_TIPO[a.tipo] ?? ClipboardList;
               return (
                 <li key={a.id} className="flex items-start gap-2.5 py-2 border-t border-border first:border-0">
-                  <I className={`size-4 mt-0.5 flex-none ${a.concluida ? 'text-ok' : 'text-ink-3'}`} aria-label={ROTULO_TIPO[a.tipo]} />
+                  <I className={`size-4 mt-0.5 flex-none ${a.concluida ? 'text-ok' : 'text-ink-2'}`} aria-label={ROTULO_TIPO[a.tipo]} />
                   <span className="flex-1 min-w-0 flex flex-col">
                     <span className={a.concluida ? 'text-ink-2' : ''}>{a.assunto}</span>
-                    {a.resultado && <span className="text-caption text-ink-3">{a.resultado}</span>}
+                    {a.resultado && <span className="text-caption text-ink-2">{a.resultado}</span>}
                   </span>
-                  <span className="mono text-[13px] text-ink-2 whitespace-nowrap">{comHora(a.data)}</span>
+                  <span className="tnum text-[13px] text-ink-2 whitespace-nowrap">{comHora(a.data)}</span>
                   {a.concluida && <CheckCircle2 className="size-4 text-ok flex-none" aria-label="Concluída" />}
                 </li>
               );
@@ -443,7 +443,7 @@ function Agenda({ q, grupos, oportunidades, podeEditar }: { q: Q; grupos: Return
   const secoes: { chave: keyof typeof grupos; titulo: string; sub: string; tom: Tom }[] = [
     { chave: 'atrasadas', titulo: 'Atrasadas', sub: 'Cliente esperando retorno. Comece por aqui.', tom: 'bad' },
     { chave: 'hoje', titulo: 'Hoje', sub: 'O que está combinado para hoje.', tom: 'warn' },
-    { chave: 'proximos', titulo: 'Próximos dias', sub: 'Já agendado, sem pressa.', tom: 'steel' }
+    { chave: 'proximos', titulo: 'Próximos dias', sub: 'Já agendado, sem pressa.', tom: 'neutral' }
   ];
   return (
     <div className="flex flex-col gap-4 min-w-0">
@@ -452,7 +452,7 @@ function Agenda({ q, grupos, oportunidades, podeEditar }: { q: Q; grupos: Return
         : total === 0 ? <Card><EmptyState titulo="Agenda limpa" texto="Nenhum retorno pendente com você. Bom momento para ligar para quem não compra há tempo." /></Card>
         : secoes.filter((s) => grupos[s.chave].length).map((s) => (
           <Card key={s.chave} className="p-4 sm:p-5 flex flex-col gap-3" aria-labelledby={`h-ag-${s.chave}`}>
-            <CardHeader id={`h-ag-${s.chave}`} titulo={<span className="inline-flex items-center gap-2">{s.titulo}<Pill tom={s.tom}><span className="mono">{grupos[s.chave].length}</span></Pill></span>} sub={s.sub} />
+            <CardHeader id={`h-ag-${s.chave}`} titulo={<span className="inline-flex items-center gap-2">{s.titulo}<Pill tom={s.tom}><span className="tnum">{grupos[s.chave].length}</span></Pill></span>} sub={s.sub} />
             <ul className="m-0 p-0 list-none flex flex-col">
               {grupos[s.chave].map((a) => {
                 const I = ICONE_TIPO[a.tipo] ?? ClipboardList;
@@ -462,10 +462,10 @@ function Agenda({ q, grupos, oportunidades, podeEditar }: { q: Q; grupos: Return
                     <span className="size-9 rounded-control bg-surface-3 grid place-items-center flex-none"><I className="size-4 text-ink-2" aria-label={ROTULO_TIPO[a.tipo]} /></span>
                     <span className="flex-[1_1_200px] min-w-0 flex flex-col">
                       <strong className="font-semibold">{a.assunto}</strong>
-                      <span className="text-caption text-ink-2 truncate">{[ROTULO_TIPO[a.tipo], o?.titulo, a.cliente?.nome].filter(Boolean).join(' · ')}</span>
+                      <span className="text-caption text-ink-2 break-words">{[ROTULO_TIPO[a.tipo], o?.titulo, a.cliente?.nome].filter(Boolean).join(' · ')}</span>
                     </span>
-                    <span className={`mono text-[13px] ${s.chave === 'atrasadas' ? 'text-bad font-semibold' : 'text-ink-2'}`}>{comHora(a.data)}</span>
-                    {podeEditar && <Button tamanho="sm" icone={CheckCircle2} onClick={() => setConcluindo(a)} aria-label={`Concluir ${a.assunto}`}>Concluir</Button>}
+                    <span className={`tnum text-[13px] ${s.chave === 'atrasadas' ? 'text-bad font-semibold' : 'text-ink-2'}`}>{comHora(a.data)}</span>
+                    {podeEditar && <Button icone={CheckCircle2} onClick={() => setConcluindo(a)} aria-label={`Concluir ${a.assunto}`}>Concluir</Button>}
                   </li>
                 );
               })}
@@ -557,7 +557,7 @@ function Indicadores() {
           </div>
           {ind.precoAceito !== null && (
             <p className="m-0 text-[14px] text-ink-2 max-w-[760px]">
-              Nas perdas por preço, o cliente aceitaria pagar em média <strong className="mono text-ink-1">{pct(ind.precoAceito, 0)}</strong> do que ofertamos.
+              Nas perdas por preço, o cliente aceitaria pagar em média <strong className="tnum text-ink-1">{pct(ind.precoAceito, 0)}</strong> do que ofertamos.
               {ind.precoAceito >= 0.9 ? ' Perto: um ajuste pequeno de margem ou prazo teria fechado.' : ' Longe: vale rever o custo-hora ou o método antes de baixar margem.'}
             </p>
           )}
@@ -572,8 +572,8 @@ function Indicadores() {
                 {ind.perdas.map((p) => (
                   <li key={p.motivo} className="grid grid-cols-1 sm:grid-cols-[140px_1fr_1fr] gap-x-4 gap-y-1 items-center">
                     <span className="font-medium">{MOTIVOS_PERDA[p.motivo as MotivoPerda] ?? p.motivo}</span>
-                    <Barra frac={p.quantidade / maxPerda} tom="bg-bad" rotulo={<span className="mono">{plural(p.quantidade, 'perda', 'perdas')}</span>} />
-                    <Barra frac={p.valor / maxValor} tom="bg-signal" rotulo={<span className="mono">{brl(p.valor)}</span>} />
+                    <Barra frac={p.quantidade / maxPerda} tom="bg-bad" rotulo={<span className="tnum">{plural(p.quantidade, 'perda', 'perdas')}</span>} />
+                    <Barra frac={p.valor / maxValor} tom="bg-primary" rotulo={<span className="tnum">{brl(p.valor)}</span>} />
                   </li>
                 ))}
               </ul>
@@ -603,11 +603,11 @@ function BarrasConversao({ titulo, id, linhas }: { titulo: string; id: string; l
           {[...linhas].sort((a, b) => b.taxa - a.taxa).map((l) => (
             <li key={l.rotulo} className="flex flex-col gap-1">
               <span className="flex items-baseline justify-between gap-2">
-                <span className="font-medium truncate">{l.rotulo}</span>
-                <span className="mono text-[13px] text-ink-2 whitespace-nowrap"><strong className="text-ink-1">{pct(l.taxa, 0)}</strong>{l.total ? ` · ${l.ganhos} de ${l.total}` : ''}</span>
+                <span className="font-medium break-words min-w-0">{l.rotulo}</span>
+                <span className="tnum text-[13px] text-ink-2 whitespace-nowrap"><strong className="text-ink-1">{pct(l.taxa, 0)}</strong>{l.total ? ` · ${l.ganhos} de ${l.total}` : ''}</span>
               </span>
               <span className="h-2.5 rounded-full bg-surface-3 overflow-hidden" aria-hidden>
-                <span className={`block h-full rounded-full ${l.taxa >= 0.4 ? 'bg-ok' : l.taxa >= 0.2 ? 'bg-signal' : 'bg-bad'}`} style={{ width: `${Math.min(100, l.taxa * 100)}%` }} />
+                <span className={`block h-full rounded-full ${l.taxa >= 0.4 ? 'bg-ok' : l.taxa >= 0.2 ? 'bg-primary' : 'bg-bad'}`} style={{ width: `${Math.min(100, l.taxa * 100)}%` }} />
               </span>
             </li>
           ))}
