@@ -11,6 +11,7 @@ do HTTPS. Sem HTTPS o navegador não deixa instalar o aplicativo.
 | `deploy/web.Dockerfile` | Imagem do site: compila as telas e entrega com nginx |
 | `deploy/nginx.conf` | nginx de dentro do contêiner do site: telas, `/api` e o que pode ficar guardado no navegador |
 | `deploy/env.exemplo` | Modelo do `.env` do servidor |
+| `deploy/criar-empresa.sh` | Cadastra uma empresa real, vazia, com o primeiro administrador |
 | `deploy/primeiro-acesso.sh` | Cria a empresa de demonstração com a senha que você digitar |
 
 ## Primeira instalação
@@ -59,7 +60,41 @@ na frente, como uma CDN, ponha `PROXIES=3` no `.env`.
 
 ## Primeiro acesso
 
-O banco nasce vazio. Para entrar e ver tudo funcionando, crie a empresa de demonstração (Usinagem Joinville):
+O banco nasce vazio, sem nenhuma empresa e sem ninguém para entrar. Há dois comandos, e um não mexe no que o
+outro criou. Os dois rodam no servidor, na pasta do sistema, com os contêineres no ar.
+
+### Empresa real
+
+Para cadastrar a empresa de um cliente, vazia, com o primeiro administrador:
+
+```bash
+sh deploy/criar-empresa.sh
+```
+
+O comando pergunta o nome da empresa, o nome e o e-mail do administrador (o e-mail é o login) e a senha, duas
+vezes, sem mostrar na tela. Antes de criar, mostra os dados e pede confirmação. A senha vai para o contêiner
+da API por variável de ambiente: não fica em arquivo nem aparece na linha de comando.
+
+A empresa nasce só com os perfis padrão, os parâmetros padrão e o administrador. Não tem cliente, centro de
+trabalho, custo fixo nem Tabela de Custos. O painel abre avisando que falta publicar a Tabela de Custos; o
+caminho está no manual de [Custos](manual/05-custos.md).
+
+A senha digitada vale para o primeiro acesso. Ao entrar, o administrador escolhe a senha definitiva, com 10
+caracteres ou mais, número, letra maiúscula e minúscula. Os outros usuários ele mesmo cria, em
+**Configurações**, **Usuários e perfis**.
+
+Se algo der errado:
+
+- "O e-mail ... já é usado por um acesso do ProMEC.": cada e-mail entra em uma empresa só. Use outro e-mail.
+- "Este comando ... precisa de um terminal.": rode direto no terminal do servidor, não por outro programa.
+- "As duas senhas não conferem." ou "A senha precisa ter 8 caracteres ou mais.": rode de novo.
+
+Em todos esses casos nada é criado. Cada vez que chega ao fim, o comando cria uma empresa nova, e não há
+comando para apagar empresa: confira os dados antes de confirmar.
+
+### Empresa de demonstração
+
+Para entrar e ver tudo funcionando com dados de exemplo, crie a Usinagem Joinville:
 
 ```bash
 sh deploy/primeiro-acesso.sh

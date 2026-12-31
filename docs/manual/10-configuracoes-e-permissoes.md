@@ -6,12 +6,32 @@ Criar e alterar usuários e perfis é para quem tem permissão de gerenciar usu�
 
 ## Sumário
 
+- [De onde vem o primeiro administrador](#de-onde-vem-o-primeiro-administrador)
 - [Como criar um usuário](#como-criar-um-usuário)
 - [Como redefinir uma senha ou tirar um acesso](#como-redefinir-uma-senha-ou-tirar-um-acesso)
 - [Como ajustar um perfil](#como-ajustar-um-perfil)
 - [Os perfis que já vêm prontos](#os-perfis-que-já-vêm-prontos)
 - [Como ver o histórico de alterações](#como-ver-o-histórico-de-alterações)
 - [Como ajustar os encargos por vínculo](#como-ajustar-os-encargos-por-vínculo)
+
+## De onde vem o primeiro administrador
+
+**Para que serve**
+
+Uma empresa nova no ProMEC nasce vazia, com uma pessoa só: o primeiro administrador. É ele quem cria os outros acessos.
+
+**Passo a passo**
+
+1. Quem instala o ProMEC cadastra a empresa e o primeiro administrador, com um e-mail e uma senha de primeiro acesso.
+2. O administrador entra com esse e-mail e essa senha.
+3. O sistema pede uma senha nova, que só ele conhece. Veja em [Primeiros passos](01-primeiros-passos.md#como-criar-a-sua-senha-no-primeiro-acesso-ou-trocar-a-senha).
+4. Depois ele cria os outros usuários, como explicado abaixo.
+
+A empresa começa sem clientes, centros de trabalho e Tabela de Custos. O painel avisa que falta publicar a Tabela de Custos. Veja como em [Custos](05-custos.md).
+
+**Se algo der errado**
+
+- O primeiro administrador perdeu a senha e não há outro administrador: fale com quem instalou o ProMEC.
 
 ## Como criar um usuário
 

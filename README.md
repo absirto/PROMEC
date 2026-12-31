@@ -36,6 +36,8 @@ O seed é idempotente e devolve a empresa de demonstração (Usinagem Joinville)
 
 Para voltar os dados de demonstração ao estado original, rode o seed de novo (`npm run seed -w @promec/api`). Para apagar e recriar o banco de desenvolvimento inteiro: `npm run db:reset` (pede confirmação; nunca use em produção).
 
+Para cadastrar uma empresa vazia, sem dados de exemplo, com o primeiro administrador: `npm run empresa:criar -w @promec/api`, com `EMPRESA_NOME`, `EMPRESA_ADMIN_NOME`, `EMPRESA_ADMIN_EMAIL` e `EMPRESA_ADMIN_SENHA` no ambiente. O comando recusa e-mail que já tem acesso e nunca imprime a senha. Em produção, quem pergunta os dados é o `deploy/criar-empresa.sh` (veja `docs/DEPLOY.md`).
+
 ## Testes
 
 ```bash
