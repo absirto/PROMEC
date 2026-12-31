@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Login ProMEC no celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050505}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px}
+.vidro{backdrop-filter:blur(20px) saturate(1.7);-webkit-backdrop-filter:blur(20px) saturate(1.7)}
+/* Vidro líquido: transparente no meio, luz concentrada na borda e a cor se separando nas pontas. */
+.liq{--x:30%;--y:0%;position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;border:0;border-radius:999px;cursor:pointer;font:inherit;font-weight:700;white-space:nowrap;color:#FFFFFF;text-shadow:0 1px 2px rgb(0 0 0/.45);
+background:linear-gradient(105deg,rgb(255 255 255/.2),rgb(255 255 255/.05) 38%,rgb(255 255 255/.04) 62%,rgb(255 255 255/.17));
+backdrop-filter:blur(3px) brightness(1.7) saturate(1.8);-webkit-backdrop-filter:blur(3px) brightness(1.7) saturate(1.8);
+box-shadow:inset 0 0 0 1px rgb(255 255 255/.22),inset 1.5px 1.5px 1px -.5px rgb(255 255 255/.95),inset -1.5px -1.5px 1px -.5px rgb(255 255 255/.8),inset 0 0 16px rgb(255 255 255/.16),inset 9px 0 12px -9px rgb(255 106 0/.9),inset -9px 0 12px -9px rgb(255 255 255/.75),0 14px 26px -14px rgb(0 0 0/.85);
+transition:scale .6s cubic-bezier(.16,1,.3,1),box-shadow .6s cubic-bezier(.16,1,.3,1)}
+.liq::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(130px 46px at var(--x) var(--y),rgb(255 255 255/.5),transparent);opacity:.55;transition:opacity .6s cubic-bezier(.16,1,.3,1)}
+/* Reflexo que escorre pela borda de baixo, do lado oposto à luz. */
+.liq::after{content:"";position:absolute;z-index:-1;inset:55% 8% 2px 34%;border-radius:999px;background:radial-gradient(closest-side,rgb(255 255 255/.4),transparent);filter:blur(3px)}
+.liq:hover{scale:1.02}.liq:hover::before{opacity:1}.liq:active{scale:.97 .94}
+.liq svg{transition:translate .5s cubic-bezier(.16,1,.3,1)}.liq:hover svg{translate:4px 0}
+/* A ação principal é o mesmo vidro tingido de laranja, com texto preto para o contraste. */
+.liq-cor{color:#0A0A0A;text-shadow:none;
+background:linear-gradient(105deg,rgb(255 255 255/.3),rgb(255 255 255/.02) 34%,rgb(255 255 255/0) 66%,rgb(255 255 255/.2)),linear-gradient(color-mix(in srgb,var(--cor,#FF6A00) 90%,#FFFFFF),color-mix(in srgb,var(--cor,#FF6A00) 92%,#000000));
+backdrop-filter:blur(6px) saturate(1.8);-webkit-backdrop-filter:blur(6px) saturate(1.8);
+box-shadow:inset 0 0 0 1px rgb(255 255 255/.18),inset 1.5px 1.5px 1px -.5px rgb(255 255 255/.9),inset -1.5px -1.5px 1px -.5px rgb(255 255 255/.6),inset 0 -10px 14px -10px rgb(0 0 0/.25),0 16px 30px -14px rgb(255 106 0/.9)}
+.liq-cor::before{opacity:.3}.liq-cor::after{opacity:.4}.liq-cor:hover::before{opacity:.6}
+/* Campo escuro com ícone e rótulo que sobe quando há texto ou foco. */
+.campo{position:relative;display:block}
+.linha{width:100%;height:60px;box-sizing:border-box;padding:25px 16px 9px 48px;font:inherit;font-size:16px;color:#FFFFFF;background:rgb(22 25 27/.86);border:1px solid rgb(255 255 255/.38);border-radius:16px;transition:border-color .4s,background-color .4s}
+.linha:hover{border-color:rgb(255 255 255/.6)}
+.linha:focus{border-color:#FFFFFF;background:rgb(33 37 40/.92)}
+.campo svg{position:absolute;left:16px;top:50%;translate:0 -50%;color:#B5B5B5;pointer-events:none;transition:color .5s}
+.campo span{position:absolute;left:48px;top:50%;transform-origin:left;translate:0 -22px;scale:.8;font-size:16px;line-height:1;color:#B5B5B5;pointer-events:none;transition:translate .5s cubic-bezier(.16,1,.3,1),scale .5s cubic-bezier(.16,1,.3,1)}
+.linha:placeholder-shown~span{translate:0 -50%;scale:1}
+.linha:focus~span{translate:0 -22px;scale:.8}
+.linha:focus~svg{color:#FFFFFF}
+/* Entradas em sequência: cada peça espera a sua vez. */
+@keyframes in-mask{from{clip-path:inset(0 0 100% 0);translate:0 22px}to{clip-path:inset(0 0 -20% 0);translate:0 0}}
+@keyframes in-scale{from{opacity:0;scale:.94}to{opacity:1;scale:1}}
+@keyframes in-focus{from{opacity:0;filter:blur(12px)}to{opacity:1;filter:blur(0)}}
+@keyframes in-luz{from{opacity:0}to{opacity:1}}
+.i1{--i:1}.i2{--i:2}.i3{--i:3}.i4{--i:4}.i5{--i:5}.i6{--i:6}.i7{--i:7}
+@media (prefers-reduced-motion:no-preference){
+.in-mask,.in-scale,.in-focus,.in-luz{animation-duration:.9s;animation-timing-function:cubic-bezier(.16,1,.3,1);animation-fill-mode:backwards;animation-delay:calc(var(--i,0)*70ms)}
+.in-mask{animation-name:in-mask}.in-scale{animation-name:in-scale}.in-focus{animation-name:in-focus}.in-luz{animation-name:in-luz;animation-duration:1.6s}
+}
+@media (max-width:960px){.so-largo{display:none!important}.luz{opacity:.4}}
+@media (max-width:960px) and (max-height:700px){.palco{display:none}}
+@media (max-width:960px){.palco{flex:none!important;max-height:29vh}}@media (min-width:600px) and (max-width:960px){.palco{max-height:44vh}}
+@media (prefers-reduced-motion:reduce){.liq,.liq::before,.liq svg,.campo span,.campo svg{transition:none}.liq:hover,.liq:active{scale:1}}
+@media (prefers-reduced-transparency:reduce){.vidro{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#161616!important}.liq{backdrop-filter:none;-webkit-backdrop-filter:none}}
+</style>
+</helmet>
+<div onPointerMove="{{ brilho }}" style="--cor: {{accent}}; min-height: 100vh; position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: stretch; gap: clamp(20px, 2.5vw, 32px); box-sizing: border-box; padding: clamp(20px, 4vw, 56px); font-family: 'IBM Plex Sans', system-ui, sans-serif; background: #050505; color: #FFFFFF">
+  <div ref="{{ pegarFiltros }}" aria-hidden="true" style="position: absolute; width: 0; height: 0; overflow: hidden"></div>
+  <div aria-hidden="true" class="luz" style="position: absolute; right: -130px; top: 30px; width: 580px; height: 580px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 106, 0, .5), rgba(255, 106, 0, 0) 70%)"></div>
+  <div aria-hidden="true" class="so-largo" style="position: absolute; left: 42%; top: -190px; width: 460px; height: 460px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 106, 0, .38), rgba(255, 106, 0, 0) 70%)"></div>
+  <canvas ref="{{ pegar }}" aria-hidden="true" class="in-luz i1" style="position: absolute; inset: 0; width: 100%; height: 100%"></canvas>
+  <section style="flex: 1 1 480px; min-width: 0; position: relative; display: flex; flex-direction: column; gap: clamp(20px, 2.5vw, 32px)">
+    <div class="in-scale" style="display: flex; align-items: center; gap: 12px">
+      <span style="width: 46px; height: 46px; border-radius: 12px; background: {{accent}}; display: grid; place-items: center; box-shadow: inset 1.5px 1.5px 1px -.5px rgba(255, 255, 255, .8), 0 10px 24px -10px rgba(255, 106, 0, .9)">
+        <svg aria-hidden="true" width="27" height="27" viewBox="0 0 32 32" fill="none" stroke="#0A0A0A" stroke-width="2.6" stroke-linecap="round"><circle cx="16" cy="16" r="8"></circle><circle cx="16" cy="16" r="3"></circle><path d="M16 4v4M16 24v4M4 16h4M24 16h4M7.5 7.5l2.8 2.8M21.7 21.7l2.8 2.8M7.5 24.5l2.8-2.8M21.7 10.3l2.8-2.8"></path></svg>
+      </span>
+      <span style="font-family: 'Barlow Semi Condensed', sans-serif; font-size: 30px; font-weight: 700; letter-spacing: .01em">ProMEC</span>
+    </div>
+    <div ref="{{ pegarPalco }}" aria-hidden="true" class="palco" style="flex: 1 1 auto; min-height: 0; width: 100%; aspect-ratio: 852 / 662"></div>
+  </section>
+  <main style="flex: 1 1 380px; max-width: 480px; min-width: 0; position: relative; display: flex; align-items: center; margin-inline: auto">
+    <form ref="{{ vidro }}" class="vidro in-focus i3" style="width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; padding: clamp(24px, 3vw, 40px); border-radius: 30px; background: linear-gradient(135deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04) 40%, rgba(255, 255, 255, .03) 62%, rgba(255, 255, 255, .11)), rgba(8, 8, 8, .5); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18), inset 1.5px 1.5px 1px -.5px rgba(255, 255, 255, .9), inset -1.5px -1.5px 1px -.5px rgba(255, 255, 255, .45), inset 0 0 30px rgba(255, 255, 255, .06), 0 40px 80px -40px rgba(0, 0, 0, .95)">
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 6px">
+        <h2 class="in-mask i6" style="margin: 0; font-family: 'Barlow Semi Condensed', sans-serif; font-size: clamp(24px, 6.9vw, 36px); line-height: 1.05; font-weight: 700">Bom dia! Vamos entrar?</h2>
+        <p style="margin: 0; font-size: 16px; color: #E5E5E5">Use o e-mail e a senha da empresa.</p>
+      </div>
+      <label class="campo">
+        <input class="linha" id="email" type="email" placeholder=" " autocomplete="username">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
+        <span>E-mail</span>
+      </label>
+      <div style="position: relative">
+        <label class="campo">
+          <input class="linha" id="senha" type="{{tipoSenha}}" placeholder=" " autocomplete="current-password" style="padding-right: 116px">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+          <span>Senha</span>
+        </label>
+        <button type="button" class="liq" onClick="{{ alternar }}" style="position: absolute; right: 8px; top: 8px; height: 44px; min-width: 96px; padding: 0 16px; font-size: 14px">{{rotuloVer}}</button>
+      </div>
+      <button type="button" class="liq liq-cor" style="width: 100%; height: 60px; margin-top: 4px; font-size: 18px">Entrar
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </button>
+    </form>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FF6A00","options":["#FF6A00","#F26A0F","#E85D00","#FF7A1A"]},"fagulhas":{"editor":"boolean","default":true},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { ver: false };
+    this.ps = [];
+    this.alternar = () => this.setState({ ver: !this.state.ver });
+    // O brilho dos botões de vidro acompanha o ponteiro.
+    this.brilho = (e) => {
+      const alvo = e.target && e.target.closest ? e.target.closest('.liq') : null;
+      if (!alvo) return;
+      const b = alvo.getBoundingClientRect(), k = alvo.offsetWidth ? b.width / alvo.offsetWidth : 1;
+      alvo.style.setProperty('--x', ((e.clientX - b.left) / k) + 'px');
+      alvo.style.setProperty('--y', ((e.clientY - b.top) / k) + 'px');
+    };
+    this.pendentes = [];
+    this.pegarFiltros = (el) => {
+      this.filtros = el;
+      if (!el) return;
+      const fila = this.pendentes; this.pendentes = [];
+      fila.forEach((v) => this.lente(v));
+    };
+    this.vidro = (el) => { if (el) this.lente(el); };
+    this.pegar = (el) => {
+      if (this.parar) { this.parar(); this.parar = null; }
+      if (el) this.parar = this.acender(el);
+    };
+    this.pegarPalco = (el) => {
+      this.palco = el;
+      if (el && this.aoPalco) this.aoPalco();
+    };
+  }
+  // Mapa de refração: neutro no meio e, perto da borda, cada ponto puxa a imagem de dentro, como a curva de uma lente.
+  mapa(w, h, raio) {
+    const tela = document.createElement('canvas');
+    tela.width = w; tela.height = h;
+    const ctx = tela.getContext('2d');
+    if (!ctx) return null;
+    const img = ctx.createImageData(w, h), r = Math.min(raio, w / 2, h / 2), BORDA = 20;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const px = x + 0.5 - w / 2, py = y + 0.5 - h / 2;
+      const qx = Math.abs(px) - w / 2 + r, qy = Math.abs(py) - h / 2 + r;
+      const cx = Math.max(qx, 0), cy = Math.max(qy, 0), len = Math.hypot(cx, cy);
+      const fundo = r - len - Math.min(Math.max(qx, qy), 0);
+      const puxa = Math.min(Math.max(1 - fundo / BORDA, 0), 1) ** 2;
+      const nx = len ? cx / len : qx > qy ? 1 : 0, ny = len ? cy / len : qx > qy ? 0 : 1;
+      const i = (y * w + x) * 4;
+      img.data[i] = 128 - Math.sign(px) * nx * puxa * 127;
+      img.data[i + 1] = 128 - Math.sign(py) * ny * puxa * 127;
+      img.data[i + 2] = 128;
+      img.data[i + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    return tela.toDataURL();
+  }
+  // Vidro líquido de verdade: o que passa por trás entorta na borda. Só o Chromium refrata com filtro SVG
+  // no backdrop; os outros navegadores, e as telas estreitas, ficam com o desfoque do CSS.
+  lente(el) {
+    if (!('userAgentData' in navigator) || el.__lente) return;
+    if (!this.filtros) { this.pendentes.push(el); return; }
+    el.__lente = true;
+    const id = 'lente-' + Math.random().toString(36).slice(2, 9);
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
+    svg.innerHTML = '<filter id="' + id + '" filterUnits="userSpaceOnUse" x="0" y="0" color-interpolation-filters="sRGB">'
+      + '<feImage x="0" y="0" preserveAspectRatio="none" result="map"/>'
+      + '<feGaussianBlur in="SourceGraphic" stdDeviation="6" result="soft"/>'
+      + '<feDisplacementMap in="soft" in2="map" scale="56" xChannelSelector="R" yChannelSelector="G"/></filter>';
+    this.filtros.appendChild(svg);
+    const filtro = svg.firstChild, imagem = filtro.firstChild, largo = matchMedia('(min-width: 961px)');
+    const refazer = () => {
+      const w = el.offsetWidth, h = el.offsetHeight;
+      if (!w || !h || !largo.matches) { el.style.backdropFilter = ''; return; }
+      const canto = getComputedStyle(el).borderTopLeftRadius;
+      const url = this.mapa(w, h, (canto.endsWith('%') ? parseFloat(canto) / 100 * Math.min(w, h) : parseFloat(canto)) || 0);
+      if (!url) return;
+      for (const n of [filtro, imagem]) { n.setAttribute('width', w); n.setAttribute('height', h); }
+      imagem.setAttribute('href', url);
+      el.style.backdropFilter = 'url(#' + id + ') saturate(1.8)';
+    };
+    new ResizeObserver(refazer).observe(el);
+    largo.addEventListener('change', refazer);
+  }
+  acender(c) {
+    const g = c.getContext('2d');
+    if (!g) return null;
+    const calmo = matchMedia('(prefers-reduced-motion: reduce)');
+    const raiz = c.parentElement;
+    // Torno em 3D simples, visto em 3/4 por uma câmera fixa: X corre ao longo do barramento
+    // (para a direita e para a frente), Z vem do fundo para o lado do operador e Y sobe.
+    const GR = Math.PI / 180, SA = Math.sin(40 * GR), CA = Math.cos(40 * GR), SB = Math.sin(28 * GR), CB = Math.cos(28 * GR);
+    const P = (X, Y, Z) => [X * CA - Z * SA, (X * SA + Z * CA) * SB - Y * CB];
+    const TS = Math.atan2(-SB, CA * CB);
+    const LX = -140, LY = -304, LW = 852, LH = 662;
+    const AY = 250, AZ = 100, X0 = 690, X1 = 360, R = [34, 27, 20];
+    const CORTE = 7, RECUO = 0.4, VOLTA = 1.4, CHEGA = 0.5, PASSE = CORTE + RECUO + VOLTA + CHEGA;
+    this.t0 = this.t0 || performance.now();
+    let w = 1, h = 1, dpr = 1, quadro = 0, antes = 0, calor = 0, resto = 0;
+
+    const medir = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = Math.max(1, c.clientWidth); h = Math.max(1, c.clientHeight);
+      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    };
+    const lugar = () => {
+      const el = this.palco;
+      if (!el || !el.offsetWidth || !el.offsetHeight) return null;
+      let x = 0, y = 0, n = el;
+      while (n && n !== raiz) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+      const s = Math.min(el.offsetWidth / LW, el.offsetHeight / LH);
+      return { s, x: x + (el.offsetWidth - LW * s) / 2 - LX * s, y: y + (el.offsetHeight - LH * s) / 2 - LY * s };
+    };
+    const rgb = () => {
+      const m = /^#?([0-9a-f]{6})$/i.exec(this.props.accent || '');
+      const n = parseInt(m ? m[1] : 'FF6A00', 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');
+    };
+    // Dois passes de desbaste por peça; no fim do segundo entra uma peça nova.
+    const estado = (t) => {
+      const ciclo = t % (PASSE * 2), passe = ciclo < PASSE ? 1 : 2, u = ciclo - (passe - 1) * PASSE;
+      let x = X0, xc = X1, fora = 0, nova = 0, corta = false;
+      if (u < CORTE) { x = xc = X0 + (X1 - X0) * (u / CORTE); corta = true; }
+      else if (u < CORTE + RECUO) { x = X1; fora = (u - CORTE) / RECUO; }
+      else if (u < CORTE + RECUO + VOLTA) {
+        let k = (u - CORTE - RECUO) / VOLTA; k = k * k * (3 - 2 * k);
+        x = X1 + (X0 - X1) * k; fora = 1; if (passe === 2) nova = k;
+      } else { x = X0; fora = 1 - (u - CORTE - RECUO - VOLTA) / CHEGA; if (passe === 2) nova = 1; }
+      return { x, xc, fora, nova, corta, passe };
+    };
+    const ponta = (e, o) => {
+      const p = P(e.x, AY + 2, AZ + R[e.passe] + 14 * e.fora);
+      return [o.x + p[0] * o.s, o.y + p[1] * o.s];
+    };
+
+    const torno = (t, e, o, cor, brasa) => {
+      const s = o.s, lw = Math.max(1, 0.9 / s), th = t * 7;
+      const acento = 'rgb(' + cor + ')';
+      // A luz do corte: um ponto laranja na ponta da ferramenta, que banha as faces viradas para ele.
+      const L = [e.x, AY + 2, AZ + R[e.passe] + 14 * e.fora];
+      // Materiais: pintura cinza-clara, base grafite, ferro usinado dos carros e aço oxidado do castelo.
+      const CLARO = { c: [160, 164, 170], a: 'rgba(0,0,0,.34)' }, GRAFITE = { c: [70, 74, 79], a: 'rgba(0,0,0,.42)' };
+      const MEDIO = { c: [112, 116, 122], a: 'rgba(0,0,0,.38)' }, USINADO = { c: [184, 189, 195], a: 'rgba(0,0,0,.36)' }, OXIDADO = { c: [40, 42, 45], a: 'rgba(255,255,255,.14)' };
+      const FERRO = ['#484c50', '#9aa0a6', '#585c61', '#1a1c1e'], ACO = ['#5a5e63', '#eef0f2', '#90959b', '#2a2c2f'];
+      const USINADA = ['#6a6e73', '#ffffff', '#c4c8cc', '#5a5e63', '#1e2022'], BRUTA = ['#3c3f43', '#9a9fa5', '#62666b', '#17181a'];
+      const CROMO = '#d4d8dc', SOMBRA = 'rgba(0,0,0,.45)';
+      g.save();
+      g.translate(o.x, o.y); g.scale(s, s);
+      g.lineJoin = 'round'; g.lineCap = 'round'; g.lineWidth = lw;
+
+      const caminho = (pts, fechar) => {
+        g.beginPath();
+        for (let i = 0; i < pts.length; i++) {
+          const p = P(pts[i][0], pts[i][1], pts[i][2]);
+          if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]);
+        }
+        if (fechar) g.closePath();
+      };
+      const face = (pts, fundo, traco) => {
+        caminho(pts, true);
+        if (fundo) { g.fillStyle = fundo; g.fill(); }
+        if (traco) { g.strokeStyle = traco; g.stroke(); }
+      };
+      const risco = (pts, traco) => { caminho(pts, false); g.strokeStyle = traco; g.stroke(); };
+      const tom = (c, k) => 'rgb(' + Math.round(c[0] * k) + ',' + Math.round(c[1] * k) + ',' + Math.round(c[2] * k) + ')';
+      const degrade = (a, b, c0, c1) => {
+        const p = P(a[0], a[1], a[2]), q = P(b[0], b[1], b[2]), gr = g.createLinearGradient(p[0], p[1], q[0], q[1]);
+        gr.addColorStop(0, c0); gr.addColorStop(1, c1);
+        return gr;
+      };
+      // Luz do corte sobre uma face: mais forte no pé da perpendicular e mais fraca quanto mais longe o plano.
+      const banho = (pts, eixo, plano) => {
+        const alt = L[eixo] - plano;
+        if (alt <= 2 || brasa < 0.03) return;
+        const pe = [L[0], L[1], L[2]]; pe[eixo] = plano;
+        const c0 = P(pe[0], pe[1], pe[2]), raio = 2.1 * alt + 40, f = Math.min(1, 5200 / (alt * alt + 900)) * brasa;
+        const gr = g.createRadialGradient(c0[0], c0[1], 0, c0[0], c0[1], raio);
+        gr.addColorStop(0, 'rgba(' + cor + ',' + (0.62 * f) + ')');
+        gr.addColorStop(0.5, 'rgba(' + cor + ',' + (0.22 * f) + ')');
+        gr.addColorStop(1, 'rgba(' + cor + ',0)');
+        caminho(pts, true);
+        g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.fill(); g.globalCompositeOperation = 'source-over';
+      };
+      // De onde a câmera olha só aparecem o topo, a frente e o lado direito de cada bloco.
+      const bloco = (x0, x1, y0, y1, z0, z1, m) => {
+        let pts = [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]];
+        face(pts, degrade(pts[0], pts[2], tom(m.c, 1), tom(m.c, 0.84)), m.a); banho(pts, 1, y1);
+        pts = [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
+        face(pts, degrade(pts[3], pts[0], tom(m.c, 0.66), tom(m.c, 0.42)), m.a); banho(pts, 2, z1);
+        pts = [[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]];
+        face(pts, degrade(pts[3], pts[0], tom(m.c, 0.42), tom(m.c, 0.26)), m.a); banho(pts, 0, x1);
+        risco([[x0, y1, z1], [x1, y1, z1], [x1, y1, z0]], 'rgba(255,255,255,.3)');
+      };
+      const retZ = (x0, x1, y0, y1, z) => [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]];
+      const arcoX = (X, yc, zc, r, a0, a1) => {
+        const pts = [];
+        for (let i = 0; i <= 28; i++) { const a = a0 + (a1 - a0) * i / 28; pts.push([X, yc + r * Math.cos(a), zc + r * Math.sin(a)]); }
+        return pts;
+      };
+      const arcoZ = (xc, yc, Z, r) => {
+        const pts = [];
+        for (let i = 0; i < 24; i++) { const a = 6.2832 * i / 24; pts.push([xc + r * Math.cos(a), yc + r * Math.sin(a), Z]); }
+        return pts;
+      };
+      // Cilindro deitado ao longo de X: lateral com brilho de metal e a tampa do lado da câmera.
+      const cilindro = (xa, xb, yc, zc, r, tons, tampa) => {
+        const m = P((xa + xb) / 2, yc, zc), b = P(0, r * Math.cos(TS), r * Math.sin(TS));
+        const dn = Math.hypot(CA, SA * SB), nx = -SA * SB / dn, ny = CA / dn, hh = b[0] * nx + b[1] * ny;
+        const gr = g.createLinearGradient(m[0] + nx * hh, m[1] + ny * hh, m[0] - nx * hh, m[1] - ny * hh);
+        tons.forEach((cc, i) => gr.addColorStop(i / (tons.length - 1), cc));
+        caminho(arcoX(xa, yc, zc, r, TS, TS + Math.PI).concat(arcoX(xb, yc, zc, r, TS + Math.PI, TS + 2 * Math.PI)), true);
+        g.fillStyle = gr; g.fill(); g.strokeStyle = SOMBRA; g.stroke();
+        face(arcoX(xb, yc, zc, r, 0, 6.2832), tampa, SOMBRA);
+      };
+      const geratriz = (xa, xb, r, a) => [[xa, AY + r * Math.cos(a), AZ + r * Math.sin(a)], [xb, AY + r * Math.cos(a), AZ + r * Math.sin(a)]];
+      const aVista = (a) => Math.cos(a) * SB + Math.sin(a) * CA * CB;
+      const botao = (x, y, z, r) => face(arcoZ(x, y, z, r), acento, SOMBRA);
+
+      // sombra da máquina no piso
+      g.save();
+      g.shadowColor = 'rgba(0,0,0,.95)'; g.shadowBlur = 34 * s * dpr;
+      face([[6, 0, -4], [926, 0, -4], [926, 0, 214], [6, 0, 214]], 'rgba(0,0,0,.8)', null);
+      g.restore();
+
+      // pés, base e cabeçote fixo
+      bloco(20, 230, 0, 92, 10, 190, GRAFITE);
+      face(retZ(38, 212, 14, 78, 190), tom(GRAFITE.c, 0.34), 'rgba(255,255,255,.1)');
+      face(retZ(194, 202, 36, 58, 190), CROMO, null);
+      bloco(230, 730, 0, 92, 44, 156, GRAFITE);
+      bloco(730, 900, 0, 92, 10, 190, GRAFITE);
+      face(retZ(746, 884, 14, 78, 190), tom(GRAFITE.c, 0.34), 'rgba(255,255,255,.1)');
+      face(retZ(754, 762, 36, 58, 190), CROMO, null);
+      bloco(20, 230, 92, 330, 12, 188, CLARO);
+      const ZF = 188;
+      face(retZ(40, 124, 286, 314, ZF), '#0f1011', 'rgba(255,255,255,.3)');
+      face(retZ(40, 124, 286, 291, ZF), acento, null);
+      risco([[50, 305, ZF], [110, 305, ZF]], 'rgba(255,255,255,.85)'); risco([[50, 298, ZF], [90, 298, ZF]], 'rgba(255,255,255,.5)');
+      face(arcoZ(150, 300, ZF, 8), '#141516', 'rgba(255,255,255,.4)');
+      face(arcoZ(174, 300, ZF, 8), '#e9ecef', SOMBRA);
+      face(arcoZ(202, 300, ZF, 12), '#141516', null); botao(202, 300, ZF, 9);
+      for (const [x, y, a] of [[78, 236, 0.75], [150, 236, 2.25]]) {
+        const x2 = x + Math.cos(a) * 32, y2 = y + Math.sin(a) * 32;
+        face(arcoZ(x, y, ZF, 15), '#17181a', 'rgba(255,255,255,.3)');
+        g.lineWidth = 6; risco([[x, y, ZF], [x2, y2, ZF]], CROMO); g.lineWidth = lw;
+        botao(x2, y2, ZF, 7);
+      }
+      face(retZ(38, 212, 110, 182, ZF), tom(CLARO.c, 0.4), SOMBRA);
+      for (const [x, a] of [[72, 0.6], [125, 2.3], [178, 4]]) {
+        face(arcoZ(x, 146, ZF, 17), '#131415', 'rgba(255,255,255,.45)');
+        g.lineWidth = 2.5; risco([[x, 146, ZF], [x + Math.cos(a) * 12, 146 + Math.sin(a) * 12, ZF]], '#f2f4f6'); g.lineWidth = lw;
+      }
+
+      // barramento com as guias retificadas, fuso e vara
+      bloco(230, 905, 92, 150, 30, 170, MEDIO);
+      for (const [za, zb] of [[36, 58], [142, 164]]) {
+        const guia = [[232, 150, za], [903, 150, za], [903, 150, zb], [232, 150, zb]];
+        face(guia, degrade(guia[0], guia[3], '#c2c7cc', '#878c92'), SOMBRA); banho(guia, 1, 150);
+      }
+      face(retZ(232, 903, 112, 126, 170), 'rgba(0,0,0,.32)', null);
+      cilindro(230, 870, 136, 177, 4.5, ACO, '#8d9298');
+      g.beginPath();
+      for (let x = 232 + (t * 34) % 8; x < 866; x += 8) {
+        const p1 = P(x, 140.5, 177), p2 = P(x + 3, 131.5, 177);
+        g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]);
+      }
+      g.strokeStyle = SOMBRA; g.stroke();
+      cilindro(230, 870, 108, 177, 3, ACO, '#8d9298');
+      bloco(868, 890, 98, 146, 168, 186, CLARO);
+
+      // carro: avental com volante, sela e carro transversal
+      const cx = e.x, dz = 14 * e.fora, rc = R[e.passe], giro = cx / 24, vx = cx - 52, vy = 112, vz = 197;
+      bloco(cx - 100, cx + 40, 78, 150, 178, 196, CLARO);
+      g.lineWidth = 6; face(arcoZ(vx, vy, vz, 24), null, CROMO);
+      g.lineWidth = 1; face(arcoZ(vx, vy, vz, 27.5), null, SOMBRA);
+      g.lineWidth = 3;
+      for (let k = 0; k < 3; k++) {
+        const a = giro + k * 2.0944;
+        risco([[vx, vy, vz], [vx + Math.cos(a) * 21, vy + Math.sin(a) * 21, vz]], '#aab0b6');
+      }
+      g.lineWidth = lw;
+      face(arcoZ(vx, vy, vz, 6), '#2a2c2f', 'rgba(255,255,255,.4)');
+      botao(vx + Math.cos(giro) * 24, vy + Math.sin(giro) * 24, vz, 6);
+      face(arcoZ(cx + 14, 128, 197, 9), '#17181a', 'rgba(255,255,255,.3)');
+      g.lineWidth = 5; risco([[cx + 14, 128, 197], [cx + 26, 96, 197]], CROMO); g.lineWidth = lw;
+      botao(cx + 26, 96, 197, 6);
+      bloco(cx - 110, cx + 50, 150, 170, 22, 178, CLARO);
+      bloco(cx - 34, cx + 34, 170, 186, 18 + dz, 196 + dz, USINADO);
+      face(arcoZ(cx, 178, 197 + dz, 7), '#17181a', CROMO);
+      face(arcoZ(cx + 4, 181, 197 + dz, 2.6), acento, null);
+
+      // árvore e placa girando
+      cilindro(230, 244, AY, AZ, 30, FERRO, '#2a2c2f');
+      cilindro(244, 300, AY, AZ, 58, FERRO, '#7f858b');
+      for (let k = 0; k < 6; k++) {
+        const a = th + k * 1.0472, v = aVista(a);
+        if (v > 0) risco(geratriz(247, 297, 58, a), 'rgba(255,255,255,' + (0.08 + 0.34 * v) + ')');
+      }
+      banho(arcoX(300, AY, AZ, 58, 0, 6.2832), 0, 300);
+      face(arcoX(300, AY, AZ, 47, 0, 6.2832), null, 'rgba(0,0,0,.4)');
+      face(arcoX(300, AY, AZ, 26, 0, 6.2832), '#3a3d41', 'rgba(0,0,0,.4)');
+      for (let k = 0; k < 3; k++) {
+        const a = th + k * 2.0944, cy = Math.cos(a), cz = Math.sin(a);
+        const pt = (r, l) => [300, AY + r * cy - l * cz, AZ + r * cz + l * cy];
+        face([pt(20, -9), pt(54, -9), pt(54, 9), pt(20, 9)], '#c0c5ca', 'rgba(0,0,0,.55)');
+        risco([pt(37, -9), pt(37, 9)], 'rgba(0,0,0,.4)');
+      }
+
+      // carro superior, por baixo da peça
+      bloco(cx - 24, cx + 36, 186, 202, 128 + dz, 186 + dz, USINADO);
+
+      // peça girando: bruta à esquerda da ferramenta, usinada à direita
+      const barra = (xa, xb, r, usinada) => {
+        if (xb - xa < 0.5) return;
+        cilindro(xa, xb, AY, AZ, r, usinada ? USINADA : BRUTA, usinada ? '#a8adb3' : '#5c6065');
+        g.lineWidth = 1.4;
+        for (let k = 0; k < 4; k++) {
+          const a = th + k * 1.5708 + (usinada ? 0.5 : 0), v = aVista(a);
+          if (v > 0) risco(geratriz(xa, xb, r, a), (usinada ? 'rgba(255,255,255,' : 'rgba(0,0,0,') + (0.5 * v) + ')');
+        }
+        if (usinada) {
+          g.lineWidth = 1;
+          for (let x = Math.ceil(xa / 12) * 12; x < xb; x += 12) risco(arcoX(x, AY, AZ, r, TS, TS + Math.PI), 'rgba(0,0,0,.1)');
+        }
+        g.lineWidth = lw;
+      };
+      if (e.passe === 1) { barra(300, e.xc, R[0], false); barra(e.xc, 700, R[1], true); }
+      else { barra(300, X1, R[0], false); barra(X1, e.xc, R[1], true); barra(e.xc, 700, R[2], true); }
+      if (e.nova > 0) { g.globalAlpha = e.nova; barra(300, 700, R[0], false); g.globalAlpha = 1; }
+
+      // contraponto: ponta, mangote, base, corpo e volante
+      caminho([[700, AY, AZ]].concat(arcoX(724, AY, AZ, 11, TS, TS + Math.PI)), true);
+      g.fillStyle = '#9aa0a6'; g.fill(); g.strokeStyle = SOMBRA; g.stroke();
+      cilindro(724, 764, AY, AZ, 13, ACO, '#55595e');
+      bloco(742, 880, 150, 164, 36, 164, GRAFITE);
+      bloco(760, 862, 164, 292, 58, 142, CLARO);
+      g.lineWidth = 5; risco([[800, 292, 100], [818, 318, 100]], CROMO); g.lineWidth = lw;
+      botao(818, 318, 100, 7);
+      cilindro(862, 880, AY, AZ, 6, ACO, '#55595e');
+      cilindro(880, 890, AY, AZ, 38, FERRO, '#8d9298');
+      face(arcoX(890, AY, AZ, 30, 0, 6.2832), '#1b1c1e', null);
+      g.lineWidth = 3;
+      for (let k = 0; k < 3; k++) {
+        const a = 0.9 + k * 2.0944;
+        risco([[890, AY, AZ], [890, AY + 30 * Math.cos(a), AZ + 30 * Math.sin(a)]], '#8d9298');
+      }
+      g.lineWidth = lw;
+      face(arcoX(890, AY, AZ, 9, 0, 6.2832), CROMO, SOMBRA);
+      cilindro(890, 908, AY + 30 * Math.cos(0.9), AZ + 30 * Math.sin(0.9), 4.5, [acento, acento], acento);
+
+      // castelo, ferramenta e pastilha
+      const zp = AZ + rc + dz;
+      bloco(cx - 2, cx + 30, 202, 240, 140 + dz, 176 + dz, OXIDADO);
+      bloco(cx, cx + 12, 240, 252, zp + 4, 180 + dz, { c: [128, 132, 138], a: SOMBRA });
+      g.lineWidth = Math.max(1.2, 0.8 / s);
+      face([[cx, 252.5, zp], [cx + 12, 252.5, zp + 5], [cx + 12, 252.5, zp + 16], [cx, 252.5, zp + 13]], acento, 'rgba(255,255,255,.9)');
+      g.restore();
+    };
+
+    const passo = (e, o, k) => {
+      const f = 0.3 + 0.86 * o.s, piso = o.y + (LY + LH) * o.s;
+      if (e.corta && this.props.fagulhas !== false) {
+        const de = ponta(e, o);
+        resto += 3 * k;
+        while (resto >= 1 && this.ps.length < 160) {
+          resto -= 1;
+          const a = Math.random() < 0.78 ? -(0.06 + Math.random() * 0.36) * Math.PI : (0.02 + Math.random() * 0.16) * Math.PI;
+          const v = (5 + Math.random() * 9) * f;
+          this.ps.push({ x: de[0], y: de[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, fim: 40 + Math.random() * 70, g: 0.17 * f, clara: Math.random() > 0.7 });
+        }
+        if (resto > 4) resto = 0;
+      }
+      this.ps = this.ps.filter((p) => p.t < p.fim && p.y < piso);
+      for (const p of this.ps) { p.x += p.vx * k; p.y += p.vy * k; p.vy += p.g * k; p.vx *= 0.992; p.t += k; }
+    };
+
+    const pintar = (t, e, o) => {
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      g.clearRect(0, 0, w, h);
+      if (!o) return;
+      const cor = rgb(), de = ponta(e, o), px = de[0], py = de[1], raio = 560 * o.s;
+      const brasa = calor * (0.88 + 0.12 * Math.sin(t * 37) * Math.sin(t * 13.7));
+      const cl = g.createRadialGradient(px, py, 0, px, py, raio);
+      cl.addColorStop(0, 'rgba(' + cor + ',' + (0.2 + 0.4 * brasa) + ')');
+      cl.addColorStop(0.45, 'rgba(' + cor + ',' + (0.07 + 0.11 * brasa) + ')');
+      cl.addColorStop(1, 'rgba(' + cor + ',0)');
+      g.fillStyle = cl; g.fillRect(px - raio, py - raio, raio * 2, raio * 2);
+      // poça de luz no piso, embaixo do corte
+      const ch = P(e.x, 0, 150), poca = 380 * o.s;
+      g.save();
+      g.translate(o.x + ch[0] * o.s, o.y + ch[1] * o.s); g.scale(1, SB);
+      const pl = g.createRadialGradient(0, 0, 0, 0, 0, poca);
+      pl.addColorStop(0, 'rgba(' + cor + ',' + (0.14 + 0.3 * brasa) + ')');
+      pl.addColorStop(1, 'rgba(' + cor + ',0)');
+      g.fillStyle = pl; g.fillRect(-poca, -poca, poca * 2, poca * 2);
+      g.restore();
+      torno(t, e, o, cor, brasa);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.globalCompositeOperation = 'lighter';
+      if (brasa > 0.02) {
+        const r2 = 46 * o.s + 6, q = g.createRadialGradient(px, py, 0, px, py, r2);
+        q.addColorStop(0, 'rgba(255,244,224,' + (0.95 * brasa) + ')');
+        q.addColorStop(0.3, 'rgba(255,150,50,' + (0.55 * brasa) + ')');
+        q.addColorStop(1, 'rgba(255,106,0,0)');
+        g.fillStyle = q; g.fillRect(px - r2, py - r2, r2 * 2, r2 * 2);
+      }
+      const fino = Math.min(1, 0.5 + 0.62 * o.s);
+      g.lineCap = 'round';
+      for (const p of this.ps) {
+        const k = Math.max(0, 1 - p.t / p.fim);
+        g.strokeStyle = p.clara ? 'rgba(255,238,214,' + k + ')' : 'rgba(255,' + Math.round(84 + 80 * k) + ',0,' + k + ')';
+        g.lineWidth = (1 + 1.8 * k) * fino;
+        g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * 2.4, p.y - p.vy * 2.4); g.stroke();
+      }
+      g.globalCompositeOperation = 'source-over';
+    };
+
+    const rodar = (agora) => {
+      const o = lugar(), t = (agora - this.t0) / 1000, k = Math.min(Math.max((agora - antes) / 16.67, 0.2), 3);
+      antes = agora;
+      const e = estado(Math.max(0, t));
+      calor += ((e.corta ? 1 : 0) - calor) * Math.min(1, 0.14 * k);
+      if (o) passo(e, o, k); else this.ps = [];
+      pintar(t, e, o);
+      quadro = requestAnimationFrame(rodar);
+    };
+    const parado = () => {
+      const o = lugar(), e = estado(3.2);
+      calor = 1; this.ps = [];
+      if (o) for (let i = 0; i < 70; i++) passo(e, o, 1);
+      pintar(3.2, e, o);
+    };
+    const ligar = () => {
+      cancelAnimationFrame(quadro);
+      medir();
+      if (calmo.matches) { parado(); return; }
+      antes = performance.now();
+      quadro = requestAnimationFrame(rodar);
+    };
+    const obs = new ResizeObserver(ligar);
+    obs.observe(c);
+    this.aoPalco = () => { if (this.palco) obs.observe(this.palco); };
+    this.aoPalco();
+    calmo.addEventListener('change', ligar);
+    ligar();
+    return () => { cancelAnimationFrame(quadro); obs.disconnect(); calmo.removeEventListener('change', ligar); this.aoPalco = null; };
+  }
+  renderVals() {
+    return {
+      accent: this.props.accent ?? '#FF6A00',
+      tipoSenha: this.state.ver ? 'text' : 'password',
+      rotuloVer: this.state.ver ? 'Esconder' : 'Mostrar',
+      alternar: this.alternar,
+      brilho: this.brilho,
+      pegar: this.pegar,
+      pegarPalco: this.pegarPalco,
+      pegarFiltros: this.pegarFiltros,
+      vidro: this.vidro
+    };
+  }
+}
+</script>
+</body>
+</html>

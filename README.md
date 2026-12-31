@@ -8,8 +8,8 @@ ERP para oficinas mecânicas, usinagem e caldeiraria, com o preço de cada orça
 | --- | --- |
 | `packages/motor` | Motor de custos e precificação (`@promec/motor`): funções puras em TypeScript com `decimal.js`, sem banco nem framework, usadas pelo backend e pelo frontend. Reproduz a planilha de referência ao centavo |
 | `apps/api` | Backend NestJS 11 + Prisma 6 + PostgreSQL 16 (`@promec/api`), contrato em `docs/API.md` |
-| `apps/web` | Frontend React 18 + Vite + Tailwind (`@promec/web`) na identidade Aço & Fagulha; recalcula o orçamento ao vivo com o mesmo motor |
-| `docs/` | Especificação, prompt de design, tokens visuais e diagramas |
+| `apps/web` | Frontend React 18 + Vite + Tailwind (`@promec/web`) em laranja, preto e branco, instalável como aplicativo (PWA); recalcula o orçamento ao vivo com o mesmo motor |
+| `docs/` | Especificação, regras de identidade, tokens visuais, manuais do usuário e diagramas |
 
 ## Rodando localmente
 
@@ -39,9 +39,41 @@ Para voltar os dados de demonstração ao estado original, rode o seed de novo (
 ## Testes
 
 ```bash
-npm test                                        # motor, API (unitários) e web
-npm run test:e2e -w @promec/api                 # API contra o banco local
+npm test                                        # motor, API (unitários) e web (componentes, contraste dos tokens, menu)
+npm run test:e2e                                # API contra o banco local, um arquivo por módulo
+npm run test:tela                               # telas no navegador (Playwright) e aplicativo instalável
+npm run test:tudo                               # os três acima, em sequência
 ```
+
+**Testes de API** (`apps/api/test/*.e2e-spec.ts`): cada rota de `docs/API.md` é chamada com sucesso, sem login (401), sem permissão (403), com dados inválidos (400) e por outra empresa. Cada arquivo cria as próprias empresas de teste e apaga no fim; precisam só do banco no ar (`npm run db:up`).
+
+**Testes de tela** (`apps/web/tela/`): precisam do banco no ar. O Playwright sobe a API e o front se não estiverem rodando, usa o Chrome instalado na máquina e cria uma empresa só de teste (`apps/api/prisma/seed-tela.ts`), sem tocar na de demonstração.
+
+| Arquivo | O que confere |
+| --- | --- |
+| `fumaca.spec.ts` | As 47 telas abrem sem erro, têm título, não rolam para o lado e não cortam texto, em 375, 768, 1024 e 1440 px |
+| `acessibilidade.spec.ts` | Verificação automática (axe, WCAG 2.2 A e AA) de todas as telas nos temas claro, escuro e alto contraste |
+| `fluxos.spec.ts` | Os caminhos principais de ponta a ponta: entrar, orçar e gerar OS, apontar no Modo Operador, baixar um título |
+| `pwa.spec.ts` | Manifesto, service worker, abertura sem conexão e fontes locais, contra a versão de produção |
+
+```bash
+cd apps/web && npx playwright test fumaca --project=celular    # só a fumaça, só no celular
+node apps/web/tela/resumo.mjs --alvos                          # resumo do que a fumaça mediu (cortes e alvos de toque)
+npm run manual:telas                                           # regrava as imagens de docs/manual/img
+```
+
+A fumaça deixa uma imagem de cada tela em `apps/web/test-results/telas/<tamanho>/`.
+
+## Aplicativo instalável (PWA)
+
+O front é um PWA: no navegador, o menu do usuário oferece **Instalar aplicativo**; no iPhone, **Compartilhar** e **Adicionar à Tela de Início**.
+
+- O manifesto e o service worker só existem na versão de produção (`npm run web` ou `npm run build -w @promec/web`). Em `npm run dev:web` não há service worker, para não atrapalhar o desenvolvimento.
+- O service worker guarda só a casca do aplicativo (telas, estilos, fontes e ícones). Nenhuma resposta de `/api` fica guardada: preço, custo e saldo vêm sempre do servidor.
+- Sem rede, a tela continua aberta e avisa **Sem conexão**. Versão nova pede confirmação em **Atualizar**.
+- Fontes servidas pelo próprio aplicativo (`@fontsource`), sem depender de serviço externo.
+- Em produção o PWA exige HTTPS (em `localhost` funciona sem).
+- Ícones: `npm run icones -w @promec/web` regrava `apps/web/public/icones/` e o `favicon.svg` a partir de um só desenho.
 
 ## Documentação
 
@@ -51,7 +83,10 @@ npm run test:e2e -w @promec/api                 # API contra o banco local
 | `docs/PROMPT-CLAUDE-DESIGN.md` | Prompt autossuficiente para gerar o front-end no Claude Design, alinhado à SPEC |
 | `docs/diagramas/` | Mapa de módulos, estados da OS e roadmap (PNG) |
 | `docs/API.md` | Contrato da API da fase 1 |
-| `docs/design/` | Tokens da identidade Aço & Fagulha (`promec-tokens.css`), preset do Tailwind (`tailwind.promec.js`) e telas do protótipo aprovado (`prototipo/`) |
+| `docs/design/IDENTIDADE.md` | Regras da identidade (laranja, preto e branco): cores e papéis, tokens, letra, toque, componentes e a lista de conferência de cada tela |
+| `docs/design/` | Tokens (`promec-tokens.css`), preset do Tailwind (`tailwind.promec.js`) e as pranchas aprovadas (`identidade/`) |
+| `docs/manual/` | Manuais do usuário, por área, em passo a passo |
+| `docs/DEPLOY.md` | Publicação em produção: contêineres, primeira instalação, atualização, cópia do banco e como voltar atrás |
 | `docs/referencia/` | Planilha de precificação original (fica fora do Git) |
 
 Decisões fixas: sem emissão fiscal (Financeiro = contas a pagar, contas a receber e fluxo de caixa; impostos só como % na precificação); custo-hora versionado por competência; Centro de Trabalho como abstração única.

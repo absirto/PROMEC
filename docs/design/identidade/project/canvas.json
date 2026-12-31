@@ -1,0 +1,64 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Login.dc.html": {
+      "h": 1024,
+      "handmade": true,
+      "title": "Login: torno, fagulhas e vidro líquido",
+      "w": 1440,
+      "x": 0,
+      "y": 0,
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Login-Celular.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 1540,
+      "y": 0,
+      "title": "Login no celular",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Painel.dc.html": {
+      "x": 0,
+      "y": 1144,
+      "w": 1440,
+      "h": 1561,
+      "title": "Painel: menu preto, área clara e ação em laranja",
+      "expand": "fill"
+    },
+    "Painel-Celular.dc.html": {
+      "x": 1540,
+      "y": 1144,
+      "w": 390,
+      "h": 3239,
+      "title": "Painel no celular",
+      "expand": "fill"
+    },
+    "Fundamentos.dc.html": {
+      "x": 2010,
+      "y": 0,
+      "w": 1440,
+      "h": 2451,
+      "title": "Fundamentos: cores, letras e componentes"
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-31T14:35:28.469Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {},
+  "notes": {},
+  "order": [
+    "Login.dc.html",
+    "Login-Celular.dc.html",
+    "Painel.dc.html",
+    "Painel-Celular.dc.html",
+    "Fundamentos.dc.html"
+  ],
+  "pages": [],
+  "title": "ProMEC: nova identidade e login"
+}

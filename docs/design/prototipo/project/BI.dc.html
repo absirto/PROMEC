@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>ProMEC · BI</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#9A3A06}a:hover{color:#6E2804}
+.pm{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:1.5;color:#1E1B16;-webkit-font-smoothing:antialiased;--s2:#FBF8F3;--s3:#F1ECE4;--bd:#E2DACD;--bd2:#CFC4B3;--t2:#4E473D;--t3:#6E6557;--p:#E35D14;--pf:#B8460A;--ps:#FDE8DA;--pt:#9A3A06;--sh1:0 1px 2px rgba(40,30,15,.06),0 4px 14px rgba(40,30,15,.06)}
+.pm *{box-sizing:border-box}
+.disp{font-family:'Barlow Semi Condensed','IBM Plex Sans',sans-serif}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.stage{background-color:#F2EEE7;background-image:linear-gradient(rgba(60,45,25,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,45,25,.06) 1px,transparent 1px);background-size:24px 24px}
+.lg{position:relative;background:rgba(255,255,255,.62);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 14px 36px rgba(40,30,15,.14)}
+.side{position:relative;background:linear-gradient(180deg,rgba(35,92,143,.9),rgba(21,57,90,.94));backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 16px 40px rgba(15,35,60,.28)}
+.lg::before,.side::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(155deg,rgba(255,255,255,.45),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 75%,rgba(255,255,255,.14));mix-blend-mode:soft-light}
+.card{background:#fff;border:1px solid var(--bd);border-radius:22px;box-shadow:var(--sh1)}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bdg{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap;line-height:1}
+.b-ok{color:#0F7A55;background:#DDF3E9}.b-wa{color:#8A5300;background:#FCEFC7}.b-bad{color:#C0352B;background:#FBE2DF}.b-neu{color:#6B6458;background:#ECE7DF}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;font:600 14px/1 'IBM Plex Sans',sans-serif;border:1px solid var(--bd2);background:#fff;color:#1E1B16;cursor:pointer;white-space:nowrap}
+.btn-sm{height:34px;font-size:13px;padding:0 14px}
+.ib{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#C7D5E4;cursor:pointer}
+.tab{all:unset;box-sizing:border-box;height:44px;padding:0 18px;border-radius:999px;font-size:14.5px;font-weight:500;color:var(--t2);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.tab.on{color:#fff}
+.btn:focus-visible,.ib:focus-visible,.tab:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+.h3{margin:0;font-size:17px;font-weight:600}
+.sub{font-size:13px;color:var(--t3)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.rv{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.grow{transform-origin:left;animation:grow .8s cubic-bezier(.2,.8,.2,1) both .1s}
+@keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.gy{transform-box:fill-box;transform-origin:bottom;animation:growY .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes draw{from{stroke-dashoffset:1500}to{stroke-dashoffset:0}}
+.draw{stroke-dasharray:1500;animation:draw 1.4s cubic-bezier(.2,.8,.2,1) both .2s}
+@media (prefers-reduced-motion:reduce){.rv,.grow,.gy,.draw{animation:none}}
+</style>
+</helmet>
+<div class="pm stage" style="min-height: 100vh; display: flex; flex-wrap: wrap; align-items: flex-start;">
+
+<div style="flex: 0 0 92px; padding: 12px 0 12px 12px;">
+<nav class="side" aria-label="Navegação principal (recolhida)" style="border-radius: 26px; min-height: calc(100vh - 24px); padding: 14px 0; display: flex; flex-direction: column; align-items: center; gap: 4px;">
+<div style="width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #E35D14; color: #fff; margin-bottom: 14px;"><svg class="i" viewBox="0 0 24 24" style="width: 22px; height: 22px;" aria-hidden="true"><path d="{{logoGear}}"/><circle cx="12" cy="12" r="3"/></svg></div>
+<sc-for list="{{rail}}" as="r" hint-placeholder-count="9"><a href="#" class="ib" aria-label="{{r.label}}" title="{{r.label}}" aria-current="{{r.cur}}" style="background: {{r.bg}}; color: {{r.fg}};"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{r.icon}}"/></svg></a></sc-for>
+</nav>
+</div>
+
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column;">
+<header class="lg" style="position: sticky; top: 12px; z-index: 5; margin: 12px clamp(12px, 2vw, 20px) 0; border-radius: 999px; padding: 6px 8px 6px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+<span style="flex: 1 1 200px; font-size: 13.5px; font-weight: 600;">BI · Painéis</span>
+<span class="bdg b-neu" style="height: 34px; padding: 0 14px;">Últimos 6 meses</span>
+<button type="button" class="btn btn-sm"><svg class="i" viewBox="0 0 24 24" style="width: 16px; height: 16px;" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Exportar</button>
+</header>
+
+<main style="padding: 20px clamp(12px, 2vw, 20px) 72px; display: flex; flex-direction: column; gap: 18px; max-width: 1280px; width: 100%;">
+
+<div class="rv" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px;">
+<div style="display: flex; flex-direction: column; gap: 4px;"><h1 class="disp" style="margin: 0; font-size: 46px; font-weight: 700; line-height: 1;">{{P.title}}</h1><span style="font-size: 15.5px; color: var(--t2);">{{P.lead}}</span></div>
+<div role="tablist" aria-label="Painéis" style="display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: var(--s3); flex-wrap: wrap;">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="5"><button type="button" role="tab" aria-selected="{{t.sel}}" class="tab {{t.cls}}" onClick="{{t.pick}}" style="background: {{t.bg}};">{{t.label}}</button></sc-for>
+</div>
+</div>
+
+<div class="rv" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+<sc-for list="{{P.kpis}}" as="k" hint-placeholder-count="4">
+<div class="card" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 2px; border-top: 4px solid {{P.c}};"><span style="font-size: 13px; color: var(--t2);">{{k.l}}</span><span class="mono" style="font-size: 30px; font-weight: 700; letter-spacing: -.02em;">{{k.v}}</span><span style="font-size: 12.5px; color: {{k.dc}}; font-weight: 600;">{{k.d}}</span></div>
+</sc-for>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 18px;">
+<section class="card rv" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 12px;" aria-label="{{P.c1t}}">
+<div style="display: flex; flex-direction: column;"><h2 class="h3">{{P.c1t}}</h2><span class="sub">{{P.c1s}}</span></div>
+<svg viewBox="0 0 520 220" role="img" aria-label="{{P.c1a}}" style="width: 100%; height: auto;">
+<line x1="40" x2="510" y1="190" y2="190" stroke="#CFC4B3"/><line x1="40" x2="510" y1="110" y2="110" stroke="#E2DACD"/><line x1="40" x2="510" y1="30" y2="30" stroke="#E2DACD"/>
+<text x="0" y="194" font-family="IBM Plex Mono" font-size="10" fill="#6E6557">{{P.y0}}</text><text x="0" y="114" font-family="IBM Plex Mono" font-size="10" fill="#6E6557">{{P.y1}}</text><text x="0" y="34" font-family="IBM Plex Mono" font-size="10" fill="#6E6557">{{P.y2}}</text>
+<sc-for list="{{P.bars}}" as="b" hint-placeholder-count="6"><rect class="gy" x="{{b.x}}" y="{{b.y}}" width="44" height="{{b.h}}" rx="6" fill="{{b.c}}"/><text x="{{b.xm}}" y="210" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6E6557">{{b.l}}</text><text x="{{b.xm}}" y="{{b.yt}}" text-anchor="middle" font-family="IBM Plex Mono" font-size="10.5" font-weight="600" fill="#1E1B16">{{b.t}}</text></sc-for>
+<polyline class="draw" points="{{P.line}}" fill="none" stroke="#E35D14" stroke-width="3" stroke-linejoin="round"/>
+</svg>
+<span style="display: flex; gap: 14px; font-size: 12.5px; color: var(--t2);"><span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 12px; height: 12px; border-radius: 3px; background: {{P.c}};"></span>{{P.lb}}</span><span style="display: inline-flex; align-items: center; gap: 6px;"><span style="width: 14px; height: 3px; background: #E35D14;"></span>{{P.ll}}</span></span>
+</section>
+
+<section class="card rv" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 12px;" aria-label="{{P.c2t}}">
+<div style="display: flex; flex-direction: column;"><h2 class="h3">{{P.c2t}}</h2><span class="sub">{{P.c2s}}</span></div>
+<sc-for list="{{P.rank}}" as="r" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 80px; gap: 12px; align-items: center; font-size: 14px;">
+<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{r.n}}</span>
+<span style="height: 14px; border-radius: 99px; background: var(--s3); overflow: hidden;"><span class="grow" style="display: block; height: 100%; width: {{r.w}}; border-radius: 99px; background: {{r.c}};"></span></span>
+<span class="mono" style="text-align: right; font-weight: 700;">{{r.v}}</span>
+</div>
+</sc-for>
+</section>
+</div>
+
+<section class="card rv" style="padding: 18px 22px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; background: {{P.insBg}}; border-color: transparent;">
+<span style="width: 44px; height: 44px; border-radius: 14px; background: {{P.c}}; color: #fff; display: grid; place-items: center; flex: none;"><svg class="i" viewBox="0 0 24 24" style="width: 22px; height: 22px;" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2Z"/></svg></span>
+<span style="flex: 1 1 400px; font-size: 15.5px;">{{P.ins}}</span>
+<a href="{{P.insHref}}" class="btn btn-sm">{{P.insCta}}</a>
+</section>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1800}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { tab: 'ges' };
+  }
+  gear(cx, cy, R, n, h) {
+    const st = 2 * Math.PI / n;
+    let d = '';
+    for (let k = 0; k < n; k++) {
+      const a = k * st;
+      [[R - h, a], [R, a + st * 0.18], [R, a + st * 0.42], [R - h, a + st * 0.6]].forEach((q, j) => {
+        d += (k === 0 && j === 0 ? 'M' : 'L') + (cx + q[0] * Math.cos(q[1])).toFixed(1) + ' ' + (cy + q[0] * Math.sin(q[1])).toFixed(1);
+      });
+    }
+    return d + 'Z';
+  }
+  build(d) {
+    const max = d.max;
+    const Y = (v) => 190 - v / max * 160;
+    const bars = d.bars.map((b, i) => { const x = 60 + i * 76; return { x, xm: x + 22, y: Y(b[1]).toFixed(1), h: (190 - Y(b[1])).toFixed(1), yt: (Y(b[1]) - 6).toFixed(1), l: b[0], t: b[2], c: b[3] || d.c }; });
+    const line = d.line.map((v, i) => (82 + i * 76) + ',' + Y(v).toFixed(1)).join(' ');
+    const rmax = Math.max.apply(null, d.rank.map((r) => r[1]));
+    const rank = d.rank.map((r) => ({ n: r[0], v: r[2], w: (r[1] / rmax * 100).toFixed(1) + '%', c: r[3] || d.c }));
+    return Object.assign({}, d, { bars, line, rank, kpis: d.kpis.map((k) => ({ l: k[0], v: k[1], d: k[2], dc: k[3] })) });
+  }
+  renderVals() {
+    const st = this.state;
+    const G = '#0F7A55', R = '#C0352B', A = '#8A5300';
+    const D = {
+      ges: { title: 'Gestão', lead: 'Receita, margem e ponto de equilíbrio mês a mês.', c: '#1D4E7A', insBg: '#E3EDF7',
+        kpis: [['Receita 6 meses', 'R$ 812 mil', '+9,4% sobre o semestre anterior', G], ['Margem real média', '20,3%', 'alvo 20,0%', G], ['Meses acima do equilíbrio', '6 de 6', 'menor folga em julho', G], ['Custo da não-qualidade', '0,9%', 'da receita', A]],
+        max: 160, y0: '0', y1: '80 mil', y2: '160 mil', bars: [['mai', 118, '118'], ['jun', 126, '126'], ['jul', 112, '112'], ['ago', 139, '139'], ['set', 141, '141'], ['out', 149, '149']], line: [104, 107, 109, 111, 113, 115],
+        lb: 'Receita (R$ mil)', ll: 'Ponto de equilíbrio', c1t: 'Receita × ponto de equilíbrio', c1s: 'O equilíbrio sobe junto com o custo fixo e o custo-hora', c1a: 'Receita entre 112 e 149 mil, sempre acima do ponto de equilíbrio, que subiu de 104 para 115 mil',
+        c2t: 'Margem de contribuição por segmento', c2s: 'Outubro', rank: [['Oficina', 31.6, '31,6%', G], ['Usinagem', 27.4, '27,4%', G], ['Caldeiraria', 13.9, '13,9%', R]],
+        ins: 'A margem da caldeiraria caiu três meses seguidos. O gás e o arame subiram 6% e a hora de solda ainda usa a tabela de agosto.', insHref: 'Tabela-Custos.dc.html', insCta: 'Abrir Tabela de Custos' },
+      orc: { title: 'Orçamentos', lead: 'Quanto vira venda, por que se perde e quem orça com mais precisão.', c: '#B8460A', insBg: '#FDE8DA',
+        kpis: [['Taxa de conversão', '64%', '+6 pontos no trimestre', G], ['Tempo até aprovar', '3,2 dias', 'portal cortou pela metade', G], ['Desconto médio', '4,1%', 'limite 10%', G], ['Expirados no mês', '5', 'sem follow-up', A]],
+        max: 50, y0: '0', y1: '25', y2: '50', bars: [['enviados', 42, '42', '#B8460A'], ['negociação', 28, '28', '#E35D14'], ['aprovados', 27, '27', '#F08A3E'], ['viraram OS', 26, '26', '#0F9D76']], line: [],
+        lb: 'Orçamentos em outubro', ll: '', c1t: 'Do envio até virar OS', c1s: 'Funil de outubro', c1a: '42 enviados, 28 em negociação, 27 aprovados, 26 viraram OS',
+        c2t: 'Por que perdemos', c2s: 'Motivo informado na recusa · 6 meses', rank: [['Preço', 41, '41%', R], ['Prazo de entrega', 23, '23%', A], ['Cliente desistiu', 18, '18%'], ['Concorrente tinha estoque', 12, '12%'], ['Outro', 6, '6%']],
+        ins: 'Os orçamentos do Paulo têm desvio médio de +4,2% nas horas de setup. Atualizar 3 tempos do catálogo deve trazer esse número para perto de zero.', insHref: 'Operacoes-Lista.dc.html', insCta: 'Ver operações a revisar' },
+      pro: { title: 'Produção', lead: 'Horas aproveitadas, refugo e onde o real foge do orçado.', c: '#5B3FB5', insBg: '#ECE6FB',
+        kpis: [['Horas apontadas', '612 h', 'de 825 h reais', G], ['Aproveitamento', '74,2%', 'meta 75%', A], ['Refugo', '0,8%', 'das peças', G], ['OS no prazo', '91%', '2 atrasadas agora', A]],
+        max: 100, y0: '0%', y1: '50%', y2: '100%', bars: [['S37', 76, '76%'], ['S38', 79, '79%'], ['S39', 73, '73%'], ['S40', 71, '71%'], ['S41', 74, '74%'], ['S42', 72, '72%']], line: [75, 75, 75, 75, 75, 75],
+        lb: 'Aproveitamento semanal', ll: 'Meta de eficiência', c1t: 'Aproveitamento das horas', c1s: 'Horas apontadas ÷ horas reais disponíveis', c1a: 'Aproveitamento semanal entre 71% e 79%, meta de 75%',
+        c2t: 'Onde o real mais passa do orçado', c2s: 'Desvio médio de horas por operação · 6 meses', rank: [['Setup do torno (buchas)', 13, '+13%', R], ['Solda de estruturas', 9, '+9%', A], ['Fresar rasgo de chaveta', 6, '+6%', A], ['Revisão de motos', 2, '+2%', G], ['Faceamento', 1, '+1%', G]],
+        ins: 'As pausas por “ajuste de ferramenta” somaram 14 h no mês, quase todas no torno. Um jogo extra de castanhas para Ø25 deve pagar a si mesmo em 2 meses.', insHref: 'Modo-Operador.dc.html', insCta: 'Ver apontamentos' },
+      com: { title: 'Comercial', lead: 'Quem compra, quanto e com que margem.', c: '#0F9D76', insBg: '#DDF3E9',
+        kpis: [['Clientes ativos', '128', '7 novos no mês', G], ['Ticket médio', 'R$ 4.790', '+8% no semestre', G], ['Clientes da curva A', '9', 'fazem 62% da receita', A], ['Portal usado', '71%', 'dos aceites', G]],
+        max: 100, y0: '0', y1: '50 mil', y2: '100 mil', bars: [['Usinagem', 92.4, '92 mil'], ['Oficina', 31.8, '32 mil'], ['Caldeiraria', 24.4, '24 mil']], line: [],
+        lb: 'Receita de outubro por segmento', ll: '', c1t: 'Receita por segmento', c1s: 'Outubro', c1a: 'Usinagem 92 mil, oficina 32 mil, caldeiraria 24 mil',
+        c2t: 'Maiores clientes', c2s: 'Receita dos últimos 6 meses', rank: [['Metalúrgica Vale', 186, 'R$ 186 mil'], ['Agro Pampa', 141, 'R$ 141 mil'], ['Estruturas Sul', 98, 'R$ 98 mil'], ['Hidráulica Norte', 62, 'R$ 62 mil'], ['Rio Negro', 41, 'R$ 41 mil', R]],
+        ins: 'A Metalúrgica Vale responde por 23% da receita. Vale oferecer um contrato de manutenção para os 9 equipamentos dela que vocês já têm cadastrados.', insHref: 'Ativos-Lista.dc.html', insCta: 'Ver ativos do cliente' },
+      cus: { title: 'Custos', lead: 'Como o custo-hora evolui e onde ele foge do tabelado.', c: '#E35D14', insBg: '#FDE8DA',
+        kpis: [['Custo-hora médio', 'R$ 103,90', '+2,7% no rascunho de nov.', A], ['Custo fixo do mês', 'R$ 22.000', 'estável há 3 meses', G], ['Recalibrações pendentes', '4', 'aguardando a gestora', A], ['Energia sem cadastro', '3 máquinas', 'custo-hora subestimado', R]],
+        max: 140, y0: '0', y1: '70', y2: '140', bars: [['mai', 108.9, '108,9', '#1D6FB8'], ['jun', 110.2, '110,2', '#1D6FB8'], ['jul', 112.4, '112,4', '#1D6FB8'], ['ago', 114.05, '114,1', '#1D6FB8'], ['set', 115.9, '115,9', '#1D6FB8'], ['out', 117.78, '117,8', '#1D6FB8']], line: [112, 115, 117, 119, 121, 124],
+        lb: 'Torno CNC · tabelado (R$/h)', ll: 'Torno CNC · efetivo (R$/h)', c1t: 'Tabelado × efetivo · Torno CNC', c1s: 'O efetivo acima do tabelado mostra hora parada', c1a: 'Custo-hora tabelado do torno subiu de 108,9 para 117,8; efetivo de 112 para 124',
+        c2t: 'Custo-hora cheio por máquina', c2s: 'Tabela 2026-10', rank: [['Centro de usinagem 02', 179.62, '179,62', R], ['Fresa CNC 01', 131.05, '131,05'], ['Torno CNC de entrada', 117.78, '117,78'], ['Célula de solda MIG 01', 94.12, '94,12'], ['Box 3 (elevador)', 86.4, '86,40']],
+        ins: 'O efetivo do torno está 5,3% acima do tabelado há 3 meses. Ajustar a eficiência de 75% para 71% deixa o orçamento honesto com o que acontece no chão.', insHref: 'CentrosTrabalho-Form.dc.html', insCta: 'Recalibrar o torno' }
+    };
+    const P = this.build(D[st.tab]);
+    const tabs = [['ges', 'Gestão'], ['orc', 'Orçamentos'], ['pro', 'Produção'], ['com', 'Comercial'], ['cus', 'Custos']].map((t) => ({ label: t[1], cls: st.tab === t[0] ? 'on' : '', sel: st.tab === t[0] ? 'true' : 'false', bg: st.tab === t[0] ? D[t[0]].c : 'transparent', pick: () => this.setState({ tab: t[0] }) }));
+    const rail = [
+      ['Painel', 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z'], ['Comercial', 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7ZM14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8'],
+      ['Operação', 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z'], ['Custos', 'M12 2 2 7l10 5 10-5-10-5ZM2 17l10 5 10-5M2 12l10 5 10-5'],
+      ['Suprimentos', 'm7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16ZM3.3 7l8.7 5 8.7-5M12 22V12'], ['Financeiro', 'M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4'],
+      ['BI', 'M3 3v18h18M18 17V9M13 17V5M8 17v-3', true], ['Cadastros', 'M3 5a9 3 0 1 0 18 0 9 3 0 1 0-18 0M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0'],
+      ['Configurações', 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6']
+    ].map((r) => ({ label: r[0], icon: r[1], cur: r[2] ? 'page' : 'false', bg: r[2] ? '#FFFFFF' : 'transparent', fg: r[2] ? '#15395A' : '#C7D5E4' }));
+    return { P, tabs, rail, logoGear: this.gear(12, 12, 10, 8, 2.5) };
+  }
+}
+</script>
+</body>
+</html>
