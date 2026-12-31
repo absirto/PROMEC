@@ -75,7 +75,7 @@ Contrato entre `apps/api` (NestJS) e `apps/web` (React). Base: `/api/v1`. JSON e
 
 | Método | Rota | Observação |
 | --- | --- | --- |
-| GET | `/tabelas-custos` | `[{ id, competencia, versao, status, desatualizada, publicadaEm, criadaEm, resumo: { custoFixo, centros, cheioMedio, bloqueios } }]` |
+| GET | `/tabelas-custos` | `[{ id, competencia, versao, status, desatualizada, publicadaEm, criadaEm, resumo: { custoFixo, centros, cheioMedio, bloqueios } }]`; `?status=VIGENTE` traz só a tabela em vigor, ou `[]` se não houver |
 | GET | `/tabelas-custos/vigente` | igual ao detalhe; 404 `SEM_VIGENTE` se não houver |
 | GET | `/tabelas-custos/:id` | `{ …lista, entrada: EntradaTabela, resultado: ResultadoTabela, comparativo?: [{ centroId, nome, anterior, atual, variacao }] }` |
 | POST | `/tabelas-custos` | `{ competencia }` → cria versão `RASCUNHO` a partir dos cadastros atuais |

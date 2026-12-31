@@ -54,6 +54,20 @@ describe('custo fixo e tabelas de custos', () => {
       expect(r.body.resultado.custoFixoTotal).toBe('22000');
     });
 
+    it('filtra a lista por status: só a vigente, sem os rascunhos', async () => {
+      const rascunho = await api(token).post('/tabelas-custos', { competencia: '2028-04' }).expect(201);
+      const todas = await api(token).get('/tabelas-custos').expect(200);
+      expect(todas.body.map((t: { id: string }) => t.id)).toEqual(expect.arrayContaining([base.tabelaVigenteId, rascunho.body.id]));
+      const vigentes = await api(token).get('/tabelas-custos?status=VIGENTE').expect(200);
+      expect(vigentes.body.map((t: { id: string }) => t.id)).toEqual([base.tabelaVigenteId]);
+      const rascunhos = await api(token).get('/tabelas-custos?status=RASCUNHO').expect(200);
+      expect(rascunhos.body.map((t: { id: string }) => t.id)).toContain(rascunho.body.id);
+      expect(rascunhos.body.every((t: { status: string }) => t.status === 'RASCUNHO')).toBe(true);
+      // status que não existe não filtra nada
+      expect((await api(token).get('/tabelas-custos?status=QUALQUER').expect(200)).body).toHaveLength(todas.body.length);
+      await del(token, `/tabelas-custos/${rascunho.body.id}`).expect(200);
+    });
+
     it('lista, detalha, recalcula e remove um rascunho', async () => {
       const lista = await api(token).get('/tabelas-custos').expect(200);
       expect(lista.body.map((t: { id: string }) => t.id)).toContain(base.tabelaVigenteId);

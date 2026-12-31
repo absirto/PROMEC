@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Modulo, Permissao, Sessao, SessaoAtual } from '../comum/sessao';
 import { CriarTabelaDto } from './tabelas.dto';
@@ -12,8 +12,8 @@ export class TabelasController {
   constructor(private readonly tabelas: TabelasService) {}
 
   @Get()
-  listar(@SessaoAtual() s: Sessao) {
-    return this.tabelas.listar(s.tenantId);
+  listar(@SessaoAtual() s: Sessao, @Query('status') status?: string) {
+    return this.tabelas.listar(s.tenantId, status);
   }
 
   @Get('vigente')

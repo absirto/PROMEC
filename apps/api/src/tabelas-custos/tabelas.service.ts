@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { TabelaCustos } from '@prisma/client';
+import { StatusTabela, TabelaCustos } from '@prisma/client';
 import { calcularTabelaCustos, dec, soma, txt } from '@promec/motor';
 import { conflito, ErroApi, naoEncontrado } from '../comum/erros';
 import { PrismaService } from '../prisma/prisma.service';
@@ -11,8 +11,10 @@ const NOMES_STATUS = { RASCUNHO: 'rascunho', VIGENTE: 'vigente', ENCERRADA: 'enc
 export class TabelasService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async listar(tenantId: string) {
-    const tabelas = await this.prisma.tabelaCustos.findMany({ where: { tenantId }, orderBy: [{ competencia: 'desc' }, { versao: 'desc' }] });
+  /** Com `status`, só as versões nessa situação: `VIGENTE` traz a tabela em vigor, ou nada se a empresa ainda não publicou. */
+  async listar(tenantId: string, status?: string) {
+    const filtro = status && status in NOMES_STATUS ? { status: status as StatusTabela } : {};
+    const tabelas = await this.prisma.tabelaCustos.findMany({ where: { tenantId, ...filtro }, orderBy: [{ competencia: 'desc' }, { versao: 'desc' }] });
     return tabelas.map((t) => this.resumo(t));
   }
 

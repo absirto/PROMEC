@@ -119,6 +119,8 @@ describe('cadastro de empresa real', () => {
       expect(painel.body.alertas).toEqual([expect.objectContaining({ tipo: 'perigo', link: '/tabelas-custos' })]);
       semDemonstracao(painel.body);
       expect((await api(tokenDono).get('/tabelas-custos/vigente').expect(404)).body.codigo).toBe('SEM_VIGENTE');
+      // é por esta lista que as telas perguntam: sem tabela publicada ela vem vazia, sem erro
+      expect((await api(tokenDono).get('/tabelas-custos?status=VIGENTE').expect(200)).body).toEqual([]);
     });
 
     it.each(LISTAS)('lista vazia: GET %s', async (rota) => {
