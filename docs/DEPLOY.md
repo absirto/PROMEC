@@ -86,7 +86,10 @@ rode os testes do aplicativo instalável contra ele:
 PWA_URL=http://localhost:8540 npx playwright test -c playwright.pwa.config.ts
 ```
 
-(o comando roda dentro de `apps/web`). No servidor, atualize a pasta e suba sem compilar:
+O comando roda dentro de `apps/web`. Depois de publicar, o mesmo comando confere o endereço público: troque
+o `PWA_URL` por ele. São testes de leitura, que não gravam nada.
+
+No servidor, atualize a pasta e suba sem compilar:
 
 ```bash
 git pull

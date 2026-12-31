@@ -63,11 +63,13 @@ test.describe('aplicativo instalável', () => {
     await expect(page.getByText('Sem conexão', { exact: false })).toBeHidden();
   });
 
-  test('as fontes vêm do próprio aplicativo, sem buscar nada fora', async ({ page }) => {
+  test('as fontes vêm do próprio aplicativo, sem buscar nada fora', async ({ page, baseURL }) => {
+    // "Fora" é qualquer endereço que não seja o do próprio aplicativo, aqui ou em produção.
+    const proprio = new URL(baseURL!).hostname;
     const externos: string[] = [];
     page.on('request', (r) => {
       const u = new URL(r.url());
-      if (u.hostname !== 'localhost') externos.push(u.hostname);
+      if (u.hostname !== proprio) externos.push(u.hostname);
     });
     await page.goto('/login');
     await page.evaluate(() => document.fonts.ready);
