@@ -190,7 +190,7 @@ export default function OSNova() {
           ) : (
             <p className="m-0 text-[14px] text-ink-2">Preencha o tempo e o preço para ver a margem.</p>
           )}
-          {vigente.isError && <p className="m-0 text-caption text-ink-2">Sem Tabela de Custos vigente, as horas entram sem custo.</p>}
+          {vigente.falta && <p className="m-0 text-caption text-ink-2">Sem Tabela de Custos vigente, as horas entram sem custo.</p>}
         </aside>
       </div>
     </>

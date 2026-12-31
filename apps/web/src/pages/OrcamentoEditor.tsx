@@ -348,7 +348,7 @@ export default function OrcamentoEditor() {
           Um recebimento recente mudou mais de 5% o preço de um item deste orçamento. Escolha o item de novo na linha para puxar o custo médio atual, confira a margem e salve.
         </Aviso>
       )}
-      {novo && vigente.isError && (
+      {novo && vigente.falta && (
         <Aviso tom="bad" faixa titulo="Ainda não há Tabela de Custos vigente">
           Sem ela não dá para saber quanto custa a hora das máquinas. Publique a tabela do mês e volte aqui.
         </Aviso>

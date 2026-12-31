@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { Contrast, Download, KeyRound, Layers, LogOut, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { useTema, type Tema } from '../lib/theme';
 import { useInstalar } from '../pwa/instalar';
-import { api } from '../lib/api';
-import type { TabelaResumo } from '../lib/types';
+import { useVigenteResumo } from '../lib/queries';
 import { iniciais } from '../lib/format';
 import { LogoProMEC } from '../components/Illustrations';
 import { useTituloAtual } from './titulo';
@@ -106,8 +104,7 @@ function MenuUsuario({ tema, setTema }: PropsTema) {
 export function Topbar() {
   const titulo = useTituloAtual();
   const [tema, setTema] = useTema();
-  const verTabela = useAuth().pode('custos.visualizar');
-  const vigente = useQuery({ queryKey: ['tabelas-custos', 'vigente'], queryFn: () => api<TabelaResumo>('/tabelas-custos/vigente'), retry: false, staleTime: 60_000, enabled: verTabela });
+  const vigente = useVigenteResumo();
   return (
     <header className="sticky top-0 z-20 min-h-[68px] px-4 sm:px-6 lg:px-8 py-2.5 flex items-center gap-2 sm:gap-3 bg-surface-1 border-b border-border">
       <Link to="/" aria-label="ProMEC: ir para o painel" className="lg:hidden flex-none size-11 grid place-items-center">
