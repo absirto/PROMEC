@@ -124,6 +124,11 @@ model Empresa {
   custosManutencao    CustoManutencao[]
   ausencias           Ausencia[]
   habilitacoes        Habilitacao[]
+  fatosOs             FatoOS[]
+  fatosOperacao       FatoOperacao[]
+  fatosCentroMes      FatoCentroMes[]
+  fatosComercial      FatoComercialMes[]
+  biEstado            BiEstado?
 }
 
 model Usuario {
@@ -1572,4 +1577,121 @@ model Habilitacao {
   empresa Empresa @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@index([tenantId, colaboradorId, centroId])
+}
+
+model FatoOS {
+  id                String    @id @default(cuid())
+  tenantId          String
+  osId              String    @unique
+  numero            String
+  competencia       String
+  concluidaEm       DateTime
+  entregueEm        DateTime?
+  prazo             DateTime  @db.Date
+  status            String
+  clienteId         String
+  clienteNome       String
+  segmento          String
+  orcamentistaId    String?
+  orcamentistaNome  String?
+  centroId          String?
+  centroNome        String?
+  tabelaVersao      String
+  preco             Decimal   @db.Decimal(18, 10)
+  impostos          Decimal   @db.Decimal(9, 6)
+  comissao          Decimal   @db.Decimal(9, 6)
+  custoOrcado       Decimal   @db.Decimal(18, 10)
+  custoReal         Decimal   @db.Decimal(18, 10)
+  custoRealVigente  Decimal   @db.Decimal(18, 10)
+  horasOrcadas      Decimal   @db.Decimal(14, 6)
+  horasReais        Decimal   @db.Decimal(14, 6)
+  materialOrcado    Decimal   @db.Decimal(18, 10)
+  materialReal      Decimal   @db.Decimal(18, 10)
+  margemOrcada      Decimal?  @db.Decimal(18, 10)
+  margemReal        Decimal?  @db.Decimal(18, 10)
+  margemRealVigente Decimal?  @db.Decimal(18, 10)
+  noPrazo           Boolean?
+  naoQualidade      Decimal   @db.Decimal(18, 10)
+  atualizadoEm      DateTime  @default(now())
+
+  empresa Empresa @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, competencia])
+}
+
+model FatoOperacao {
+  id           String   @id @default(cuid())
+  tenantId     String
+  osId         String
+  operacaoId   String   @unique
+  operacao     String
+  chave        String
+  centroId     String
+  centroNome   String
+  operadorId   String?
+  operadorNome String?
+  data         DateTime @db.Date
+  competencia  String
+  horasOrcadas Decimal  @db.Decimal(14, 6)
+  horasReais   Decimal  @db.Decimal(14, 6)
+  retrabalho   Boolean  @default(false)
+  refugo       Int      @default(0)
+
+  empresa Empresa @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, competencia])
+}
+
+model FatoCentroMes {
+  id                String  @id @default(cuid())
+  tenantId          String
+  centroId          String
+  centroNome        String
+  competencia       String
+  horasDisponiveis  Decimal @db.Decimal(14, 6)
+  horasApontadas    Decimal @db.Decimal(14, 6)
+  custoMaoDeObra    Decimal @db.Decimal(18, 10)
+  custoManutencao   Decimal @db.Decimal(18, 10)
+  custoInsumos      Decimal @db.Decimal(18, 10)
+  custoEnergia      Decimal @db.Decimal(18, 10)
+  custoDepreciacao  Decimal @db.Decimal(18, 10)
+  custoRateio       Decimal @db.Decimal(18, 10)
+  custoMes          Decimal @db.Decimal(18, 10)
+  custoHoraTabelado Decimal @db.Decimal(18, 10)
+  refugo            Int     @default(0)
+  retrabalhoHoras   Decimal @db.Decimal(14, 6)
+
+  empresa Empresa @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, centroId, competencia])
+}
+
+model FatoComercialMes {
+  id           String  @id @default(cuid())
+  tenantId     String
+  orcamentoId  String  @unique
+  numero       String
+  competencia  String
+  clienteId    String
+  segmento     String
+  vendedorId   String?
+  vendedorNome String?
+  valor        Decimal @db.Decimal(18, 10)
+  faixa        String
+  status       String
+  decidido     Boolean
+  aprovado     Boolean
+  motivoPerda  String?
+
+  empresa Empresa @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, competencia])
+}
+
+model BiEstado {
+  tenantId     String   @id
+  atualizadoEm DateTime
+  dados        Json
+
+  empresa Empresa @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 }

@@ -332,7 +332,7 @@ export class QualidadeService {
             : dimensao === 'operador'
               ? (await this.prisma.colaborador.findUnique({ where: { id } }))?.nome
               : (await this.prisma.fornecedor.findUnique({ where: { id } }))?.nome;
-        alertas.push({ tipo: 'atencao', dimensao, id, quantidade, mensagem: `${nome ?? 'Um cadastro'} acumula ${quantidade} não-conformidades em 90 dias. Vale uma análise de causa comum.` });
+        alertas.push({ tipo: 'atencao', dimensao, id, quantidade, mensagem: `${nome ?? 'Um cadastro'} acumula ${quantidade} não conformidades em 90 dias. Vale uma análise de causa comum.` });
       }
     }
     return alertas;
@@ -383,7 +383,7 @@ export class QualidadeService {
 
   private async buscarNc(tenantId: string, id: string) {
     const nc = await this.prisma.naoConformidade.findFirst({ where: { id, tenantId } });
-    if (!nc) throw naoEncontrado('essa não-conformidade');
+    if (!nc) throw naoEncontrado('essa não conformidade');
     return nc;
   }
 }

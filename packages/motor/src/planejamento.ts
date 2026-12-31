@@ -223,7 +223,7 @@ export function planejar(e: EntradaPlanejamento): ResultadoPlanejamento {
       alertas.push({
         tipo: 'atraso',
         ordemId: o.id,
-        mensagem: fim ? `Pela fila atual termina ${atrasoDias} dia(s) depois do prazo.` : 'Não cabe na capacidade do horizonte planejado.'
+        mensagem: fim ? `Pela fila atual termina ${atrasoDias === 1 ? '1 dia' : `${atrasoDias} dias`} depois do prazo.` : 'Não cabe na capacidade do horizonte planejado.'
       });
     }
     return { id: o.id, posicao: posicao + 1, inicio, fim, prazo, atrasoDias, atrasada, provisoria: !!o.provisoria, operacoes };

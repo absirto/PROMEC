@@ -71,7 +71,7 @@ export class CustoFixoService {
     ]);
     if (!origem.length) throw regra('COMPETENCIA_VAZIA', `${de} não tem lançamentos para copiar. Escolha outra competência de origem.`);
     if (jaTem) {
-      throw conflito('COMPETENCIA_COM_LANCAMENTOS', `${para} já tem ${jaTem} lançamento(s). Para não duplicar valores, ajuste os existentes ou remova-os antes de copiar.`);
+      throw conflito('COMPETENCIA_COM_LANCAMENTOS', `${para} já tem ${jaTem === 1 ? '1 lançamento' : `${jaTem} lançamentos`}. Para não duplicar valores, ajuste os existentes ou remova-os antes de copiar.`);
     }
     await this.prisma.$transaction(async (tx) => {
       await tx.lancamentoCustoFixo.createMany({

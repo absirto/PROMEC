@@ -17,6 +17,7 @@ export const MODULOS: [string, string][] = [
   ['crm', 'CRM e portal'],
   ['manutencao', 'Manutenção de ativos'],
   ['rh', 'RH operacional'],
+  ['bi', 'BI e indicadores'],
   ['usuarios', 'Usuários e perfis'],
   ['configuracoes', 'Configurações']
 ];
@@ -50,11 +51,11 @@ export const PERFIS_PADRAO: { nome: string; papel: Papel | null; permissoes: str
   {
     nome: 'Orçamentista',
     papel: 'ORCAMENTISTA',
-    permissoes: [...v('painel', 'custos', 'os', 'agenda', 'estoque', 'compras', 'qualidade'), ...g('orcamentos', 'crm', 'cadastros', 'planejamento'), 'custo.ver_custo_hora', 'orcamento.editar_margem']
+    permissoes: [...v('painel', 'custos', 'os', 'agenda', 'estoque', 'compras', 'qualidade'), ...g('orcamentos', 'crm', 'cadastros', 'planejamento'), 'custo.ver_custo_hora', 'orcamento.editar_margem', 'bi.visualizar']
   },
   { nome: 'Produção/Técnico', papel: 'OPERADOR', permissoes: [...v('painel', 'os', 'planejamento', 'agenda', 'estoque', 'cadastros', 'rh'), ...g('operador', 'qualidade', 'manutencao')] },
   { nome: 'Compras', papel: null, permissoes: [...v('painel', 'cadastros', 'os', 'qualidade', 'planejamento'), ...g('compras', 'estoque')] },
-  { nome: 'Financeiro', papel: null, permissoes: [...v('painel', 'cadastros', 'orcamentos', 'os', 'compras', 'crm', 'custos', 'rh'), ...g('financeiro'), 'financeiro.estornar', 'rh.ver_salario'] },
+  { nome: 'Financeiro', papel: null, permissoes: [...v('painel', 'cadastros', 'orcamentos', 'os', 'compras', 'crm', 'custos', 'rh'), ...g('financeiro'), 'financeiro.estornar', 'rh.ver_salario', 'bi.visualizar'] },
   { nome: 'Recepção', papel: null, permissoes: [...v('painel', 'orcamentos', 'os'), ...g('agenda', 'cadastros', 'crm')] }
 ];
 

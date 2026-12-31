@@ -3,7 +3,7 @@ import { map } from 'rxjs';
 import { Sessao } from '../comum/sessao';
 import { temPermissao } from './permissoes';
 
-const CAMPOS = new Set(['custoHora', 'rateioHora', 'cheioHora', 'especificoHora', 'marginalHora', 'custoHoraVigente', 'composicaoHora', 'cheioMedio', 'precoHora']);
+const CAMPOS = new Set(['custoHora', 'rateioHora', 'cheioHora', 'especificoHora', 'marginalHora', 'custoHoraVigente', 'composicaoHora', 'cheioMedio', 'precoHora', 'custoHoraEfetivo', 'custoHoraTabelado']);
 const DE_CENTRO = ['cheioHora', 'especificoHora'];
 
 const SALARIO = ['salario', 'encargos', 'encargosPercentual', 'beneficios', 'custoMensal', 'custoHora'];

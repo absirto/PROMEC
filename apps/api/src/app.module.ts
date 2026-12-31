@@ -18,6 +18,7 @@ import { NotificacoesModule } from './notificacoes/notificacoes.controller';
 import { PortalModule } from './portal/portal.controller';
 import { ManutencaoModule } from './manutencao/manutencao.controller';
 import { RhModule } from './rh/rh.controller';
+import { BiModule } from './bi/bi.controller';
 import { QualidadeModule } from './qualidade/qualidade.module';
 import { SuprimentosModule } from './suprimentos/suprimentos.module';
 import { ParametrosModule } from './parametros/parametros.module';
@@ -49,6 +50,7 @@ import { TabelasModule } from './tabelas-custos/tabelas.module';
     PortalModule,
     ManutencaoModule,
     RhModule,
+    BiModule,
     PainelModule
   ]
 })

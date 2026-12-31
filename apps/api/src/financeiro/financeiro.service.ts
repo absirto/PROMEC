@@ -406,7 +406,7 @@ export class FinanceiroService {
         s.id
       );
       await tx.titulo.update({ where: { id }, data: { status: 'RENEGOCIADO' } });
-      await historico(tx, s.tenantId, id, 'renegociado', `Saldo de R$ ${valor} em ${parcelas.length} parcela(s): ${dto.condicao}`, s.id);
+      await historico(tx, s.tenantId, id, 'renegociado', `Saldo de R$ ${valor} em ${parcelas.length === 1 ? '1 parcela' : `${parcelas.length} parcelas`}: ${dto.condicao}`, s.id);
     });
     return this.titulo(s.tenantId, id);
   }
@@ -714,7 +714,7 @@ export class FinanceiroService {
     if (receberVencidos.length) {
       alertas.push({
         tipo: 'atencao',
-        mensagem: `${receberVencidos.length} título(s) a receber vencido(s), somando R$ ${resumo.receberVencido.replace('.', ',')}. Cobre os clientes.`,
+        mensagem: `${receberVencidos.length === 1 ? '1 título a receber vencido' : `${receberVencidos.length} títulos a receber vencidos`}, somando R$ ${resumo.receberVencido.replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.')}. Cobre os clientes.`,
         link: '/financeiro/titulos?tipo=RECEBER&status=VENCIDO'
       });
     }

@@ -350,6 +350,7 @@ O orçamento passa a aceitar `itemId` nas linhas `material`, `materialCorte` e `
 
 | Método | Rota | Observação |
 | --- | --- | --- |
+| GET | `/compras/cotacoes` | `{ itens: [{ id, numero, status, fornecedores, respostas, pedidoId, criadoEm }] }`, da mais nova para a mais antiga |
 | POST | `/compras/cotacoes` | `{ requisicaoIds, fornecedorIds }` |
 | GET | `/compras/cotacoes/:id` | traz `respostas` e `comparativo` (saída de `compararCotacoes` por item) |
 | POST | `/compras/cotacoes/:id/respostas` | `{ fornecedorId, itens: [{ itemId, precoUnitario }], frete, prazoDias }` |
@@ -393,15 +394,16 @@ O orçamento passa a aceitar `itemId` nas linhas `material`, `materialCorte` e `
 **Inspeção** — o `POST /ordens-servico/:id/inspecao` passa a receber `{ itens: [{ planoItemId?, descricao, medido?, conforme? }], inspetor, observacao, centroRetrabalhoId? }`.
 - Para itens `DIMENSIONAL`, `conforme` é calculado com `avaliarMedicao` (`medido` é obrigatório).
 - `aprovada` = todos conformes.
-- Reprovação abre automaticamente uma não-conformidade de origem `PROCESSO`, ligada à OS, ao centro e ao lote consumido, além do retrabalho que já existe.
+- Reprovação abre automaticamente uma não conformidade de origem `PROCESSO`, ligada à OS, ao centro e ao lote consumido, além do retrabalho que já existe.
 - Plano com `exigeInspecao` impede concluir sem inspeção (já vale).
 
-**Não-conformidades**
+**Não conformidades**
 
 | Método | Rota | Observação |
 | --- | --- | --- |
 | GET | `/qualidade/ncs?status=&origem=` | lista |
 | POST | `/qualidade/ncs` | `{ origem: 'MATERIAL' \| 'PROCESSO' \| 'OPERADOR' \| 'PROJETO' \| 'FORNECEDOR', descricao, osId?, centroId?, loteId?, fornecedorId?, colaboradorId? }` |
+| GET | `/qualidade/ncs/:id` | uma não conformidade, com os mesmos campos da lista |
 | PATCH | `/qualidade/ncs/:id` | `{ causa, acaoCorretiva, responsavelId, prazo }` |
 | POST | `/qualidade/ncs/:id/encerrar` | `{ eficaz }` |
 
@@ -670,6 +672,7 @@ O controle de acesso passa a ser por perfil e permissão, sem papel fixo. Toda c
 | --- | --- | --- |
 | GET | `/crm/oportunidades?etapa=&responsavelId=&q=` | `{ itens: [{ id, titulo, cliente: { id, nome } \| null, contato, origem, etapa, valorEstimado, responsavel, orcamentoId, proximaAtividade, atualizadoEm }], total, funil: { LEAD: { quantidade, valor }, … } }` |
 | POST | `/crm/oportunidades` | cria |
+| GET | `/crm/oportunidades/:id` | uma oportunidade, com os mesmos campos da lista |
 | PATCH | `/crm/oportunidades/:id` | edita |
 | POST | `/crm/oportunidades/:id/mover` | `{ etapa }` |
 | POST | `/crm/oportunidades/:id/perder` | `{ motivo, concorrente?, precoAceito?, observacao? }` |
@@ -916,3 +919,76 @@ Princípios do módulo:
   - uma vencida de um colaborador sem alocação.
 
 **Números que não podem mudar**: 117,78/h, bucha R$ 793,27, OS-41 com 4,35 h e 11,3%.
+
+## BI e indicadores (fase 1i)
+
+Os cálculos usam o `@promec/motor`: `margemReal`, `desvio`, `agruparOS`, `indicadoresCentro`, `horasParaEquilibrio`, `conversaoPorFaixa`, `giroEstoque`, `inadimplencia`, `curvaAprendizado` e `alertasGestao`, junto com `calcularDRE`, `curvaABC` e `calcularCustoReal`, que já existiam.
+
+### Modelos de leitura
+
+Os painéis **nunca leem as tabelas transacionais em tempo real**. Eles leem fatos materializados por tenant, refeitos de forma idempotente:
+
+- **`FatoOS`**: uma linha por OS `CONCLUIDA` ou `ENTREGUE`. Campos:
+  - identificação: competência (mês da conclusão), cliente, segmento, orçamentista (vendedor), centro principal;
+  - preço e custos: preço final, custo orçado, custo real com a versão da tabela do orçamento e `custoRealVigente` (as mesmas horas e materiais reavaliados com o custo-hora da tabela vigente);
+  - horas e material: orçado e real;
+  - margens: orçada, real e real na vigente;
+  - qualidade e prazo: `noPrazo` (entrega ≤ prazo), não-qualidade (retrabalho e garantia procedente);
+  - `tabelaVersao`.
+- **`FatoOperacao`**: uma linha por operação concluída, com operação (descrição normalizada), centro, operador, data, horas orçadas e reais. Alimenta o desvio de horas e a curva de aprendizado.
+- **`FatoCentroMes`**: uma linha por centro e competência.
+  - horas disponíveis (RH e calendário) e horas apontadas;
+  - custo do mês: mão de obra alocada, manutenção real, insumos consumidos, energia e depreciação do cadastro, e o rateio do custo fixo realizado pelo peso da tabela;
+  - custo-hora tabelado da versão vigente na competência;
+  - custo de manutenção, refugo e retrabalho.
+- **`FatoComercialMes`**: orçamentos enviados, aprovados e recusados, com valor, faixa, motivo de perda, vendedor e segmento.
+
+**Atualização**:
+- `POST /bi/atualizar { desde?: 'AAAA-MM' }` refaz os fatos (padrão: últimos 13 meses). Exige `bi.gerenciar` e responde `{ fatos: { os, operacoes, centroMes, comercial }, atualizadoEm }`.
+- Também roda por evento: entrega ou conclusão de OS refaz o fato daquela OS.
+- Roda ainda na rotina diária, para o mês corrente.
+- Toda resposta de BI traz `atualizadoEm`.
+
+### Rotas
+
+Todas exigem `bi.visualizar`. Filtros comuns: `de` e `ate` (competências, padrão últimos 6 meses), `segmento` e `base` (`'original'` usa a versão da tabela da época, `'vigente'` reavalia com a vigente).
+
+| Rota | Resposta |
+| --- | --- |
+| `GET /bi/gestao` | `{ margemRealMes, margemRealSerie: [{ competencia, margem, receita }], dre: ResultadoDRE (mês corrente), pontoEquilibrio, horasParaEquilibrio, horasVendidas, ocupacao: [{ centro, ocupacao }], caixa: { saldo, caixa30, caixa60, caixa90 }, alertas: AlertaGestao[] }` |
+| `GET /bi/orcamentos` | `{ porOrcamentista: GrupoBI[], porCentro: [{ centro, desvioHoras, operacoes }], porOperacao: [{ operacao, centro, execucoes, desvioHoras, curva: curvaAprendizado }], piores: [OS com maior desvio de margem], recalibracoes: [{ operacao, tempoPadrao, mediaReal, sugestao }] }` |
+| `GET /bi/producao` | `{ osPorStatus, atrasadas, pontualidade, paradasPorMotivo: [{ motivo, horas, ocorrencias }], retrabalhoPorCentro, retrabalhoPorOperador, naoQualidadeSerie }` |
+| `GET /bi/comercial` | `{ funil, conversaoPorFaixa, conversaoPorVendedor, motivosPerda, rentabilidadeClientes: GrupoBI[] (top 20 por receita), rentabilidadeSegmento: GrupoBI[], inadimplencia, nps }` |
+| `GET /bi/custos` | `{ centros: [{ centro, composicaoHora (vigente), serie: indicadoresCentro[], desvioCustoHora }], variacaoVersoes: [{ competencia, versao, centro, cheioHora, variacao }], abc: curvaABC, giro: [{ item, giro, diasParado }] }` |
+| `GET /bi/os/:id` | o fato da OS com orçado × real × vigente, para o detalhe "Essa OS deu lucro?" |
+
+`recalibracoes` sugere novo tempo padrão quando a média real das últimas 5 execuções desvia mais de 15% do padrão.
+
+### Relatório mensal
+
+- `GET /bi/relatorio-mensal?competencia=` → `{ competencia, indicadores: [10 principais com valor, variação e situação], recalibracoesPendentes, texto }`. O `texto` vem em pt-BR, na voz do produto.
+- O envio por e-mail fica para quando houver integração de e-mail.
+- Uma notificação in-app avisa o gestor no dia 1.
+
+### Permissões e alertas
+
+- O módulo `bi` é novo.
+- Perfis com acesso:
+  - Administrador e Gerente: tudo.
+  - Financeiro: `bi.visualizar`.
+  - Orçamentista: `bi.visualizar` e `custo.ver_custo_hora` (precisa do custo-hora para orçar, então vê as séries de custo-hora).
+  - Perfil com `bi.visualizar` e sem `custo.ver_custo_hora`: as séries de custo-hora vêm mascaradas.
+- Os alertas de gestão viram notificações para `bi.visualizar`, sem duplicar no mesmo mês.
+
+### Seed
+
+- **Histórico**: 6 meses de histórico coerente (maio a outubro de 2026). São cerca de 30 OS concluídas ou entregues em clientes e segmentos diferentes, com operações e apontamentos.
+- **Margens e desvios**:
+  - a maioria perto do alvo;
+  - um cliente pouco rentável;
+  - um orçamentista com desvio maior;
+  - uma operação ("Furação Ø20") cujo tempo real caiu ao longo dos meses (curva de aprendizado);
+  - o Centro de usinagem 02 com ocupação abaixo de 60% em setembro e outubro (alerta de ociosidade).
+- **Restrições**: tudo restrito ao tenant de demonstração e restaurado pelo seed. Os números canônicos não mudam: 117,78/h, bucha R$ 793,27, OS-41 com 4,35 h e 11,3%, numeração de ORC 128 e OS 41.
+- **Numeração das OS históricas**: como as OS 37 a 41 já existem, as históricas usam números menores (OS-2026-00001 a 00036) ou de 2025.
+- **Atualização**: o seed termina chamando a atualização dos fatos.

@@ -9,6 +9,7 @@ import { Db } from '../tabelas-custos/entrada';
 import { criarFollowUps } from '../crm/crm-core';
 import { notificacoesDaRotina, notificar } from '../notificacoes/notificacoes-core';
 import { gerarPreventivas } from '../manutencao/manutencao-core';
+import { anterior, atualizarBI } from '../bi/bi-core';
 
 export const ABERTOS = ['ABERTO', 'PARCIAL'] as const;
 export const reaisTxt = (v: Prisma.Decimal | string | number) => dec(typeof v === 'object' ? tt(v) : v).toFixed(2);
@@ -344,6 +345,18 @@ export async function rotinaDiaria(db: Db, tenantId: string) {
     });
   }
   const notificacoes = await notificacoesDaRotina(db, tenantId);
+  await atualizarBI(db, tenantId, hoje.slice(0, 7));
+  if (hoje.endsWith('-01')) {
+    const mes = anterior(hoje.slice(0, 7));
+    await notificar(db, tenantId, {
+      permissoes: ['bi.gerenciar'],
+      tipo: 'INFO',
+      titulo: `Relatório mensal de ${mes.split('-').reverse().join('/')}`,
+      mensagem: 'O relatório do mês com os 10 principais indicadores e os tempos padrão para recalibrar está pronto.',
+      link: `/bi/relatorio-mensal?competencia=${mes}`,
+      chave: `bi-relatorio-${mes}`
+    });
+  }
   await db.parametros.update({ where: { tenantId }, data: { rotinaExecutadaEm: dataBanco(hoje) } });
   return {
     followUps,

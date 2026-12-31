@@ -74,7 +74,7 @@ export class PainelService {
     ]);
     return {
       resumo: { ausentesHoje: ausentes.length, habilitacoesVencendo: vencendo },
-      alertas: vencendo ? [{ tipo: 'atencao' as const, mensagem: `${vencendo} habilitação(ões) vencem nos próximos 30 dias. Agende as renovações.`, link: '/rh/habilitacoes?vencendo=30' }] : []
+      alertas: vencendo ? [{ tipo: 'atencao' as const, mensagem: vencendo === 1 ? '1 habilitação vence nos próximos 30 dias. Agende a renovação.' : `${vencendo} habilitações vencem nos próximos 30 dias. Agende as renovações.`, link: '/rh/habilitacoes?vencendo=30' }] : []
     };
   }
 
@@ -145,7 +145,7 @@ export class PainelService {
       });
     }
     if (suprimentos.recebimentosAtrasados) {
-      alertas.push({ tipo: 'atencao', mensagem: `${suprimentos.recebimentosAtrasados} pedido(s) de compra passaram da data prevista de entrega. Cobre o fornecedor.`, link: '/compras/pedidos' });
+      alertas.push({ tipo: 'atencao', mensagem: suprimentos.recebimentosAtrasados === 1 ? '1 pedido de compra passou da data prevista de entrega. Cobre o fornecedor.' : `${suprimentos.recebimentosAtrasados} pedidos de compra passaram da data prevista de entrega. Cobre o fornecedor.`, link: '/compras/pedidos' });
     }
     if (ordens.atrasadas) {
       alertas.push({

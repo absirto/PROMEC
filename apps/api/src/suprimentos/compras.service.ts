@@ -373,7 +373,7 @@ export class ComprasService {
         if (D(item.custoMedio).gt(0) && dec(variacaoCusto).abs().gt(LIMITE_CUSTO_DESATUALIZADO)) {
           const n = await marcarOrcamentosDesatualizados(tx, s.tenantId, item.id);
           alertas.push(
-            `O custo de ${item.descricao} variou ${dec(variacaoCusto).times(100).toDecimalPlaces(1).toFixed()}% contra o custo médio${n ? `; ${n} orçamento(s) em rascunho ficaram com custo desatualizado` : ''}.`
+            `O custo de ${item.descricao} variou ${dec(variacaoCusto).times(100).toDecimalPlaces(1).toFixed()}% contra o custo médio${n ? n === 1 ? '; 1 orçamento em rascunho ficou com custo desatualizado' : `; ${n} orçamentos em rascunho ficaram com custo desatualizado` : ''}.`
           );
         }
         linhas.push({ itemId: item.id, descricao: item.descricao, quantidade: String(r.quantidade), precoUnitario: String(r.precoUnitario), loteId });

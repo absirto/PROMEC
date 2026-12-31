@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma, StatusOs } from '@prisma/client';
 import { arredondar, avaliarMedicao, dec, reais, soma, txt, type LinhaOrcamento, type ResultadoOrcamento } from '@promec/motor';
+import { atualizarFatoOs } from '../bi/bi-core';
 import { dataIso, hoje, pct, pd, pdOpc, tt } from '../comum/decimal';
 import { conflito, invalido, naoEncontrado, regra } from '../comum/erros';
 import { Sessao } from '../comum/sessao';
@@ -607,6 +608,7 @@ export class OrdensService {
       if (aprovada) {
         await tx.ordemServico.update({ where: { id }, data: { status: 'CONCLUIDA' } });
         await this.registrar(tx, s.tenantId, id, 'CONCLUIDA', 'inspecao_aprovada', s.id, observacao);
+        await atualizarFatoOs(tx, s.tenantId, id);
         return;
       }
       await tx.osOperacao.create({
@@ -755,6 +757,7 @@ export class OrdensService {
       });
       await this.registrar(tx, s.tenantId, id, 'ENTREGUE', 'entregue', s.id, `Recebido por ${dto.recebidoPor.trim()}`);
       await gerarTitulosDaOs(tx, s.tenantId, id, s.id);
+      await atualizarFatoOs(tx, s.tenantId, id);
     });
     return this.detalhe(s.tenantId, id);
   }

@@ -430,7 +430,7 @@ export class ManutencaoService {
         ...proximas
           .filter((x) => x.s.situacao === 'vencida')
           .map((x) => ({ tipo: 'atencao' as const, mensagem: `A preventiva "${x.p.nome}" está vencida. Programe a parada.`, link: '/manutencao/planos' })),
-        ...(parados.length ? [{ tipo: 'perigo' as const, mensagem: `${parados.length} centro(s) parado(s) hoje por manutenção.`, link: '/manutencao/ordens?status=EM_EXECUCAO' }] : [])
+        ...(parados.length ? [{ tipo: 'perigo' as const, mensagem: parados.length === 1 ? '1 centro parado hoje por manutenção.' : `${parados.length} centros parados hoje por manutenção.`, link: '/manutencao/ordens?status=EM_EXECUCAO' }] : [])
       ]
     };
   }
